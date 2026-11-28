@@ -26,7 +26,16 @@ const TextAreaField: FC<TextAreaFieldProps> = ({
       </label>
       <textarea
         id={textareaId}
-        className={cn(fieldClassName, "min-h-28 resize-y", className)}
+        rows={3}
+        className={cn(
+          fieldClassName,
+          "min-h-28 resize-none overflow-hidden",
+          className,
+        )}
+        onInput={(e) => {
+          e.currentTarget.style.height = "auto";
+          e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
+        }}
         {...props}
       />
     </div>
