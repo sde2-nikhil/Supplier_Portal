@@ -1,13 +1,14 @@
+import { STACK } from "@/components/modal/constants";
 import Modal from "@/components/modal/Modal";
 import ModalFooterActions from "@/components/modal/ModalFooterActions";
 import ModalFormShell from "@/components/modal/ModalFormShell";
 import ModalLayout from "@/components/modal/ModalLayout";
+import ModalRecordHeader from "@/components/modal/ModalRecordHeader";
 import {
   CATEGORY_OPTIONS,
   SUPPORT_STATUS_PRESENTATION,
 } from "@/components/modal/supportModal/constants";
 import type { SupportConversationModalProps } from "@/components/modal/supportModal/types";
-import Badge from "@/components/ui/Badge";
 import { SendIcon } from "@/components/ui/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import { cn } from "@/utils/cn";
@@ -111,13 +112,12 @@ const SupportConversationModal: FC<SupportConversationModalProps> = ({
           />
         }
       >
-        <div className="space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <p className="font-semibold text-foreground">{ticket.id}</p>
-            <Badge tone={status.tone} dot>
-              {status.label}
-            </Badge>
-          </div>
+        <div className={STACK}>
+          <ModalRecordHeader
+            title={ticket.id}
+            statusLabel={status.label}
+            statusTone={status.tone}
+          />
 
           <div className="min-w-0">
             <h3 className="font-semibold text-foreground">{ticket.subject}</h3>
@@ -127,9 +127,9 @@ const SupportConversationModal: FC<SupportConversationModalProps> = ({
             </p>
           </div>
 
-          <div aria-label="Conversation messages" className="space-y-4">
+          <div aria-label="Conversation messages" className={STACK}>
             {messages.length === 0 ? (
-              <p className="rounded-lg border border-border p-4 text-sm text-secondary-text">
+              <p className="rounded-lg border border-border p-3 text-sm text-secondary-text sm:p-4">
                 No messages in this conversation yet.
               </p>
             ) : (
@@ -145,7 +145,7 @@ const SupportConversationModal: FC<SupportConversationModalProps> = ({
                   >
                     <article
                       className={cn(
-                        "w-fit max-w-[95%] rounded-lg border p-4 sm:max-w-[85%]",
+                        "w-fit max-w-[95%] rounded-lg border p-3 sm:max-w-[85%] sm:p-4",
                         isSupplier
                           ? "border-success-border bg-success-surface"
                           : "border-border bg-background",
@@ -154,10 +154,10 @@ const SupportConversationModal: FC<SupportConversationModalProps> = ({
                       <p className="text-sm font-semibold text-foreground">
                         {item.author}
                       </p>
-                      <p className="mt-2 wrap-break-word text-sm text-secondary-text">
+                      <p className="mt-1 wrap-break-word text-sm text-secondary-text">
                         {item.message}
                       </p>
-                      <p className="mt-3 text-[10px] text-secondary-text">
+                      <p className="mt-2 text-[10px] text-secondary-text">
                         Demo conversation
                       </p>
                     </article>
@@ -173,6 +173,7 @@ const SupportConversationModal: FC<SupportConversationModalProps> = ({
             error={error}
             busy={busy}
             noValidate
+            className="space-y-0"
           >
             <TextAreaField
               label="Your reply *"

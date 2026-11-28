@@ -11,6 +11,7 @@ import type {
   FormValues,
 } from "@/components/modal/businessSettingsModal/types";
 import { getInitialValues } from "@/components/modal/businessSettingsModal/utils";
+import { BUS_GRID, HELP, LABEL, STACK } from "@/components/modal/constants";
 import Modal from "@/components/modal/Modal";
 import ModalFooterActions from "@/components/modal/ModalFooterActions";
 import ModalFormShell from "@/components/modal/ModalFormShell";
@@ -23,12 +24,6 @@ import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";
 import { MAX_FILE_SIZE } from "@/constants/file";
 import { useId, useState, type FC, type SyntheticEvent } from "react";
-
-// One spacing scale for the whole modal: 12px everywhere, all screen sizes.
-const STACK = "flex flex-col gap-3";
-const GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2";
-const LABEL = "mb-1.5 block text-sm font-medium text-foreground";
-const HELP = "-mt-1 text-sm text-secondary-text";
 
 const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
   mode,
@@ -243,7 +238,6 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
             noValidate
             className="space-y-0"
           >
-            {/* Single wrapper owns ALL spacing, so the shell can't add extra */}
             <div className={STACK}>
               {mode.type === "profile" && (
                 <>
@@ -306,7 +300,7 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
                       setField("address", event.target.value)
                     }
                   />
-                  <div className={GRID}>
+                  <div className={BUS_GRID}>
                     <TextField
                       label="City *"
                       value={values.city}
@@ -353,7 +347,7 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
                     }
                   />
 
-                  <div className={GRID}>
+                  <div className={BUS_GRID}>
                     <TextField
                       label="Bank name *"
                       value={values.bankName}

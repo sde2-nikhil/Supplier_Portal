@@ -1,5 +1,7 @@
 import DetailField from "@/components/common/DetailField";
+import FieldLabel from "@/components/common/FieldLabel";
 import PageNotice from "@/components/common/PageNotice";
+import { RS_GRID, STACK } from "@/components/modal/constants";
 import {
   STATUS_PRESENTATION,
   SUBMISSION_OPTIONS,
@@ -373,7 +375,7 @@ const InvoiceModal: FC<InvoiceWorkflowModalProps> = ({
   } else if (invoice) {
     footer = (
       <ModalFooterActions
-        alignment="split"
+        alignment="right"
         actions={[
           {
             id: "raise-query",
@@ -456,107 +458,103 @@ const InvoiceModal: FC<InvoiceWorkflowModalProps> = ({
             error={error}
             busy={busy}
             noValidate
+            className="space-y-0"
           >
-            <p className="text-sm text-secondary-text">
-              Submit an invoice for review against a purchase order.
-            </p>
-
-            <fieldset
-              disabled={busy}
-              className="grid min-w-0 grid-cols-1 gap-4 border-0 p-0 sm:grid-cols-2"
-            >
-              <TextField
-                label="Supplier invoice number *"
-                value={invoiceNumber}
-                maxLength={MAX_INVOICE_NUMBER_LENGTH}
-                autoComplete="off"
-                placeholder="e.g. VE/26-27/119"
-                onChange={(event) => setInvoiceNumber(event.target.value)}
-              />
-
-              <DatePicker
-                label="Invoice date *"
-                value={invoiceDate}
-                maxDate={today}
-                onChange={setInvoiceDate}
-              />
-
-              <div className="min-w-0">
-                <label className="mb-1.5 block text-sm font-medium">
-                  Purchase order *
-                </label>
-                <FilterSelect
-                  value={purchaseOrderId}
-                  onChange={setPurchaseOrderId}
-                  options={orderOptions}
-                  label="Purchase order"
-                  isIcon={false}
-                  disabled={busy || orderOptions.length === 0}
-                />
-                {orderOptions.length === 0 && (
-                  <p className="mt-1 text-xs text-danger">
-                    No purchase orders are available for invoicing.
-                  </p>
-                )}
-              </div>
-
-              <TextField
-                label="Invoice total (INR) *"
-                type="text"
-                inputMode="decimal"
-                value={amount}
-                placeholder="0.00"
-                onChange={(event) => setAmount(event.target.value)}
-              />
-
-              <div className="min-w-0">
-                <label className="mb-1.5 block text-sm font-medium">
-                  Submission type
-                </label>
-                <FilterSelect
-                  value={submissionType}
-                  onChange={setSubmissionType}
-                  options={SUBMISSION_OPTIONS}
-                  label="Submission type"
-                  isIcon={false}
-                  disabled={busy}
-                />
-              </div>
-
-              <TextField
-                label="Related shipment / milestone"
-                value={relatedReference}
-                maxLength={100}
-                placeholder="Optional reference"
-                onChange={(event) => setRelatedReference(event.target.value)}
-              />
-            </fieldset>
-
-            <FileUploadField
-              label="Invoice document"
-              value={document}
-              disabled={busy}
-              onChange={(file) => acceptFile(file, setDocument)}
-            />
-            {fileError && (
-              <p role="alert" className="text-sm text-danger">
-                {fileError}
+            <div className={STACK}>
+              <p className="text-sm text-secondary-text">
+                Submit an invoice for review against a purchase order.
               </p>
-            )}
 
-            <TextAreaField
-              label="Notes to finance"
-              value={notes}
-              maxLength={MAX_NOTES_LENGTH}
-              rows={4}
-              disabled={busy}
-              onChange={(event) => setNotes(event.target.value)}
-            />
+              <fieldset disabled={busy} className={RS_GRID}>
+                <TextField
+                  label="Supplier invoice number *"
+                  value={invoiceNumber}
+                  maxLength={MAX_INVOICE_NUMBER_LENGTH}
+                  autoComplete="off"
+                  placeholder="e.g. VE/26-27/119"
+                  onChange={(event) => setInvoiceNumber(event.target.value)}
+                />
 
-            <PageNotice icon={ShieldIcon}>
-              Submission enters ARB review. It does not create a posted
-              accounting entry.
-            </PageNotice>
+                <DatePicker
+                  label="Invoice date *"
+                  value={invoiceDate}
+                  maxDate={today}
+                  onChange={setInvoiceDate}
+                />
+
+                <div className="min-w-0">
+                  <FieldLabel label="Purchase order *" />
+                  <FilterSelect
+                    value={purchaseOrderId}
+                    onChange={setPurchaseOrderId}
+                    options={orderOptions}
+                    label="Purchase order"
+                    isIcon={false}
+                    disabled={busy || orderOptions.length === 0}
+                  />
+                  {orderOptions.length === 0 && (
+                    <p className="mt-1 text-xs text-danger">
+                      No purchase orders are available for invoicing.
+                    </p>
+                  )}
+                </div>
+
+                <TextField
+                  label="Invoice total (INR) *"
+                  type="text"
+                  inputMode="decimal"
+                  value={amount}
+                  placeholder="0.00"
+                  onChange={(event) => setAmount(event.target.value)}
+                />
+
+                <div className="min-w-0">
+                  <FieldLabel label="Submission type" />
+                  <FilterSelect
+                    value={submissionType}
+                    onChange={setSubmissionType}
+                    options={SUBMISSION_OPTIONS}
+                    label="Submission type"
+                    isIcon={false}
+                    disabled={busy}
+                  />
+                </div>
+
+                <TextField
+                  label="Related shipment / milestone"
+                  value={relatedReference}
+                  maxLength={100}
+                  placeholder="Optional reference"
+                  onChange={(event) => setRelatedReference(event.target.value)}
+                />
+              </fieldset>
+
+              <FileUploadField
+                label="Invoice document"
+                value={document}
+                disabled={busy}
+                onChange={(file) => acceptFile(file, setDocument)}
+              />
+              {fileError && (
+                <p role="alert" className="text-sm text-danger">
+                  {fileError}
+                </p>
+              )}
+
+              <TextAreaField
+                label="Notes to finance"
+                value={notes}
+                maxLength={MAX_NOTES_LENGTH}
+                rows={4}
+                disabled={busy}
+                onChange={(event) => setNotes(event.target.value)}
+              />
+
+              <PageNotice icon={ShieldIcon}>
+                Submission enters ARB review. It does not create a posted
+                accounting entry.
+              </PageNotice>
+            </div>
           </ModalFormShell>
         )}
 
@@ -567,33 +565,36 @@ const InvoiceModal: FC<InvoiceWorkflowModalProps> = ({
             error={error}
             busy={busy}
             noValidate
+            className="space-y-0"
           >
-            <p className="wrap-break-word text-sm text-secondary-text">
-              {invoice.supplierInvoiceNumber} ·{" "}
-              {invoice.reviewNote || "Please attach the corrected invoice."}
-            </p>
-
-            <FileUploadField
-              label="Corrected final invoice"
-              value={document}
-              disabled={busy}
-              onChange={(file) => acceptFile(file, setDocument)}
-            />
-            {fileError && (
-              <p role="alert" className="text-sm text-danger">
-                {fileError}
+            <div className={STACK}>
+              <p className="wrap-break-word text-sm text-secondary-text">
+                {invoice.supplierInvoiceNumber} ·{" "}
+                {invoice.reviewNote || "Please attach the corrected invoice."}
               </p>
-            )}
 
-            <TextAreaField
-              label="Correction summary *"
-              value={correctionSummary}
-              maxLength={1000}
-              rows={4}
-              disabled={busy}
-              placeholder="Explain what was corrected"
-              onChange={(event) => setCorrectionSummary(event.target.value)}
-            />
+              <FileUploadField
+                label="Corrected final invoice"
+                value={document}
+                disabled={busy}
+                onChange={(file) => acceptFile(file, setDocument)}
+              />
+              {fileError && (
+                <p role="alert" className="text-sm text-danger">
+                  {fileError}
+                </p>
+              )}
+
+              <TextAreaField
+                label="Correction summary *"
+                value={correctionSummary}
+                maxLength={1000}
+                rows={4}
+                disabled={busy}
+                placeholder="Explain what was corrected"
+                onChange={(event) => setCorrectionSummary(event.target.value)}
+              />
+            </div>
           </ModalFormShell>
         )}
       </ModalLayout>

@@ -1,3 +1,4 @@
+import { LABEL, RS_GRID, STACK } from "@/components/modal/constants";
 import Modal from "@/components/modal/Modal";
 import ModalFooterActions from "@/components/modal/ModalFooterActions";
 import ModalFormShell from "@/components/modal/ModalFormShell";
@@ -131,7 +132,7 @@ const RaiseSupportTicketModal: FC<RaiseSupportTicketModalProps> = ({
         onClose={closeIfIdle}
         footer={
           <ModalFooterActions
-            alignment="split"
+            alignment="right"
             actions={[
               {
                 id: "cancel",
@@ -160,75 +161,73 @@ const RaiseSupportTicketModal: FC<RaiseSupportTicketModalProps> = ({
           error={error}
           busy={busy}
           noValidate
+          className="space-y-0"
         >
-          <p className="text-sm text-secondary-text">{description}</p>
+          <div className={STACK}>
+            <p className="text-sm text-secondary-text">{description}</p>
 
-          <fieldset
-            disabled={busy}
-            className="grid min-w-0 grid-cols-1 gap-4 border-0 p-0 sm:grid-cols-2"
-          >
-            <TextField
-              label="Subject *"
-              value={subject}
-              maxLength={120}
-              required
-              onChange={(event) => setSubject(event.target.value)}
-              containerClassName="sm:col-span-2"
-            />
-
-            <div className="min-w-0">
-              <label className="mb-1.5 block text-sm font-medium">
-                Category
-              </label>
-              <FilterSelect
-                value={category}
-                onChange={setCategory}
-                options={CATEGORY_OPTIONS}
-                label="Ticket category"
-                isIcon={false}
-                disabled={busy}
+            <fieldset disabled={busy} className={RS_GRID}>
+              <TextField
+                label="Subject *"
+                value={subject}
+                maxLength={120}
+                required
+                onChange={(event) => setSubject(event.target.value)}
+                containerClassName="sm:col-span-2"
               />
-            </div>
 
-            <TextField
-              label="Related document"
-              value={relatedDocument}
-              maxLength={100}
-              placeholder="PO, invoice, shipment or statement"
-              onChange={(event) => setRelatedDocument(event.target.value)}
+              <div className="min-w-0">
+                <label className={LABEL}>Category</label>
+                <FilterSelect
+                  value={category}
+                  onChange={setCategory}
+                  options={CATEGORY_OPTIONS}
+                  label="Ticket category"
+                  isIcon={false}
+                  disabled={busy}
+                />
+              </div>
+
+              <TextField
+                label="Related document"
+                value={relatedDocument}
+                maxLength={100}
+                placeholder="PO, invoice, shipment or statement"
+                onChange={(event) => setRelatedDocument(event.target.value)}
+              />
+
+              <TextAreaField
+                label="Message *"
+                value={message}
+                maxLength={2000}
+                rows={4}
+                required
+                placeholder="Include references and describe your question"
+                onChange={(event) => setMessage(event.target.value)}
+                containerClassName="sm:col-span-2"
+              />
+            </fieldset>
+
+            <FileUploadField
+              label="Optional supporting evidence"
+              value={attachment}
+              disabled={busy}
+              onChange={(file) => {
+                setAttachment(file);
+                setAttachmentError(
+                  file && file.size > MAX_FILE_SIZE
+                    ? "Choose a file smaller than 10 MB."
+                    : "",
+                );
+              }}
             />
 
-            <TextAreaField
-              label="Message *"
-              value={message}
-              maxLength={2000}
-              rows={4}
-              required
-              placeholder="Include references and describe your question"
-              onChange={(event) => setMessage(event.target.value)}
-              containerClassName="sm:col-span-2"
-            />
-          </fieldset>
-
-          <FileUploadField
-            label="Optional supporting evidence"
-            value={attachment}
-            disabled={busy}
-            onChange={(file) => {
-              setAttachment(file);
-              setAttachmentError(
-                file && file.size > MAX_FILE_SIZE
-                  ? "Choose a file smaller than 10 MB."
-                  : "",
-              );
-            }}
-          />
-
-          {attachmentError && (
-            <p role="alert" className="text-sm text-danger">
-              {attachmentError}
-            </p>
-          )}
+            {attachmentError && (
+              <p role="alert" className="-mt-1 text-sm text-danger">
+                {attachmentError}
+              </p>
+            )}
+          </div>
         </ModalFormShell>
       </ModalLayout>
     </Modal>

@@ -2,7 +2,6 @@ import Modal from "@/components/modal/Modal";
 import ModalFooterActions from "@/components/modal/ModalFooterActions";
 import ModalFormShell from "@/components/modal/ModalFormShell";
 import ModalLayout from "@/components/modal/ModalLayout";
-import Badge from "@/components/ui/Badge";
 import DatePicker from "@/components/ui/DatePicker";
 import FileUploadField from "@/components/ui/FileUploadField";
 import TextAreaField from "@/components/ui/TextAreaField";
@@ -22,6 +21,8 @@ import type { ServiceMilestoneModalProps } from "@/components/modal/serviceMiles
 import { STATUS_PRESENTATION } from "@/components/modal/serviceMilestoneModal/constants";
 import { MAX_FILE_SIZE } from "@/constants/file";
 import DetailField from "@/components/common/DetailField";
+import ModalRecordHeader from "@/components/modal/ModalRecordHeader";
+import { RS_GRID, STACK } from "@/components/modal/constants";
 
 const ServiceMilestoneModal: FC<ServiceMilestoneModalProps> = ({
   milestone,
@@ -173,14 +174,11 @@ const ServiceMilestoneModal: FC<ServiceMilestoneModalProps> = ({
         }
       >
         <div className="space-y-5 sm:space-y-6">
-          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-            <p className="min-w-0 flex-1 basis-40 wrap-break-word font-semibold text-foreground">
-              {milestone.id || "Milestone ID unavailable"}
-            </p>
-            <Badge tone={status.tone} dot className="shrink-0">
-              {status.label}
-            </Badge>
-          </div>
+          <ModalRecordHeader
+            title={milestone.id || "Milestone ID unavailable"}
+            statusLabel={status.label}
+            statusTone={status.tone}
+          />
 
           <h3 className="wrap-break-word text-base font-semibold text-foreground">
             {milestone.title?.trim() || "Untitled milestone"}
@@ -216,58 +214,60 @@ const ServiceMilestoneModal: FC<ServiceMilestoneModalProps> = ({
               error={error}
               busy={busy}
               noValidate
+              className="space-y-0"
             >
-              {milestone.status === "changes_requested" &&
-                milestone.reviewNote && (
-                  <div
-                    role="note"
-                    className="rounded-lg border border-warning-border bg-warning-surface p-3 text-sm text-warning-foreground sm:p-4"
-                  >
-                    <p className="font-medium">Changes requested</p>
-                    <p className="mt-1 wrap-break-word">
-                      {milestone.reviewNote}
+              <div className={STACK}>
+                {milestone.status === "changes_requested" &&
+                  milestone.reviewNote && (
+                    <div
+                      role="note"
+                      className="rounded-lg border border-warning-border bg-warning-surface p-3 text-sm text-warning-foreground sm:p-4"
+                    >
+                      <p className="font-medium">Changes requested</p>
+                      <p className="mt-1 wrap-break-word">
+                        {milestone.reviewNote}
+                      </p>
+                    </div>
+                  )}
+
+                <fieldset disabled={busy} className={RS_GRID}>
+                  <TextAreaField
+                    label="Completion summary *"
+                    value={completionSummary}
+                    maxLength={2000}
+                    rows={4}
+                    placeholder="Describe work completed and the deliverables"
+                    onChange={(event) =>
+                      setCompletionSummary(event.target.value)
+                    }
+                  />
+
+                  <DatePicker
+                    label="Completion date *"
+                    value={completionDate}
+                    maxDate={getTodayIsoDate()}
+                    onChange={setCompletionDate}
+                  />
+
+                  <FileUploadField
+                    label="Completion evidence / service report"
+                    value={evidenceFile}
+                    disabled={busy}
+                    onChange={handleEvidenceChange}
+                  />
+
+                  {fileError && (
+                    <p role="alert" className="text-sm text-danger">
+                      {fileError}
                     </p>
-                  </div>
-                )}
+                  )}
 
-              <fieldset
-                disabled={busy}
-                className="min-w-0 space-y-4 border-0 p-0"
-              >
-                <TextAreaField
-                  label="Completion summary *"
-                  value={completionSummary}
-                  maxLength={2000}
-                  rows={4}
-                  placeholder="Describe work completed and the deliverables"
-                  onChange={(event) => setCompletionSummary(event.target.value)}
-                />
-
-                <DatePicker
-                  label="Completion date *"
-                  value={completionDate}
-                  maxDate={getTodayIsoDate()}
-                  onChange={setCompletionDate}
-                />
-
-                <FileUploadField
-                  label="Completion evidence / service report"
-                  value={evidenceFile}
-                  disabled={busy}
-                  onChange={handleEvidenceChange}
-                />
-
-                {fileError && (
-                  <p role="alert" className="text-sm text-danger">
-                    {fileError}
+                  <p className="text-xs text-secondary-text">
+                    PDF, PNG or JPG · maximum 10 MB. File selection is
+                    demonstrated; nothing is uploaded.
                   </p>
-                )}
-
-                <p className="text-xs text-secondary-text">
-                  PDF, PNG or JPG · maximum 10 MB. File selection is
-                  demonstrated; nothing is uploaded.
-                </p>
-              </fieldset>
+                </fieldset>
+              </div>
             </ModalFormShell>
           ) : (
             <div

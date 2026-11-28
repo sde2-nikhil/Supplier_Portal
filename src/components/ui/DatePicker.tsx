@@ -205,7 +205,7 @@ const DatePicker: FC<DatePickerProps> = ({
       <label
         htmlFor={`${id}-trigger`}
         onClick={openCalendar}
-        className="block cursor-pointer text-sm text-secondary-text"
+        className="block cursor-pointer text-sm text-foreground"
       >
         {label}
       </label>
@@ -221,7 +221,7 @@ const DatePicker: FC<DatePickerProps> = ({
         className="mt-2 flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-border bg-input px-3 text-left text-sm text-foreground hover:border-muted-text focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <span className="truncate">{formatButtonDate(value)}</span>
-        <CalendarIcon className="size-4 shrink-0 text-secondary-text" />
+        <CalendarIcon className="size-4 shrink-0 text-foreground" />
       </button>
 
       {createPortal(

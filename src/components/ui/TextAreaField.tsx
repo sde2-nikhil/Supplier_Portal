@@ -1,3 +1,4 @@
+import FieldLabel from "@/components/common/FieldLabel";
 import { cn } from "@/utils/cn";
 import { useId, type ComponentProps, type FC } from "react";
 
@@ -21,12 +22,7 @@ const TextAreaField: FC<TextAreaFieldProps> = ({
 
   return (
     <div className={cn("w-full", containerClassName)}>
-      <label
-        htmlFor={textareaId}
-        className="mb-1.5 block text-sm font-medium text-foreground"
-      >
-        {label}
-      </label>
+      <FieldLabel fieldId={textareaId} label={label} />
       <textarea
         id={textareaId}
         rows={3}
