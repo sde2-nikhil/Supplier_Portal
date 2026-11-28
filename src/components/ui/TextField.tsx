@@ -10,6 +10,8 @@ export interface TextFieldProps extends ComponentProps<"input"> {
   endAdornment?: ReactNode;
   containerClassName?: string;
   centerMessage?: boolean;
+  /** Keep a fixed row under the input so the layout doesn't jump when an error appears. */
+  reserveMessageSpace?: boolean;
 }
 
 const TextField: FC<TextFieldProps> = ({
@@ -24,12 +26,14 @@ const TextField: FC<TextFieldProps> = ({
   id,
   disabled,
   centerMessage = false,
+  reserveMessageSpace = false,
   ...props
 }) => {
   const generatedId = useId();
   const inputId = id || generatedId;
   const messageId = `${inputId}-message`;
   const message = error || hint;
+  const showMessageRow = Boolean(message) || reserveMessageSpace;
 
   return (
     <div className={cn("w-full", containerClassName)}>
@@ -45,7 +49,7 @@ const TextField: FC<TextFieldProps> = ({
 
       <div
         className={cn(
-          "flex h-12 items-center gap-3 rounded-lg border bg-input px-3 transition-colors",
+          "flex h-11 items-center gap-3 rounded-lg border bg-input px-3 transition-colors",
           "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground",
           error ? "border-danger" : "border-border hover:border-muted-text",
           disabled && "opacity-60",
@@ -56,7 +60,7 @@ const TextField: FC<TextFieldProps> = ({
           id={inputId}
           disabled={disabled}
           aria-invalid={error ? true : undefined}
-          aria-describedby={messageId}
+          aria-describedby={showMessageRow ? messageId : undefined}
           className={cn(
             "h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-text",
             className,
@@ -66,17 +70,20 @@ const TextField: FC<TextFieldProps> = ({
         {endAdornment}
       </div>
 
-      <div
-        id={messageId}
-        aria-live="polite"
-        className={cn(
-          "mt-1.5 min-h-4 text-xs",
-          error ? "text-danger" : "text-secondary-text",
-          centerMessage && "text-center",
-        )}
-      >
-        {message}
-      </div>
+      {showMessageRow && (
+        <div
+          id={messageId}
+          aria-live="polite"
+          className={cn(
+            "mt-1 text-xs",
+            reserveMessageSpace && "min-h-4",
+            error ? "text-danger" : "text-secondary-text",
+            centerMessage && "text-center",
+          )}
+        >
+          {message}
+        </div>
+      )}
     </div>
   );
 };

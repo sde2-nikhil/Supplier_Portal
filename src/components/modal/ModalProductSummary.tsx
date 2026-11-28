@@ -19,7 +19,7 @@ const ModalProductSummary: FC<ModalProductSummaryProps> = ({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg border p-3 sm:p-4",
+        "flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border p-2.5 sm:p-3",
         variant === "success"
           ? "border-success-border bg-success-surface"
           : "border-border bg-background",

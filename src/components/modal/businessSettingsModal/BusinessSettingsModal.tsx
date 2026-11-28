@@ -24,6 +24,12 @@ import TextField from "@/components/ui/TextField";
 import { MAX_FILE_SIZE } from "@/constants/file";
 import { useId, useState, type FC, type SyntheticEvent } from "react";
 
+// One spacing scale for the whole modal: 12px everywhere, all screen sizes.
+const STACK = "flex flex-col gap-3";
+const GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2";
+const LABEL = "mb-1.5 block text-sm font-medium text-foreground";
+const HELP = "-mt-1 text-sm text-secondary-text";
+
 const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
   mode,
   onClose,
@@ -235,302 +241,300 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
             onSubmit={handleSubmit}
             error={error}
             noValidate
+            className="space-y-0"
           >
-            {mode.type === "profile" && (
-              <>
-                <PageNotice icon={ShieldIcon}>
-                  Legal business changes require review before updating the
-                  approved profile.
-                </PageNotice>
-                <TextField
-                  label="Proposed legal name *"
-                  value={values.legalName}
-                  maxLength={160}
-                  onChange={(event) =>
-                    setField("legalName", event.target.value)
-                  }
-                />
-                <TextAreaField
-                  label="Reason for change *"
-                  value={values.reason}
-                  maxLength={1000}
-                  rows={4}
-                  onChange={(event) => setField("reason", event.target.value)}
-                />
-                <FileUploadField
-                  label="Supporting registration document"
-                  value={attachment}
-                  onChange={handleAttachmentChange}
-                />
-                {attachmentError && (
-                  <p role="alert" className="text-sm text-danger">
-                    {attachmentError}
-                  </p>
-                )}
-              </>
-            )}
-
-            {mode.type === "address" && (
-              <>
-                {mode.action === "add" && (
-                  <p className="text-sm text-secondary-text">
-                    Add a sample address for review. Changes are not saved in
-                    this demo.
-                  </p>
-                )}
-
-                <TextField
-                  label="Address label *"
-                  value={values.addressLabel}
-                  maxLength={100}
-                  onChange={(event) =>
-                    setField("addressLabel", event.target.value)
-                  }
-                />
-                <TextAreaField
-                  label="Address *"
-                  value={values.address}
-                  maxLength={300}
-                  rows={3}
-                  placeholder="Sample address only"
-                  onChange={(event) => setField("address", event.target.value)}
-                />
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* Single wrapper owns ALL spacing, so the shell can't add extra */}
+            <div className={STACK}>
+              {mode.type === "profile" && (
+                <>
+                  <PageNotice icon={ShieldIcon}>
+                    Legal business changes require review before updating the
+                    approved profile.
+                  </PageNotice>
                   <TextField
-                    label="City *"
-                    value={values.city}
+                    label="Proposed legal name *"
+                    value={values.legalName}
+                    maxLength={160}
+                    onChange={(event) =>
+                      setField("legalName", event.target.value)
+                    }
+                  />
+                  <TextAreaField
+                    label="Reason for change *"
+                    value={values.reason}
+                    maxLength={1000}
+                    rows={4}
+                    onChange={(event) => setField("reason", event.target.value)}
+                  />
+                  <FileUploadField
+                    label="Supporting registration document"
+                    value={attachment}
+                    onChange={handleAttachmentChange}
+                  />
+                  {attachmentError && (
+                    <p role="alert" className="-mt-1 text-sm text-danger">
+                      {attachmentError}
+                    </p>
+                  )}
+                </>
+              )}
+
+              {mode.type === "address" && (
+                <>
+                  {mode.action === "add" && (
+                    <p className="text-sm text-secondary-text">
+                      Add a sample address for review. Changes are not saved in
+                      this demo.
+                    </p>
+                  )}
+
+                  <TextField
+                    label="Address label *"
+                    value={values.addressLabel}
                     maxLength={100}
-                    onChange={(event) => setField("city", event.target.value)}
-                  />
-                  <TextField
-                    label="Postal code *"
-                    value={values.postalCode}
-                    maxLength={20}
                     onChange={(event) =>
-                      setField("postalCode", event.target.value)
+                      setField("addressLabel", event.target.value)
                     }
                   />
-                </div>
-                <TextField
-                  label="Country *"
-                  value={values.country}
-                  maxLength={100}
-                  onChange={(event) => setField("country", event.target.value)}
-                />
-                {address && (
-                  <p className="text-xs text-secondary-text">
-                    Requesting an edit to: {address.label}
+                  <TextAreaField
+                    label="Address *"
+                    value={values.address}
+                    maxLength={300}
+                    rows={3}
+                    placeholder="Sample address only"
+                    onChange={(event) =>
+                      setField("address", event.target.value)
+                    }
+                  />
+                  <div className={GRID}>
+                    <TextField
+                      label="City *"
+                      value={values.city}
+                      maxLength={100}
+                      onChange={(event) => setField("city", event.target.value)}
+                    />
+                    <TextField
+                      label="Postal code *"
+                      value={values.postalCode}
+                      maxLength={20}
+                      onChange={(event) =>
+                        setField("postalCode", event.target.value)
+                      }
+                    />
+                  </div>
+                  <TextField
+                    label="Country *"
+                    value={values.country}
+                    maxLength={100}
+                    onChange={(event) =>
+                      setField("country", event.target.value)
+                    }
+                  />
+                  {address && (
+                    <p className="text-xs text-secondary-text">
+                      Requesting an edit to: {address.label}
+                    </p>
+                  )}
+                </>
+              )}
+
+              {mode.type === "bank" && (
+                <>
+                  <PageNotice icon={ShieldIcon}>
+                    Use sample details only. Real bank verification is not
+                    connected. Do not enter a real account number.
+                  </PageNotice>
+                  <TextField
+                    label="Beneficiary name *"
+                    value={values.beneficiaryName}
+                    maxLength={160}
+                    onChange={(event) =>
+                      setField("beneficiaryName", event.target.value)
+                    }
+                  />
+
+                  <div className={GRID}>
+                    <TextField
+                      label="Bank name *"
+                      value={values.bankName}
+                      maxLength={120}
+                      onChange={(event) =>
+                        setField("bankName", event.target.value)
+                      }
+                    />
+                    <TextField
+                      label="Sample account reference *"
+                      value={values.accountReference}
+                      maxLength={9}
+                      placeholder="DEMO-0000"
+                      onChange={(event) =>
+                        setField("accountReference", event.target.value)
+                      }
+                    />
+                    <TextField
+                      label="IFSC / routing reference *"
+                      value={values.routingReference}
+                      maxLength={40}
+                      placeholder="Sample code"
+                      onChange={(event) =>
+                        setField("routingReference", event.target.value)
+                      }
+                    />
+                    <div>
+                      <label className={LABEL}>Currency</label>
+                      <FilterSelect
+                        value={values.currency}
+                        onChange={(value) => setField("currency", value)}
+                        options={CURRENCY_OPTIONS}
+                        label="Currency"
+                        isIcon={false}
+                      />
+                    </div>
+                  </div>
+                  <TextAreaField
+                    label="Reason for change *"
+                    value={values.reason}
+                    maxLength={1000}
+                    rows={4}
+                    onChange={(event) => setField("reason", event.target.value)}
+                  />
+
+                  <Checkbox
+                    label={
+                      "I understand ARB finance must independently verify this change."
+                    }
+                    checked={values.acknowledged}
+                    onChange={(event) =>
+                      setField("acknowledged", event.target.checked)
+                    }
+                  />
+                </>
+              )}
+
+              {mode.type === "invite" && (
+                <>
+                  <p className="text-sm text-secondary-text">
+                    Create a sample team invitation. No email will be sent.
                   </p>
-                )}
-              </>
-            )}
-
-            {mode.type === "bank" && (
-              <>
-                <PageNotice icon={ShieldIcon}>
-                  Use sample details only. Real bank verification is not
-                  connected. Do not enter a real account number.
-                </PageNotice>
-                <TextField
-                  label="Beneficiary name *"
-                  value={values.beneficiaryName}
-                  maxLength={160}
-                  onChange={(event) =>
-                    setField("beneficiaryName", event.target.value)
-                  }
-                />
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <TextField
-                    label="Bank name *"
-                    value={values.bankName}
-                    maxLength={120}
+                    label="Name *"
+                    value={values.memberName}
+                    maxLength={100}
                     onChange={(event) =>
-                      setField("bankName", event.target.value)
+                      setField("memberName", event.target.value)
                     }
                   />
                   <TextField
-                    label="Sample account reference *"
-                    value={values.accountReference}
-                    maxLength={9}
-                    placeholder="DEMO-0000"
-                    onChange={(event) =>
-                      setField("accountReference", event.target.value)
-                    }
-                  />
-                  <TextField
-                    label="IFSC / routing reference *"
-                    value={values.routingReference}
-                    maxLength={40}
-                    placeholder="Sample code"
-                    onChange={(event) =>
-                      setField("routingReference", event.target.value)
-                    }
+                    label="Email *"
+                    type="email"
+                    autoComplete="email"
+                    value={values.email}
+                    maxLength={254}
+                    placeholder="colleague@example.com"
+                    onChange={(event) => setField("email", event.target.value)}
                   />
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium">
-                      Currency
-                    </label>
+                    <label className={LABEL}>Supplier role</label>
                     <FilterSelect
-                      value={values.currency}
-                      onChange={(value) => setField("currency", value)}
-                      options={CURRENCY_OPTIONS}
-                      label="Currency"
+                      value={values.role}
+                      onChange={(value) => setField("role", value)}
+                      options={ROLE_OPTIONS}
+                      label="Supplier role"
                       isIcon={false}
                     />
                   </div>
-                </div>
-                <TextAreaField
-                  label="Reason for change *"
-                  value={values.reason}
-                  maxLength={1000}
-                  rows={4}
-                  onChange={(event) => setField("reason", event.target.value)}
-                />
-
-                <Checkbox
-                  label={
-                    "I understand ARB finance must independently verify this change."
-                  }
-                  checked={values.acknowledged}
-                  onChange={(event) =>
-                    setField("acknowledged", event.target.checked)
-                  }
-                />
-              </>
-            )}
-
-            {mode.type === "invite" && (
-              <>
-                <p className="text-sm text-secondary-text">
-                  Create a sample team invitation. No email will be sent.
-                </p>
-                <TextField
-                  label="Name *"
-                  value={values.memberName}
-                  maxLength={100}
-                  onChange={(event) =>
-                    setField("memberName", event.target.value)
-                  }
-                />
-                <TextField
-                  label="Email *"
-                  type="email"
-                  autoComplete="email"
-                  value={values.email}
-                  maxLength={254}
-                  placeholder="colleague@example.com"
-                  onChange={(event) => setField("email", event.target.value)}
-                />
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium">
-                    Supplier role
-                  </label>
-                  <FilterSelect
-                    value={values.role}
-                    onChange={(value) => setField("role", value)}
-                    options={ROLE_OPTIONS}
-                    label="Supplier role"
-                    isIcon={false}
-                  />
-                </div>
-                <p className="text-sm text-secondary-text">
-                  This access applies only to your supplier account.
-                </p>
-              </>
-            )}
-
-            {mode.type === "manage" && member && (
-              <>
-                <p className="text-sm text-secondary-text">
-                  Update permissions for this sample supplier membership.
-                </p>
-                <p className="wrap-break-word font-semibold text-foreground">
-                  {member.name} · {member.email}
-                </p>
-
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium">
-                    Supplier role
-                  </label>
-                  <FilterSelect
-                    value={values.role}
-                    onChange={(value) => setField("role", value)}
-                    options={ROLE_OPTIONS}
-                    label="Supplier role"
-                    isIcon={false}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium">
-                    Membership status
-                  </label>
-                  <FilterSelect
-                    value={values.memberStatus}
-                    onChange={(value) => setField("memberStatus", value)}
-                    options={MEMBER_STATUS_OPTIONS}
-                    label="Membership status"
-                    isIcon={false}
-                  />
-                </div>
-                <p className="text-sm text-secondary-text">
-                  This access applies only to your supplier account.
-                </p>
-              </>
-            )}
-
-            {mode.type === "categories" && (
-              <>
-                <TextAreaField
-                  label="Supplier categories *"
-                  value={values.categories}
-                  maxLength={4000}
-                  rows={4}
-                  onChange={(event) =>
-                    setField("categories", event.target.value)
-                  }
-                />
-                <p className="text-sm text-secondary-text">
-                  Separate categories with commas. Duplicate entries are not
-                  allowed.
-                </p>
-              </>
-            )}
-
-            {mode.type === "brand" && (
-              <>
-                <TextField
-                  label="Proposed brand name *"
-                  value={values.brandName}
-                  maxLength={100}
-                  onChange={(event) =>
-                    setField("brandName", event.target.value)
-                  }
-                />
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium">
-                    Relationship to brand
-                  </label>
-                  <FilterSelect
-                    value={values.relationship}
-                    onChange={(value) => setField("relationship", value)}
-                    options={BRAND_RELATIONSHIP_OPTIONS}
-                    label="Relationship to brand"
-                    isIcon={false}
-                  />
-                </div>
-                <FileUploadField
-                  label="Brand authorization evidence"
-                  value={attachment}
-                  onChange={handleAttachmentChange}
-                />
-                {attachmentError && (
-                  <p role="alert" className="text-sm text-danger">
-                    {attachmentError}
+                  <p className={HELP}>
+                    This access applies only to your supplier account.
                   </p>
-                )}
-              </>
-            )}
+                </>
+              )}
+
+              {mode.type === "manage" && member && (
+                <>
+                  <p className="text-sm text-secondary-text">
+                    Update permissions for this sample supplier membership.
+                  </p>
+                  <p className="wrap-break-word font-semibold text-foreground">
+                    {member.name} · {member.email}
+                  </p>
+
+                  <div>
+                    <label className={LABEL}>Supplier role</label>
+                    <FilterSelect
+                      value={values.role}
+                      onChange={(value) => setField("role", value)}
+                      options={ROLE_OPTIONS}
+                      label="Supplier role"
+                      isIcon={false}
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL}>Membership status</label>
+                    <FilterSelect
+                      value={values.memberStatus}
+                      onChange={(value) => setField("memberStatus", value)}
+                      options={MEMBER_STATUS_OPTIONS}
+                      label="Membership status"
+                      isIcon={false}
+                    />
+                  </div>
+                  <p className={HELP}>
+                    This access applies only to your supplier account.
+                  </p>
+                </>
+              )}
+
+              {mode.type === "categories" && (
+                <>
+                  <TextAreaField
+                    label="Supplier categories *"
+                    value={values.categories}
+                    maxLength={4000}
+                    rows={4}
+                    onChange={(event) =>
+                      setField("categories", event.target.value)
+                    }
+                  />
+                  <p className={HELP}>
+                    Separate categories with commas. Duplicate entries are not
+                    allowed.
+                  </p>
+                </>
+              )}
+
+              {mode.type === "brand" && (
+                <>
+                  <TextField
+                    label="Proposed brand name *"
+                    value={values.brandName}
+                    maxLength={100}
+                    onChange={(event) =>
+                      setField("brandName", event.target.value)
+                    }
+                  />
+                  <div>
+                    <label className={LABEL}>Relationship to brand</label>
+                    <FilterSelect
+                      value={values.relationship}
+                      onChange={(value) => setField("relationship", value)}
+                      options={BRAND_RELATIONSHIP_OPTIONS}
+                      label="Relationship to brand"
+                      isIcon={false}
+                    />
+                  </div>
+                  <FileUploadField
+                    label="Brand authorization evidence"
+                    value={attachment}
+                    onChange={handleAttachmentChange}
+                  />
+                  {attachmentError && (
+                    <p role="alert" className="-mt-1 text-sm text-danger">
+                      {attachmentError}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
           </ModalFormShell>
         )}
       </ModalLayout>

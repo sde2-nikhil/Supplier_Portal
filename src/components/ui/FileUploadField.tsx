@@ -60,17 +60,17 @@ const FileUploadField: FC<FileUploadFieldProps> = ({
   return (
     <div
       className={cn(
-        "rounded-lg border border-dashed border-border bg-surface px-5 py-6 text-center",
+        "rounded-lg border border-dashed border-border bg-surface px-4 py-4 text-center sm:py-5",
         containerClassName,
       )}
     >
-      <UploadIcon className="mx-auto mb-2 size-6 text-secondary-text" />
+      <UploadIcon className="mx-auto mb-1.5 size-6 text-secondary-text" />
 
       <label htmlFor={id} className="block text-sm text-secondary-text">
         {label}
       </label>
 
-      <p id={hintId} className="mt-2 text-sm text-secondary-text">
+      <p id={hintId} className="mt-1 text-xs text-secondary-text">
         PDF, PNG or JPG · sample file only
       </p>
 
@@ -83,11 +83,11 @@ const FileUploadField: FC<FileUploadFieldProps> = ({
         onChange={handleChange}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${hintId} ${errorId}` : hintId}
-        className="mx-auto mt-3 block w-full max-w-64 overflow-hidden rounded-md border border-border bg-input text-xs text-foreground file:mr-2 file:border-0 file:bg-primary file:px-3 file:py-2 file:text-xs file:font-medium file:text-primary-foreground hover:file:bg-emphasis hover:file:text-emphasis-foreground disabled:cursor-not-allowed disabled:opacity-60"
+        className="mx-auto mt-2 block w-full max-w-64 overflow-hidden rounded-md border border-border bg-input text-xs text-foreground file:mr-2 file:border-0 file:bg-primary file:px-3 file:py-2 file:text-xs file:font-medium file:text-primary-foreground hover:file:bg-emphasis hover:file:text-emphasis-foreground disabled:cursor-not-allowed disabled:opacity-60"
       />
 
       {!value && (
-        <p className="mt-3 text-xs text-secondary-text">
+        <p className="mt-2 text-xs text-secondary-text">
           File selection is demonstrated; nothing is uploaded.
         </p>
       )}
