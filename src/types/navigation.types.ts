@@ -1,0 +1,36 @@
+export type NavIconKey =
+  | "overview"
+  | "tasks"
+  | "catalogue"
+  | "rfqs"
+  | "orders"
+  | "shipments"
+  | "milestones"
+  | "invoices"
+  | "statement"
+  | "support"
+  | "help"
+  | "settings"
+  | "notifications";
+
+export type BadgeKey = "tasks" | "rfqs";
+
+export interface NavItem {
+  readonly id: string;
+  readonly label: string;
+  readonly path: string;
+  readonly icon: NavIconKey;
+  readonly end?: boolean;
+  readonly badge?: BadgeKey;
+  readonly keywords?: readonly string[];
+}
+
+export interface NavGroup {
+  readonly id: string;
+  readonly title: string;
+  readonly items: readonly NavItem[];
+}
+
+export interface FlatNavItem extends NavItem {
+  readonly groupTitle: string;
+}

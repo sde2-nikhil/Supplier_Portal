@@ -1,0 +1,36 @@
+import { cn } from "@/utils/cn";
+import { useId, type ComponentProps, type FC } from "react";
+
+const fieldClassName =
+  "w-full rounded-lg border border-border bg-surface px-4 py-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+
+interface TextAreaFieldProps extends ComponentProps<"textarea"> {
+  label: string;
+  containerClassName?: string;
+}
+
+const TextAreaField: FC<TextAreaFieldProps> = ({
+  label,
+  containerClassName,
+  className,
+  id,
+  ...props
+}) => {
+  const generatedId = useId();
+  const textareaId = id || generatedId;
+
+  return (
+    <div className={cn("w-full", containerClassName)}>
+      <label htmlFor={textareaId} className="mb-2 block text-sm">
+        {label}
+      </label>
+      <textarea
+        id={textareaId}
+        className={cn(fieldClassName, "min-h-28 resize-y", className)}
+        {...props}
+      />
+    </div>
+  );
+};
+
+export default TextAreaField;
