@@ -18,7 +18,7 @@ const ModalFormShell: FC<ModalFormShellProps> = ({
       onSubmit={onSubmit}
       noValidate={noValidate}
       aria-busy={busy || undefined}
-      className={cn("space-y-5", className)}
+      className={cn("space-y-4", className)}
     >
       {children}
 
@@ -28,7 +28,7 @@ const ModalFormShell: FC<ModalFormShellProps> = ({
         </p>
       )}
 
-      {footer && <div className="border-t border-border pt-5">{footer}</div>}
+      {footer && <div className="border-t border-border pt-4">{footer}</div>}
     </form>
   );
 };
