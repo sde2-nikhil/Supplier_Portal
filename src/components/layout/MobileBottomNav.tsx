@@ -26,6 +26,7 @@ const MobileBottomNav: FC<MobileBottomNavProps> = ({ onMore }) => {
   return (
     <nav
       aria-label="Mobile"
+      data-pinned-bar
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
