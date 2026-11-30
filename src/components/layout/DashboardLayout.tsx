@@ -34,8 +34,10 @@ const DashboardLayout: FC = () => {
       </aside>
 
       <div className="flex min-h-svh min-w-0 flex-col lg:col-start-2">
-        <Topbar onMenu={openDrawer} />
-        <ContextBar />
+        <div className="sticky top-0 z-30">
+          <Topbar onMenu={openDrawer} />
+          <ContextBar />
+        </div>
         <main
           id="main"
           tabIndex={-1}
