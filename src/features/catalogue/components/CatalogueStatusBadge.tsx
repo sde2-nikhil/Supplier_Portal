@@ -1,6 +1,8 @@
 import Badge from "@/components/ui/Badge";
 import type { CatalogueStatus } from "@/features/catalogue/types";
-import { type FC } from "react";
+import { type ComponentProps, type FC } from "react";
+
+type BadgeTone = NonNullable<ComponentProps<typeof Badge>["tone"]>;
 
 const STATUS_LABELS: Record<CatalogueStatus, string> = {
   approved: "Approved",
@@ -9,12 +11,11 @@ const STATUS_LABELS: Record<CatalogueStatus, string> = {
   draft: "Draft",
 };
 
-const STATUS_CLASSES: Record<CatalogueStatus, string> = {
-  approved: "border-success-border bg-success-surface text-success-foreground",
-  under_review: "border-info-border bg-info-surface text-info-foreground",
-  changes_requested:
-    "border-caution-border bg-caution-surface text-caution-foreground",
-  draft: "border-warning-border bg-warning-surface text-warning-muted",
+const STATUS_TONES: Record<CatalogueStatus, BadgeTone> = {
+  approved: "success",
+  under_review: "info",
+  changes_requested: "danger",
+  draft: "amber",
 };
 
 interface CatalogueStatusBadgeProps {
@@ -23,7 +24,7 @@ interface CatalogueStatusBadgeProps {
 
 const CatalogueStatusBadge: FC<CatalogueStatusBadgeProps> = ({ status }) => {
   return (
-    <Badge dot className={STATUS_CLASSES[status]}>
+    <Badge dot tone={STATUS_TONES[status]}>
       {STATUS_LABELS[status]}
     </Badge>
   );

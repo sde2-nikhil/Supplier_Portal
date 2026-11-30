@@ -13,12 +13,11 @@ import {
 } from "@/utils/format.utils";
 import { type FC } from "react";
 
-const STATUS: Record<string, { label: string; tone: "neutral" | "attention" }> =
-  {
-    awaiting_acceptance: { label: "Awaiting acceptance", tone: "attention" },
-    in_progress: { label: "In progress", tone: "neutral" },
-    partially_received: { label: "Partially received", tone: "neutral" },
-  };
+const STATUS: Record<string, { label: string; tone: "info" | "danger" }> = {
+  awaiting_acceptance: { label: "Awaiting acceptance", tone: "danger" },
+  in_progress: { label: "In progress", tone: "info" },
+  partially_received: { label: "Partially received", tone: "info" },
+};
 
 const statusOf = (status: string) => {
   return (

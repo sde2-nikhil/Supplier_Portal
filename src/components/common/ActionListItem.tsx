@@ -18,7 +18,7 @@ export const BUTTON_POSITION = "ml-14 self-start @md:ml-0 @md:self-center";
 
 export const TONES = {
   default: "border-primary inverted",
-  danger: "border-danger/30 bg-danger/10 text-danger",
+  danger: "border-danger-border bg-danger-surface text-danger-foreground",
 } as const;
 
 export const ActionList: FC<{ children: ReactNode }> = ({ children }) => {

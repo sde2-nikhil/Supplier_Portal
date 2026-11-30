@@ -37,10 +37,10 @@ const STATUS_LABELS: Record<RfqStatus, string> = {
   submitted: "Submitted",
 };
 
-const STATUS_TONES: Record<RfqStatus, "attention" | "neutral"> = {
-  awaiting_quote: "attention",
-  draft: "attention",
-  submitted: "neutral",
+const STATUS_TONES: Record<RfqStatus, "danger" | "amber" | "info"> = {
+  awaiting_quote: "danger",
+  draft: "amber",
+  submitted: "info",
 };
 
 const columns: readonly [

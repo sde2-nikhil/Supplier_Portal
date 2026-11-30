@@ -7,11 +7,11 @@ import { formatDate, formatQuantity } from "@/utils/format.utils";
 
 const STATUS: Record<
   ShipmentStatus,
-  { label: string; tone: "neutral" | "attention" }
+  { label: string; tone: "info" | "success" }
 > = {
-  in_transit: { label: "In transit", tone: "neutral" },
-  receipt_in_progress: { label: "Receipt in progress", tone: "attention" },
-  delivered: { label: "Delivered", tone: "neutral" },
+  in_transit: { label: "In transit", tone: "info" },
+  receipt_in_progress: { label: "Receipt in progress", tone: "info" },
+  delivered: { label: "Delivered", tone: "success" },
 };
 
 interface ShipmentCardProps {

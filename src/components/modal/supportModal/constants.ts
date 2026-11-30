@@ -19,9 +19,9 @@ export const CATEGORY_OPTIONS = [
 
 export const SUPPORT_STATUS_PRESENTATION: Record<
   SupportTicketStatus,
-  { label: string; tone: "attention" | "neutral" }
+  { label: string; tone: "danger" | "info" | "success" }
 > = {
-  awaiting_reply: { label: "Awaiting your reply", tone: "attention" },
-  open: { label: "Open", tone: "neutral" },
-  resolved: { label: "Resolved", tone: "neutral" },
+  awaiting_reply: { label: "Awaiting your reply", tone: "danger" },
+  open: { label: "Open", tone: "info" },
+  resolved: { label: "Resolved", tone: "success" },
 };

@@ -38,12 +38,12 @@ const FILTER_OPTIONS = [
 
 const STATUS_PRESENTATION: Record<
   MilestoneStatus,
-  { label: string; tone: "neutral" | "attention" }
+  { label: string; tone: "info" | "success" | "danger" | "warning" }
 > = {
-  ready_to_submit: { label: "Ready to submit", tone: "attention" },
-  under_review: { label: "Under review", tone: "neutral" },
-  accepted: { label: "Accepted", tone: "neutral" },
-  changes_requested: { label: "Changes requested", tone: "attention" },
+  ready_to_submit: { label: "Ready to submit", tone: "danger" },
+  under_review: { label: "Under review", tone: "info" },
+  accepted: { label: "Accepted", tone: "success" },
+  changes_requested: { label: "Changes requested", tone: "warning" },
 };
 
 const getMilestoneTitle = (milestone: ServiceMilestone) =>

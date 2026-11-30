@@ -53,9 +53,9 @@ const FILTER_OPTIONS = [
 
 const STATUS_PRESENTATION: Record<
   InvoiceStatus,
-  { label: string; tone: "warning" | "info" | "success" }
+  { label: string; tone: "danger" | "info" | "success" }
 > = {
-  correction_required: { label: "Correction required", tone: "warning" },
+  correction_required: { label: "Correction required", tone: "danger" },
   under_review: { label: "Under review", tone: "info" },
   partially_paid: { label: "Partially paid", tone: "info" },
   paid: { label: "Paid", tone: "success" },

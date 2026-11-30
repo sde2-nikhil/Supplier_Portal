@@ -7,6 +7,8 @@ const TONES = {
   warning: "border-caution-border bg-caution-surface text-caution-foreground",
   info: "border-info-border bg-info-surface text-info-foreground",
   success: "border-success-border bg-success-surface text-success-foreground",
+  danger: "border-danger-border bg-danger-surface text-danger-foreground",
+  amber: "border-warning-border bg-warning-surface text-warning-muted",
 } as const;
 
 interface BadgeProps {

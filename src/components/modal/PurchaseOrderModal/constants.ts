@@ -24,10 +24,10 @@ export const STATUS_BADGES: Record<
   string,
   {
     label: string;
-    tone: "attention" | "info" | "success" | "neutral";
+    tone: "danger" | "info" | "success" | "neutral";
   }
 > = {
-  awaiting_acceptance: { label: "Awaiting acceptance", tone: "attention" },
+  awaiting_acceptance: { label: "Awaiting acceptance", tone: "danger" },
   in_progress: { label: "In progress", tone: "info" },
   partially_received: { label: "Partially received", tone: "info" },
   completed: { label: "Completed", tone: "success" },

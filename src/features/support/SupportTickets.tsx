@@ -56,11 +56,12 @@ const STATUS_LABELS: Record<SupportTicketStatus, string> = {
   resolved: "Resolved",
 };
 
-const STATUS_TONES: Record<SupportTicketStatus, "attention" | "neutral"> = {
-  awaiting_reply: "attention",
-  open: "neutral",
-  resolved: "neutral",
-};
+const STATUS_TONES: Record<SupportTicketStatus, "danger" | "info" | "success"> =
+  {
+    awaiting_reply: "danger",
+    open: "info",
+    resolved: "success",
+  };
 
 const getTicketSubject = (ticket: SupportTicket) =>
   ticket.subject.trim() || "Untitled ticket";

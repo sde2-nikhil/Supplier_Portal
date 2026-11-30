@@ -48,6 +48,10 @@
   --info-border: #bae6fd;
   --info-foreground: #075985;
 
+  --danger-surface: #fef3f2;
+  --danger-border: #fecdca;
+  --danger-foreground: #b42318;
+
   --emphasis: #000000;
   --emphasis-foreground: #ffffff;
 }
@@ -88,6 +92,10 @@
   --info-surface: #082f49;
   --info-border: #0c4a6e;
   --info-foreground: #bae6fd;
+
+  --danger-surface: #2a0a08;
+  --danger-border: #7a271a;
+  --danger-foreground: #fda29b;
 
   --emphasis: #000000;
   --emphasis-foreground: #ffffff;
@@ -141,6 +149,10 @@
   --color-info-surface: var(--info-surface);
   --color-info-border: var(--info-border);
   --color-info-foreground: var(--info-foreground);
+
+  --color-danger-surface: var(--danger-surface);
+  --color-danger-border: var(--danger-border);
+  --color-danger-foreground: var(--danger-foreground);
 
   --color-emphasis: var(--emphasis);
   --color-emphasis-foreground: var(--emphasis-foreground);
