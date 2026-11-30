@@ -23,12 +23,12 @@ const ContextBar: FC = () => {
 
       <p className="shrink-0 md:hidden">{SAMPLE_SUPPLIER_LABEL}</p>
 
-      <p className="flex min-w-0 items-center gap-3 md:ml-auto">
+      <div className="flex min-w-0 items-center gap-3 md:ml-auto">
         <span className="hidden shrink-0 lg:inline">
           {SAMPLE_SUPPLIER_LABEL}
         </span>
         <SupplierSwitcher />
-      </p>
+      </div>
     </div>
   );
 };
