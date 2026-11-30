@@ -242,8 +242,6 @@ const ListingFormModal: FC<ListingFormModalProps> = ({
 
           {status === "changes_requested" && (
             <div className="rounded-lg border border-caution-border bg-caution-surface p-4 text-sm text-caution-foreground">
-              {/* Please provide a complete datasheet and confirm the output
-              specification. */}
               {item?.reviewNote && <p className="mt-1">{item.reviewNote}</p>}
             </div>
           )}

@@ -26,6 +26,9 @@ import {
   type SyntheticEvent,
 } from "react";
 import type { CreateShipmentModalProps } from "@/components/modal/shipmentModal/types";
+import PageNotice from "@/components/common/PageNotice";
+import FieldLabel from "@/components/common/FieldLabel";
+import { BUS_GRID, STACK } from "@/components/modal/constants";
 
 const CreateShipmentModal: FC<CreateShipmentModalProps> = ({
   onClose,
@@ -234,140 +237,142 @@ const CreateShipmentModal: FC<CreateShipmentModalProps> = ({
           error={error}
           busy={busy}
           noValidate
+          className="space-y-0"
         >
-          <p className="text-sm text-secondary-text">
-            Allocate goods to a shipment against an accepted purchase order.
-          </p>
-
-          {loadError ? (
-            <div role="alert" className="space-y-3 text-sm text-danger">
-              <p>{loadError}</p>
-              <button
-                type="button"
-                className="font-medium underline"
-                onClick={() => setLoadAttempt((attempt) => attempt + 1)}
-              >
-                Retry loading purchase orders
-              </button>
-            </div>
-          ) : options.length === 0 ? (
-            <p className="rounded-lg border border-border p-4 text-sm text-secondary-text">
-              No in-progress purchase orders have quantity available to ship.
+          <div className={STACK}>
+            <p className="text-sm text-secondary-text">
+              Allocate goods to a shipment against an accepted purchase order.
             </p>
-          ) : (
-            <>
-              <fieldset disabled={busy} className="space-y-4 border-0 p-0">
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium">
-                    Purchase order *
-                  </label>
-                  <FilterSelect
-                    value={selectedOrderId}
-                    onChange={setSelectedOrderId}
-                    options={orderOptions}
-                    label="Purchase order"
-                    isIcon={false}
-                    disabled={busy}
-                  />
-                </div>
 
-                {selectedOption && (
-                  <p className="flex items-start gap-2 text-sm text-secondary-text">
-                    <CubeIcon className="mt-0.5 size-4 shrink-0" />
-                    <span>
+            {loadError ? (
+              <div
+                role="alert"
+                className="flex flex-col gap-2 text-sm text-danger"
+              >
+                <p>{loadError}</p>
+                <button
+                  type="button"
+                  className="self-start font-medium underline"
+                  onClick={() => setLoadAttempt((attempt) => attempt + 1)}
+                >
+                  Retry loading purchase orders
+                </button>
+              </div>
+            ) : options.length === 0 ? (
+              <p className="rounded-lg border border-border p-3 text-sm text-secondary-text sm:p-4">
+                No in-progress purchase orders have quantity available to ship.
+              </p>
+            ) : (
+              <>
+                <fieldset
+                  disabled={busy}
+                  className={`${STACK} min-w-0 border-0 p-0`}
+                >
+                  <div>
+                    <FieldLabel label="Purchase order *" />
+                    <FilterSelect
+                      value={selectedOrderId}
+                      onChange={setSelectedOrderId}
+                      options={orderOptions}
+                      label="Purchase order"
+                      isIcon={false}
+                      disabled={busy}
+                    />
+                  </div>
+
+                  {selectedOption && (
+                    <PageNotice icon={CubeIcon} className="-mt-1">
                       {formatQuantity(
                         selectedOption.availableQuantity,
                         selectedOption.order.unit,
                       )}{" "}
                       available to allocate ·{" "}
                       {selectedOption.order.product || "Product not specified"}
-                    </span>
-                  </p>
-                )}
+                    </PageNotice>
+                  )}
 
-                <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
-                  <TextField
-                    label="Shipment description"
-                    value={description}
-                    maxLength={200}
-                    onChange={(event) => setDescription(event.target.value)}
-                  />
-                  <TextField
-                    label="Quantity to dispatch *"
-                    type="text"
-                    inputMode="decimal"
-                    value={quantity}
-                    onChange={(event) => setQuantity(event.target.value)}
-                  />
-                  <DatePicker
-                    label="Planned dispatch *"
-                    value={plannedDispatchDate}
-                    minDate={getTodayIsoDate()}
-                    onChange={setPlannedDispatchDate}
-                  />
-                  <DatePicker
-                    label="Expected arrival *"
-                    value={expectedArrivalDate}
-                    minDate={plannedDispatchDate || getTodayIsoDate()}
-                    onChange={setExpectedArrivalDate}
-                  />
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium">
-                      Transport mode
-                    </label>
-                    <FilterSelect
-                      value={transportMode}
-                      onChange={setTransportMode}
-                      options={transportOptions}
-                      label="Transport mode"
-                      isIcon={false}
-                      disabled={busy}
+                  <div className={BUS_GRID}>
+                    <TextField
+                      label="Shipment description"
+                      value={description}
+                      maxLength={200}
+                      onChange={(event) => setDescription(event.target.value)}
+                    />
+                    <TextField
+                      label="Quantity to dispatch *"
+                      type="text"
+                      inputMode="decimal"
+                      value={quantity}
+                      onChange={(event) => setQuantity(event.target.value)}
+                    />
+                    <DatePicker
+                      label="Planned dispatch *"
+                      value={plannedDispatchDate}
+                      minDate={getTodayIsoDate()}
+                      onChange={setPlannedDispatchDate}
+                    />
+                    <DatePicker
+                      label="Expected arrival *"
+                      value={expectedArrivalDate}
+                      minDate={plannedDispatchDate || getTodayIsoDate()}
+                      onChange={setExpectedArrivalDate}
+                    />
+                    <div>
+                      <FieldLabel label="Transport mode" />
+                      <FilterSelect
+                        value={transportMode}
+                        onChange={setTransportMode}
+                        options={transportOptions}
+                        label="Transport mode"
+                        isIcon={false}
+                        disabled={busy}
+                      />
+                    </div>
+                    <TextField
+                      label="Carrier or forwarder *"
+                      value={carrier}
+                      maxLength={120}
+                      placeholder="Carrier name"
+                      onChange={(event) => setCarrier(event.target.value)}
+                    />
+                    <TextField
+                      label="Tracking / booking reference"
+                      value={trackingReference}
+                      maxLength={100}
+                      onChange={(event) =>
+                        setTrackingReference(event.target.value)
+                      }
+                    />
+                    <TextField
+                      label="Number of packages"
+                      type="text"
+                      inputMode="numeric"
+                      value={packageCount}
+                      onChange={(event) => setPackageCount(event.target.value)}
                     />
                   </div>
-                  <TextField
-                    label="Carrier or forwarder *"
-                    value={carrier}
-                    maxLength={120}
-                    placeholder="Carrier name"
-                    onChange={(event) => setCarrier(event.target.value)}
-                  />
-                  <TextField
-                    label="Tracking / booking reference"
-                    value={trackingReference}
-                    maxLength={100}
-                    onChange={(event) =>
-                      setTrackingReference(event.target.value)
-                    }
-                  />
-                  <TextField
-                    label="Number of packages"
-                    type="text"
-                    inputMode="numeric"
-                    value={packageCount}
-                    onChange={(event) => setPackageCount(event.target.value)}
-                  />
-                </div>
-              </fieldset>
+                </fieldset>
 
-              <FileUploadField
-                label="Packing list or delivery challan"
-                value={document}
-                disabled={busy}
-                onChange={(file) => {
-                  const invalid = file && file.size > MAX_FILE_SIZE;
-                  setFileError(
-                    invalid ? "Choose a file smaller than 10 MB." : "",
-                  );
-                  setDocument(invalid ? null : file);
-                }}
-              />
-              {fileError && (
-                <p role="alert" className="text-sm text-danger">
-                  {fileError}
-                </p>
-              )}
-            </>
-          )}
+                <FileUploadField
+                  label="Packing list or delivery challan"
+                  value={document}
+                  disabled={busy}
+                  onChange={(file) => {
+                    const invalid = file && file.size > MAX_FILE_SIZE;
+                    setFileError(
+                      invalid ? "Choose a file smaller than 10 MB." : "",
+                    );
+                    setDocument(invalid ? null : file);
+                  }}
+                />
+                {fileError && (
+                  <p role="alert" className="text-sm text-danger">
+                    {fileError}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
         </ModalFormShell>
       </ModalLayout>
     </Modal>

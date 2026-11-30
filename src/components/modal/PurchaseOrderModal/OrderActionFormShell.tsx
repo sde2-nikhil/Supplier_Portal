@@ -2,6 +2,7 @@ import type { FormShellProps } from "@/components/modal/PurchaseOrderModal/types
 import ModalFormShell from "@/components/modal/ModalFormShell";
 import { type FC } from "react";
 import ModalFooterActions from "@/components/modal/ModalFooterActions";
+import { STACK } from "@/components/modal/constants";
 
 const OrderActionFormShell: FC<FormShellProps> = ({
   order,
@@ -20,6 +21,7 @@ const OrderActionFormShell: FC<FormShellProps> = ({
     onSubmit={onSubmit}
     error={error}
     busy={submitting}
+    className="space-y-0"
     footer={
       <ModalFooterActions
         alignment={actionsAlignment}
@@ -44,13 +46,15 @@ const OrderActionFormShell: FC<FormShellProps> = ({
       />
     }
   >
-    {isTitle && (
-      <p className="text-sm text-secondary-text">
-        {order.id} · {order.product || "Product not specified"}
-      </p>
-    )}
+    <div className={STACK}>
+      {isTitle && (
+        <p className="text-sm text-secondary-text">
+          {order.id} · {order.product || "Product not specified"}
+        </p>
+      )}
 
-    <div className="space-y-4">{children}</div>
+      {children}
+    </div>
   </ModalFormShell>
 );
 

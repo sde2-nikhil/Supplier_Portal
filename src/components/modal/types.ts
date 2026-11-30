@@ -35,3 +35,11 @@ export interface ModalFormShellProps {
   footer?: ReactNode;
   className?: string;
 }
+
+export interface ModalDetailGridItem {
+  label: string;
+  value?: ReactNode;
+  fullWidth?: boolean;
+  hidden?: boolean;
+  className?: string;
+}

@@ -110,6 +110,7 @@ const AcceptPurchaseOrderForm: FC<OrderActionProps> = ({
         checked={acceptedTerms}
         onChange={(event) => setAcceptedTerms(event.target.checked)}
         label="I accept the released order terms and quantities."
+        className="-mt-1.5"
       />
     </OrderActionFormShell>
   );

@@ -50,10 +50,6 @@ const Topbar: FC<TopbarProps> = ({ onMenu }) => {
         </nav>
 
         <ScreenSearch />
-        <span
-          aria-hidden="true"
-          className="hidden h-6 w-px bg-border md:block"
-        />
 
         <div className="hidden md:block">
           <ThemeIconButton />

@@ -142,7 +142,7 @@ const RequestOrderChangeForm: FC<OrderActionProps> = ({
 
       <ReasonField value={reason} onChange={setReason} />
 
-      <PageNotice icon={ClockIcon}>
+      <PageNotice icon={ClockIcon} className="-mt-1">
         ARB will review your response. An order change requires a released
         amendment.
       </PageNotice>

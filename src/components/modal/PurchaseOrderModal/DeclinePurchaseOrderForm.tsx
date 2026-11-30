@@ -60,7 +60,7 @@ const DeclinePurchaseOrderForm: FC<OrderActionProps> = ({
       submitIcon={<SendIcon className="size-4" />}
     >
       <ReasonField value={reason} onChange={setReason} />
-      <PageNotice icon={ClockIcon}>
+      <PageNotice icon={ClockIcon} className="-mt-1.5">
         ARB will review your response. An order change requires a released
         amendment.
       </PageNotice>

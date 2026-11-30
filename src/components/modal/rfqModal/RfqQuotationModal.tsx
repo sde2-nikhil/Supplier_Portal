@@ -1,5 +1,6 @@
 import PageNotice from "@/components/common/PageNotice";
 import Modal from "@/components/modal/Modal";
+import ModalDetailGrid from "@/components/modal/ModalDetailGrid";
 import ModalFooterActions from "@/components/modal/ModalFooterActions";
 import ModalFormShell from "@/components/modal/ModalFormShell";
 import ModalLayout from "@/components/modal/ModalLayout";
@@ -213,6 +214,7 @@ const RfqQuotationModal: FC<RfqQuotationModalProps> = ({
           error={error}
           busy={busy}
           noValidate
+          className="space-y-0"
         >
           <ModalRecordHeader
             title={rfq.id}
@@ -221,20 +223,18 @@ const RfqQuotationModal: FC<RfqQuotationModalProps> = ({
             statusTone={status.tone}
           />
 
-          <dl className="grid grid-cols-2 gap-4">
-            <div className="min-w-0">
-              <dt className="text-sm text-secondary-text">Quote deadline</dt>
-              <dd className="mt-1 wrap-break-word">
-                {formatDate(rfq.quoteBy)} · 6:00 PM IST
-              </dd>
-            </div>
-            <div className="min-w-0">
-              <dt className="text-sm text-secondary-text">Buyer</dt>
-              <dd className="mt-1 wrap-break-word">
-                {rfq.buyer || "Not provided"}
-              </dd>
-            </div>
-          </dl>
+          <ModalDetailGrid
+            items={[
+              {
+                label: "Quote deadline",
+                value: `${formatDate(rfq.quoteBy)} · 6:00 PM IST`,
+              },
+              {
+                label: "Buyer",
+                value: rfq.buyer || "Not provided",
+              },
+            ]}
+          />
 
           {isSubmitted && (
             <PageNotice icon={CheckCircleIcon}>

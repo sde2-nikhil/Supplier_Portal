@@ -1,14 +1,15 @@
-import DetailField from "@/components/common/DetailField";
+import Timeline from "@/components/common/Timeline";
+import { STACK } from "@/components/modal/constants";
 import Modal from "@/components/modal/Modal";
+import ModalDetailGrid from "@/components/modal/ModalDetailGrid";
 import ModalFooterActions from "@/components/modal/ModalFooterActions";
 import ModalLayout from "@/components/modal/ModalLayout";
+import ModalRecordHeader from "@/components/modal/ModalRecordHeader";
 import {
   STATUS_PRESENTATION,
   STEPS,
 } from "@/components/modal/shipmentModal/constants";
 import type { ShipmentTrackingModalProps } from "@/components/modal/shipmentModal/types";
-import Badge from "@/components/ui/Badge";
-import { CheckCircleIcon, ClockIcon } from "@/components/ui/icons";
 import { formatDate } from "@/utils/format.utils";
 import type { FC } from "react";
 
@@ -58,78 +59,47 @@ const ShipmentTrackingModal: FC<ShipmentTrackingModalProps> = ({
           />
         }
       >
-        <div className="space-y-5 sm:space-y-6">
-          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-            <h3 className="min-w-0 flex-1 basis-40 wrap-break-word font-semibold text-foreground">
-              {shipment.id}
-            </h3>
-            <Badge tone={status.tone} dot className="shrink-0">
-              {status.label}
-            </Badge>
-          </div>
+        <div className={STACK}>
+          <ModalRecordHeader
+            title={shipment.id}
+            statusLabel={status.label}
+            statusTone={status.tone}
+          />
 
           <p className="wrap-break-word text-sm text-secondary-text">
             {shipment.description || "Shipment description unavailable"}
           </p>
 
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-6">
-            <DetailField
-              label="PO reference"
-              value={shipment.purchaseOrderId}
-            />
-            <DetailField
-              label="Carrier"
-              value={shipment.carrier || "Not provided"}
-            />
-            <DetailField
-              label="Tracking reference"
-              value={shipment.trackingReference || "Not provided"}
-            />
-            <DetailField
-              label="Expected arrival"
-              value={formatDate(shipment.expectedArrival) || "Not provided"}
-            />
-          </dl>
+          <ModalDetailGrid
+            items={[
+              {
+                label: "PO reference",
+                value: shipment.purchaseOrderId,
+              },
+              {
+                label: "Carrier",
+                value: shipment.carrier || "Not provided",
+              },
+              {
+                label: "Tracking reference",
+                value: shipment.trackingReference || "Not provided",
+              },
+              {
+                label: "Expected arrival",
+                value: formatDate(shipment.expectedArrival) || "Not provided",
+              },
+            ]}
+          />
 
-          <ol aria-label="Shipment tracking timeline" className="space-y-0">
-            {STEPS.map((step, index) => {
-              const isComplete = index < completed;
-
-              return (
-                <li
-                  key={step.title}
-                  className="relative flex gap-3 pb-5 last:pb-0 sm:pb-6"
-                >
-                  {index < STEPS.length - 1 && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-2.75 top-6 h-full w-px bg-border"
-                    />
-                  )}
-                  <span className="relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border border-success-border bg-success-surface">
-                    {isComplete ? (
-                      <CheckCircleIcon className="size-4 text-success-foreground" />
-                    ) : (
-                      <ClockIcon className="size-3 text-secondary-text" />
-                    )}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground">
-                      {step.title}
-                    </p>
-                    <p className="mt-1 wrap-break-word text-xs text-secondary-text">
-                      {isComplete ? step.detail : "Awaiting update"}
-                    </p>
-                    {isComplete && (
-                      <p className="mt-1 text-[10px] text-secondary-text">
-                        Recorded in demo timeline
-                      </p>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <Timeline
+            ariaLabel="Shipment tracking timeline"
+            items={STEPS.map((step, index) => ({
+              title: step.title,
+              description: step.detail,
+              note: "Recorded in demo timeline",
+              completed: index < completed,
+            }))}
+          />
         </div>
       </ModalLayout>
     </Modal>
