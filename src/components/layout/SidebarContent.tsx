@@ -4,15 +4,24 @@ import SupplierCard from "@/components/layout/SupplierCard";
 import UserCard from "@/components/layout/UserCard";
 import { CloseIcon } from "@/components/ui/icons";
 import { ROUTES } from "@/constants/routes";
-import { type FC } from "react";
+import { useScrollActiveNavIntoView } from "@/hooks/useScrollActiveNavIntoView";
+import { useRef, type FC } from "react";
 import { Link } from "react-router-dom";
 
 interface SidebarContentProps {
   onNavigate?: () => void;
   onClose?: () => void;
+  active?: boolean;
 }
 
-const SidebarContent: FC<SidebarContentProps> = ({ onNavigate, onClose }) => {
+const SidebarContent: FC<SidebarContentProps> = ({
+  onNavigate,
+  onClose,
+  active = true,
+}) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useScrollActiveNavIntoView(scrollRef, active);
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="shrink-0 space-y-4 pb-3 pt-5">
@@ -42,6 +51,7 @@ const SidebarContent: FC<SidebarContentProps> = ({ onNavigate, onClose }) => {
       </div>
 
       <div
+        ref={scrollRef}
         data-drawer-scroll
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none] [scrollbar-gutter-stable]"
       >

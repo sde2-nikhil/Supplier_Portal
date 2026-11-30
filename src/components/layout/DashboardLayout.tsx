@@ -23,7 +23,11 @@ const DashboardLayout: FC = () => {
       </a>
 
       <MobileDrawer open={drawerOpen} onClose={closeDrawer}>
-        <SidebarContent onNavigate={closeDrawer} onClose={closeDrawer} />
+        <SidebarContent
+          active={drawerOpen}
+          onNavigate={closeDrawer}
+          onClose={closeDrawer}
+        />
       </MobileDrawer>
 
       <aside
