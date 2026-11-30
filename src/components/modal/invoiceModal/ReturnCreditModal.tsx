@@ -1,10 +1,12 @@
+import { STACK } from "@/components/modal/constants";
 import { STATUS_INVOICE_RETURN_PRESENTATION } from "@/components/modal/invoiceModal/constants";
 import type { ReturnCreditModalProps } from "@/components/modal/invoiceModal/types";
 import Modal from "@/components/modal/Modal";
+import ModalDetailGrid from "@/components/modal/ModalDetailGrid";
 import ModalFooterActions from "@/components/modal/ModalFooterActions";
 import ModalFormShell from "@/components/modal/ModalFormShell";
 import ModalLayout from "@/components/modal/ModalLayout";
-import Badge from "@/components/ui/Badge";
+import ModalRecordHeader from "@/components/modal/ModalRecordHeader";
 import FileUploadField from "@/components/ui/FileUploadField";
 import { AlertIcon } from "@/components/ui/icons";
 import TextField from "@/components/ui/TextField";
@@ -171,42 +173,38 @@ const ReturnCreditModal: FC<ReturnCreditModalProps> = ({
         }
       >
         {view === "details" ? (
-          <div className="space-y-5 sm:space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-              <p className="min-w-0 flex-1 basis-40 wrap-break-word font-semibold text-foreground">
-                {returnCase.id}
-              </p>
-              <Badge tone={status.tone} dot className="shrink-0">
-                {status.label}
-              </Badge>
-            </div>
+          <div className={STACK}>
+            <ModalRecordHeader
+              title={returnCase.id}
+              statusLabel={status?.label ?? ""}
+              statusTone={status?.tone}
+            />
 
             <h3 className="wrap-break-word font-semibold text-foreground">
               {returnCase.reason} · {returnCase.itemSummary}
             </h3>
 
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-6">
-              <div className="min-w-0">
-                <dt className="text-sm text-secondary-text">Purchase order</dt>
-                <dd className="mt-1 wrap-break-word">
-                  {returnCase.purchaseOrderId || "Not provided"}
-                </dd>
-              </div>
-              <div className="min-w-0">
-                <dt className="text-sm text-secondary-text">
-                  Rejected quantity
-                </dt>
-                <dd className="mt-1 wrap-break-word">
-                  {Number.isFinite(returnCase.rejectedQuantity)
+            <ModalDetailGrid
+              items={[
+                {
+                  label: "Purchase order",
+                  value: returnCase.purchaseOrderId || "Not provided",
+                },
+                {
+                  label: "Rejected quantity",
+                  value: Number.isFinite(returnCase.rejectedQuantity)
                     ? `${returnCase.rejectedQuantity} ${returnCase.unit}`
-                    : "Not provided"}
-                </dd>
-              </div>
-            </dl>
+                    : "Not provided",
+                },
+              ]}
+            />
 
-            <div className="flex items-start gap-3 rounded-lg border border-caution-border bg-caution-surface p-3 sm:p-4">
-              <AlertIcon className="mt-0.5 size-5 shrink-0 text-caution-foreground" />
-              <p className="min-w-0 wrap-break-word text-sm text-caution-foreground">
+            <div
+              role="note"
+              className="flex items-start gap-3 rounded-lg border border-caution-border bg-caution-surface p-3 text-sm leading-5 text-caution-foreground sm:p-4"
+            >
+              <AlertIcon className="size-5 shrink-0" />
+              <p className="min-w-0 wrap-break-word">
                 {returnCase.description || "Return details are not available."}
               </p>
             </div>
@@ -218,53 +216,58 @@ const ReturnCreditModal: FC<ReturnCreditModalProps> = ({
             error={error}
             busy={busy}
             noValidate
+            className="space-y-0"
           >
-            <p className="wrap-break-word text-sm text-secondary-text">
-              Credit note against {returnCase.id}. ARB finance will validate the
-              adjustment.
-            </p>
+            <div className={STACK}>
+              <p className="wrap-break-word text-sm text-secondary-text">
+                Credit note against {returnCase.id}. ARB finance will validate
+                the adjustment.
+              </p>
 
-            <fieldset
-              disabled={busy}
-              className="min-w-0 space-y-4 border-0 p-0"
-            >
-              <TextField
-                label="Supplier credit note number *"
-                value={creditNoteNumber}
-                maxLength={60}
-                autoComplete="off"
-                onChange={(event) => setCreditNoteNumber(event.target.value)}
-              />
-
-              <TextField
-                label="Credit amount (INR) *"
-                type="text"
-                inputMode="decimal"
-                value={amount}
-                placeholder="0.00"
-                onChange={(event) => setAmount(event.target.value)}
-              />
-
-              <FileUploadField
-                label="Credit note document"
-                value={document}
+              <fieldset
                 disabled={busy}
-                onChange={(file) => {
-                  setFileError(
-                    file && file.size > MAX_FILE_SIZE
-                      ? "Choose a file smaller than 10 MB."
-                      : "",
-                  );
-                  setDocument(file && file.size > MAX_FILE_SIZE ? null : file);
-                }}
-              />
+                className={`${STACK} min-w-0 border-0 p-0`}
+              >
+                <TextField
+                  label="Supplier credit note number *"
+                  value={creditNoteNumber}
+                  maxLength={60}
+                  autoComplete="off"
+                  onChange={(event) => setCreditNoteNumber(event.target.value)}
+                />
 
-              {fileError && (
-                <p role="alert" className="text-sm text-danger">
-                  {fileError}
-                </p>
-              )}
-            </fieldset>
+                <TextField
+                  label="Credit amount (INR) *"
+                  type="text"
+                  inputMode="decimal"
+                  value={amount}
+                  placeholder="0.00"
+                  onChange={(event) => setAmount(event.target.value)}
+                />
+
+                <FileUploadField
+                  label="Credit note document"
+                  value={document}
+                  disabled={busy}
+                  onChange={(file) => {
+                    setFileError(
+                      file && file.size > MAX_FILE_SIZE
+                        ? "Choose a file smaller than 10 MB."
+                        : "",
+                    );
+                    setDocument(
+                      file && file.size > MAX_FILE_SIZE ? null : file,
+                    );
+                  }}
+                />
+
+                {fileError && (
+                  <p role="alert" className="-mt-1 text-sm text-danger">
+                    {fileError}
+                  </p>
+                )}
+              </fieldset>
+            </div>
           </ModalFormShell>
         )}
       </ModalLayout>

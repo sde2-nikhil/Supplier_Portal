@@ -20,9 +20,9 @@ import {
 import type { ServiceMilestoneModalProps } from "@/components/modal/serviceMilestoneModal/types";
 import { STATUS_PRESENTATION } from "@/components/modal/serviceMilestoneModal/constants";
 import { MAX_FILE_SIZE } from "@/constants/file";
-import DetailField from "@/components/common/DetailField";
 import ModalRecordHeader from "@/components/modal/ModalRecordHeader";
-import { RS_GRID, STACK } from "@/components/modal/constants";
+import { STACK } from "@/components/modal/constants";
+import ModalDetailGrid from "@/components/modal/ModalDetailGrid";
 
 const ServiceMilestoneModal: FC<ServiceMilestoneModalProps> = ({
   milestone,
@@ -134,7 +134,7 @@ const ServiceMilestoneModal: FC<ServiceMilestoneModalProps> = ({
         footer={
           canSubmit ? (
             <ModalFooterActions
-              alignment="split"
+              alignment="right"
               actions={[
                 {
                   id: "cancel",
@@ -173,7 +173,7 @@ const ServiceMilestoneModal: FC<ServiceMilestoneModalProps> = ({
           )
         }
       >
-        <div className="space-y-5 sm:space-y-6">
+        <div className={STACK}>
           <ModalRecordHeader
             title={milestone.id || "Milestone ID unavailable"}
             statusLabel={status.label}
@@ -184,28 +184,32 @@ const ServiceMilestoneModal: FC<ServiceMilestoneModalProps> = ({
             {milestone.title?.trim() || "Untitled milestone"}
           </h3>
 
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-6">
-            <DetailField
-              label="Purchase order"
-              value={milestone.purchaseOrderId}
-            />
-            <DetailField
-              label="Milestone value"
-              value={
-                milestone.value === null
-                  ? "Not specified"
-                  : formatCurrency(milestone.value, milestone.currency || "USD")
-              }
-            />
-            <DetailField
-              label="Due date"
-              value={milestone.dueDate ? formatDate(milestone.dueDate) : "—"}
-            />
-            <DetailField
-              label="Acceptance owner"
-              value={milestone.acceptanceOwner || "ARB service coordinator"}
-            />
-          </dl>
+          <ModalDetailGrid
+            items={[
+              {
+                label: "Purchase order",
+                value: milestone.purchaseOrderId,
+              },
+              {
+                label: "Milestone value",
+                value:
+                  milestone.value === null
+                    ? "Not specified"
+                    : formatCurrency(
+                        milestone.value,
+                        milestone.currency || "USD",
+                      ),
+              },
+              {
+                label: "Due date",
+                value: milestone.dueDate ? formatDate(milestone.dueDate) : "—",
+              },
+              {
+                label: "Acceptance owner",
+                value: milestone.acceptanceOwner || "ARB service coordinator",
+              },
+            ]}
+          />
 
           {canSubmit ? (
             <ModalFormShell
@@ -221,16 +225,19 @@ const ServiceMilestoneModal: FC<ServiceMilestoneModalProps> = ({
                   milestone.reviewNote && (
                     <div
                       role="note"
-                      className="rounded-lg border border-warning-border bg-warning-surface p-3 text-sm text-warning-foreground sm:p-4"
+                      className="rounded-lg border border-warning-border bg-warning-surface p-3 text-sm leading-5 text-warning-foreground sm:p-4"
                     >
                       <p className="font-medium">Changes requested</p>
-                      <p className="mt-1 wrap-break-word">
+                      <p className="mt-0.5 wrap-break-word">
                         {milestone.reviewNote}
                       </p>
                     </div>
                   )}
 
-                <fieldset disabled={busy} className={RS_GRID}>
+                <fieldset
+                  disabled={busy}
+                  className={`${STACK} min-w-0 border-0 p-0`}
+                >
                   <TextAreaField
                     label="Completion summary *"
                     value={completionSummary}
@@ -240,6 +247,7 @@ const ServiceMilestoneModal: FC<ServiceMilestoneModalProps> = ({
                     onChange={(event) =>
                       setCompletionSummary(event.target.value)
                     }
+                    showCount
                   />
 
                   <DatePicker
@@ -257,12 +265,12 @@ const ServiceMilestoneModal: FC<ServiceMilestoneModalProps> = ({
                   />
 
                   {fileError && (
-                    <p role="alert" className="text-sm text-danger">
+                    <p role="alert" className="-mt-1 text-sm text-danger">
                       {fileError}
                     </p>
                   )}
 
-                  <p className="text-xs text-secondary-text">
+                  <p className="-mt-1 text-xs text-secondary-text">
                     PDF, PNG or JPG · maximum 10 MB. File selection is
                     demonstrated; nothing is uploaded.
                   </p>
@@ -275,14 +283,14 @@ const ServiceMilestoneModal: FC<ServiceMilestoneModalProps> = ({
               className="flex items-start gap-3 rounded-lg border border-border bg-background p-3 sm:p-4"
             >
               {milestone.status === "accepted" ? (
-                <CheckCircleIcon className="mt-0.5 size-5 shrink-0 text-success-foreground" />
+                <CheckCircleIcon className="size-5 shrink-0 text-success-icon" />
               ) : (
                 <span
                   aria-hidden="true"
                   className="mt-1.5 size-2 shrink-0 rounded-full bg-info-foreground"
                 />
               )}
-              <p className="min-w-0 text-sm text-secondary-text">
+              <p className="min-w-0 text-sm leading-5 text-secondary-text">
                 {milestone.status === "accepted"
                   ? "ARB has accepted this service milestone."
                   : "Your submission is awaiting the ARB service owner’s review."}

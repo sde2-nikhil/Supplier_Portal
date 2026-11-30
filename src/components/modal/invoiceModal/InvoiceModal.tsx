@@ -1,4 +1,3 @@
-import DetailField from "@/components/common/DetailField";
 import FieldLabel from "@/components/common/FieldLabel";
 import PageNotice from "@/components/common/PageNotice";
 import { RS_GRID, STACK } from "@/components/modal/constants";
@@ -13,10 +12,11 @@ import type {
 } from "@/components/modal/invoiceModal/types";
 import { getErrorMessage } from "@/components/modal/invoiceModal/utils";
 import Modal from "@/components/modal/Modal";
+import ModalDetailGrid from "@/components/modal/ModalDetailGrid";
 import ModalFooterActions from "@/components/modal/ModalFooterActions";
 import ModalFormShell from "@/components/modal/ModalFormShell";
 import ModalLayout from "@/components/modal/ModalLayout";
-import Badge from "@/components/ui/Badge";
+import ModalRecordHeader from "@/components/modal/ModalRecordHeader";
 import DatePicker from "@/components/ui/DatePicker";
 import FileUploadField from "@/components/ui/FileUploadField";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -235,60 +235,61 @@ const InvoiceModal: FC<InvoiceWorkflowModalProps> = ({
   };
 
   const details = (
-    <div className="space-y-5 sm:space-y-6">
+    <div className={STACK}>
       {invoice ? (
         <>
-          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-            <h3 className="min-w-0 flex-1 basis-40 wrap-break-word font-semibold">
-              {invoice.supplierInvoiceNumber || "Invoice number unavailable"}
-            </h3>
-            {currentStatus && (
-              <Badge tone={currentStatus.tone} dot className="shrink-0">
-                {currentStatus.label}
-              </Badge>
-            )}
-          </div>
+          <ModalRecordHeader
+            title={
+              invoice.supplierInvoiceNumber || "Invoice number unavailable"
+            }
+            statusLabel={currentStatus?.label ?? ""}
+            statusTone={currentStatus?.tone}
+          />
 
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-6">
-            <DetailField
-              label="Submission reference"
-              value={invoice.submissionReference || invoice.id}
-            />
-            <DetailField
-              label="Purchase order"
-              value={invoice.purchaseOrderId || "Not provided"}
-            />
-            <DetailField
-              label="Invoice amount"
-              value={
-                invoice.amount == null
-                  ? "Not available"
-                  : formatCurrency(invoice.amount, invoice.currency || "INR")
-              }
-            />
-            <DetailField
-              label="Invoice date"
-              value={formatDate(invoice.invoiceDate) || "Not provided"}
-            />
-            <DetailField
-              label="Paid allocation"
-              value={formatCurrency(
-                invoice.paidAllocation ?? 0,
-                invoice.currency || "INR",
-              )}
-            />
-            <DetailField
-              label="Bank confirmation"
-              value={invoice.bankConfirmation || "Not available in demo"}
-            />
-          </dl>
+          <ModalDetailGrid
+            items={[
+              {
+                label: "Submission reference",
+                value: invoice.submissionReference || invoice.id,
+              },
+              {
+                label: "Purchase order",
+                value: invoice.purchaseOrderId || "Not provided",
+              },
+              {
+                label: "Invoice amount",
+                value:
+                  invoice.amount == null
+                    ? "Not available"
+                    : formatCurrency(invoice.amount, invoice.currency || "INR"),
+              },
+              {
+                label: "Invoice date",
+                value: formatDate(invoice.invoiceDate) || "Not provided",
+              },
+              {
+                label: "Paid allocation",
+                value: formatCurrency(
+                  invoice.paidAllocation ?? 0,
+                  invoice.currency || "INR",
+                ),
+              },
+              {
+                label: "Bank confirmation",
+                value: invoice.bankConfirmation || "Not available in demo",
+              },
+            ]}
+          />
 
           {invoice.status === "correction_required" && (
-            <div className="flex items-start gap-3 rounded-lg border border-warning-border bg-warning-surface p-3 sm:p-4">
-              <AlertIcon className="mt-0.5 size-5 shrink-0 text-warning-foreground" />
+            <div
+              role="note"
+              className="flex items-start gap-3 rounded-lg border border-warning-border bg-warning-surface p-3 text-sm leading-5 text-warning-foreground sm:p-4"
+            >
+              <AlertIcon className="size-5 shrink-0 text-warning-icon" />
               <div className="min-w-0">
                 <p className="font-medium">Finance review note</p>
-                <p className="mt-1 wrap-break-word text-sm">
+                <p className="mt-0.5 wrap-break-word">
                   {invoice.reviewNote ||
                     "Please attach the final invoice and resubmit it for review."}
                 </p>
@@ -297,7 +298,7 @@ const InvoiceModal: FC<InvoiceWorkflowModalProps> = ({
           )}
           <ol
             aria-label="Invoice processing status"
-            className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-success-surface px-3 py-3 text-xs text-success-foreground sm:gap-x-3 sm:px-4 sm:text-sm"
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-success-surface px-3 py-2.5 text-xs text-success-foreground sm:gap-x-3 sm:px-4 sm:text-sm"
           >
             <li>1 · Submitted</li>
             <li aria-hidden="true">›</li>
@@ -536,7 +537,7 @@ const InvoiceModal: FC<InvoiceWorkflowModalProps> = ({
                 onChange={(file) => acceptFile(file, setDocument)}
               />
               {fileError && (
-                <p role="alert" className="text-sm text-danger">
+                <p role="alert" className="-mt-1 text-sm text-danger">
                   {fileError}
                 </p>
               )}
@@ -580,7 +581,7 @@ const InvoiceModal: FC<InvoiceWorkflowModalProps> = ({
                 onChange={(file) => acceptFile(file, setDocument)}
               />
               {fileError && (
-                <p role="alert" className="text-sm text-danger">
+                <p role="alert" className="-mt-1 text-sm text-danger">
                   {fileError}
                 </p>
               )}
