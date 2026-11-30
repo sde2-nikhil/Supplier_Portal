@@ -1,11 +1,14 @@
 import { Providers } from "@/app/providers";
 import { router } from "@/app/router";
+import { ErrorBoundary } from "@/features/extra/ErrorBoundary";
 import { RouterProvider } from "react-router-dom";
 
 export default function App() {
   return (
-    <Providers>
-      <RouterProvider router={router} />
-    </Providers>
+    <ErrorBoundary>
+      <Providers>
+        <RouterProvider router={router} />
+      </Providers>
+    </ErrorBoundary>
   );
 }
