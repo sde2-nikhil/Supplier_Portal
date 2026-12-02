@@ -2,12 +2,15 @@ import { ROUTES } from "@/constants/routes";
 import { isVerifyOtpState } from "@/features/auth/auth.utils";
 import VerifyOtpForm from "@/features/auth/components/VerifyOtpForm";
 import { type FC } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation, useNavigationType } from "react-router-dom";
 
 const VerifyOtp: FC = () => {
   const { state } = useLocation();
+  const navigationType = useNavigationType();
 
-  if (!isVerifyOtpState(state)) return <Navigate to={ROUTES.login} replace />;
+  if (navigationType === "POP" || !isVerifyOtpState(state)) {
+    return <Navigate to={ROUTES.login} replace />;
+  }
 
   return (
     <>

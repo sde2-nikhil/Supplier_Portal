@@ -27,7 +27,7 @@ export const ProtectedRoute = ({ children }: GuardProps) => {
   return <>{children ?? <Outlet />}</>;
 };
 
-export const GuestRoute = ({ children }: { children: ReactNode }) => {
+export const GuestRoute = ({ children }: GuardProps) => {
   const { session } = useAuth();
   const { state } = useLocation();
   const [params] = useSearchParams();

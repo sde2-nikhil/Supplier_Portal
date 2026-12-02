@@ -89,20 +89,21 @@ const routes: RouteObject[] = [
     hydrateFallbackElement: <PageLoader />,
     children: [
       {
-        element: <LandingLayout />,
+        element: <GuestRoute />,
         children: [
           {
-            path: ROUTES.root,
-            ...lazyRoute(() => import("@/features/landing/PublicLanding")),
+            element: <LandingLayout />,
+            children: [
+              {
+                path: ROUTES.root,
+                ...lazyRoute(() => import("@/features/landing/PublicLanding")),
+              },
+            ],
           },
         ],
       },
       {
-        element: (
-          <GuestRoute>
-            <AuthLayout />
-          </GuestRoute>
-        ),
+        element: <AuthLayout />,
         children: [
           {
             path: ROUTES.login,
