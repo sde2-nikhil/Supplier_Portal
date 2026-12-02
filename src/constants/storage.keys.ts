@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   otpCooldown: "otp-cooldown",
   chunkReload: "chunk-reload",
   notificationReads: "notification-reads",
+  sp_language: "supplier-portal.language",
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

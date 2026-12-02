@@ -1,0 +1,17 @@
+{
+  "common": {
+    "signIn": "ログイン",
+    "language": "言語",
+    "searchLanguage": "言語を検索",
+    "noResults": "言語が見つかりません",
+    "languageLoadError": "言語を読み込めませんでした。接続を確認してください。"
+  },
+  "auth": {
+    "welcome": "ようこそ",
+    "signInSubtitle": "サプライヤーアカウントにログイン",
+    "otpHint": "この番号に6桁のOTPを送信します。",
+    "sendOtp": "OTPを送信",
+    "noAccount": "アカウントをお持ちでないですか？",
+    "createAccount": "アカウントを作成"
+  }
+}

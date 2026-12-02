@@ -1,0 +1,17 @@
+{
+  "common": {
+    "signIn": "साइन इन करें",
+    "language": "भाषा",
+    "searchLanguage": "भाषा खोजें",
+    "noResults": "कोई भाषा नहीं मिली",
+    "languageLoadError": "भाषा लोड नहीं हो सकी। अपना कनेक्शन जांचें।"
+  },
+  "auth": {
+    "welcome": "स्वागत है",
+    "signInSubtitle": "अपने सप्लायर खाते में साइन इन करें",
+    "otpHint": "हम इस नंबर पर 6 अंकों का OTP भेजेंगे।",
+    "sendOtp": "OTP भेजें",
+    "noAccount": "खाता नहीं है?",
+    "createAccount": "खाता बनाएं"
+  }
+}

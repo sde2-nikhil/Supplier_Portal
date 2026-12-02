@@ -1,3 +1,4 @@
+import LanguageSelect from "@/components/common/LanguageSelect";
 import Logo from "@/components/common/Logo";
 import { ThemeIconButton } from "@/components/common/ThemeIconButton";
 import BrandPanel from "@/components/layout/BrandPanel";
@@ -12,7 +13,10 @@ const AuthLayout: FC = () => {
       <div className="flex min-h-svh flex-col">
         <header className="flex items-center px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
           <Logo className="lg:hidden" />
-          <ThemeIconButton className="ml-auto" />
+          <div className="ml-auto flex items-center gap-2">
+            <LanguageSelect />
+            <ThemeIconButton />
+          </div>
         </header>
 
         <main className="flex flex-1 flex-col px-4 pb-8 pt-6 sm:px-8 md:justify-center md:py-10">

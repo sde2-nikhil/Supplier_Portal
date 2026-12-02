@@ -1,3 +1,4 @@
+import LanguageSelect from "@/components/common/LanguageSelect";
 import { ThemeIconButton } from "@/components/common/ThemeIconButton";
 import { PAGE_GUTTER } from "@/components/layout/layout";
 import NotificationBell from "@/components/layout/NotificationBell";
@@ -51,7 +52,8 @@ const Topbar: FC<TopbarProps> = ({ onMenu }) => {
 
         <ScreenSearch />
 
-        <div className="hidden md:block">
+        <div className="hidden items-center gap-2 md:flex">
+          <LanguageSelect />
           <ThemeIconButton />
         </div>
 

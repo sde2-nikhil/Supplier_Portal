@@ -1,0 +1,17 @@
+{
+  "common": {
+    "signIn": "Sign in",
+    "language": "Language",
+    "searchLanguage": "Search language",
+    "noResults": "No languages found",
+    "languageLoadError": "Couldn't load language. Check your connection."
+  },
+  "auth": {
+    "welcome": "Welcome",
+    "signInSubtitle": "Sign in to your supplier account",
+    "otpHint": "We'll send a 6-digit OTP to this number.",
+    "sendOtp": "Send OTP",
+    "noAccount": "Don't have an account?",
+    "createAccount": "Create account"
+  }
+}

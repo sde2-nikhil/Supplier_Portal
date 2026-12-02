@@ -1,4 +1,5 @@
 import BrandMark from "@/components/common/BrandMark";
+import LanguageSelect from "@/components/common/LanguageSelect";
 import { ThemeIconButton } from "@/components/common/ThemeIconButton";
 import ButtonLink from "@/components/ui/ButtonLink";
 import { ArrowRightIcon, CloseIcon, MenuIcon } from "@/components/ui/icons";
@@ -77,6 +78,7 @@ const LandingHeader: FC = () => {
             ))}
           </nav>
 
+          <LanguageSelect />
           <ThemeIconButton />
 
           <div className="hidden md:block">

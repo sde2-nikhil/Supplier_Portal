@@ -1,0 +1,17 @@
+{
+  "common": {
+    "signIn": "登录",
+    "language": "语言",
+    "searchLanguage": "搜索语言",
+    "noResults": "未找到语言",
+    "languageLoadError": "无法加载语言，请检查网络连接。"
+  },
+  "auth": {
+    "welcome": "欢迎",
+    "signInSubtitle": "登录您的供应商账户",
+    "otpHint": "我们将向此号码发送6位验证码。",
+    "sendOtp": "发送验证码",
+    "noAccount": "没有账户？",
+    "createAccount": "创建账户"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "common": {
+    "signIn": "เข้าสู่ระบบ",
+    "language": "ภาษา",
+    "searchLanguage": "ค้นหาภาษา",
+    "noResults": "ไม่พบภาษา",
+    "languageLoadError": "โหลดภาษาไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อ"
+  },
+  "auth": {
+    "welcome": "ยินดีต้อนรับ",
+    "signInSubtitle": "เข้าสู่ระบบบัญชีซัพพลายเออร์ของคุณ",
+    "otpHint": "เราจะส่ง OTP 6 หลักไปยังหมายเลขนี้",
+    "sendOtp": "ส่ง OTP",
+    "noAccount": "ยังไม่มีบัญชี?",
+    "createAccount": "สร้างบัญชี"
+  }
+}

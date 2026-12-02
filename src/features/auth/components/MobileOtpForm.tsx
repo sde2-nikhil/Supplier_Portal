@@ -8,6 +8,7 @@ import AuthHeading from "@/features/auth/components/AuthHeading";
 import type { AuthPurpose } from "@/features/auth/types";
 import { useRequestOtp } from "@/hooks/useRequestOtp";
 import { useState, type FC, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 interface MobileOtpFormProps {
   purpose: AuthPurpose;
@@ -24,6 +25,7 @@ const MobileOtpForm: FC<MobileOtpFormProps> = ({
   hint,
   footer,
 }) => {
+  const { t } = useTranslation();
   const {
     mobile,
     setMobile,
@@ -46,7 +48,7 @@ const MobileOtpForm: FC<MobileOtpFormProps> = ({
     ? "Sending OTP…"
     : cooldown > 0
       ? `Try again in ${cooldown}s`
-      : "Send OTP";
+      : t("auth.sendOtp");
 
   return (
     <div>

@@ -1,3 +1,4 @@
+import LanguageSelect from "@/components/common/LanguageSelect";
 import { ThemeIconButton } from "@/components/common/ThemeIconButton";
 import Avatar from "@/components/ui/Avatar";
 import { LogoutIcon } from "@/components/ui/icons";
@@ -27,7 +28,8 @@ const UserCard: FC = () => {
           {session.user.roleLabel}
         </p>
       </div>
-      <div className="md:hidden">
+      <div className="flex items-center gap-1 md:hidden">
+        <LanguageSelect variant="icon" />
         <ThemeIconButton />
       </div>
       <button
