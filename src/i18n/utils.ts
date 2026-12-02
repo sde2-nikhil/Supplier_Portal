@@ -8,3 +8,8 @@ export const normalizeLanguage = (tag?: string | null): LanguageCode | null => {
 
 export const getLanguage = (tag?: string | null): Language =>
   LANGUAGES.find((l) => l.code === normalizeLanguage(tag)) ?? LANGUAGES[0];
+
+export const matchLanguage = (language: Language, query: string) =>
+  language.name.toLowerCase().includes(query) ||
+  language.nativeName.toLowerCase().includes(query) ||
+  language.code.startsWith(query);

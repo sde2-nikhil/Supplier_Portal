@@ -58,7 +58,10 @@ export const computePopupPosition = ({
   portalTarget,
   popup,
   list,
+  header,
   footer,
+  width: preferredWidth,
+  align = "start",
 }: ComputePositionArgs): PopupPosition => {
   const insideDialog = portalTarget instanceof HTMLDialogElement;
   const rect = trigger.getBoundingClientRect();
@@ -77,8 +80,17 @@ export const computePopupPosition = ({
 
   let usableTop = Math.max(panelRect?.top ?? viewTop, viewTop);
   let usableBottom = Math.min(panelRect?.bottom ?? viewBottom, viewBottom);
-  const usableLeft = Math.max(panelRect?.left ?? viewLeft, viewLeft);
-  const usableRight = Math.min(panelRect?.right ?? viewRight, viewRight);
+  const dialogRect = insideDialog ? portalTarget.getBoundingClientRect() : null;
+  const usableLeft = Math.max(
+    panelRect?.left ?? viewLeft,
+    viewLeft,
+    dialogRect?.left ?? -Infinity,
+  );
+  const usableRight = Math.min(
+    panelRect?.right ?? viewRight,
+    viewRight,
+    dialogRect?.right ?? Infinity,
+  );
 
   const probeX = Math.min(
     Math.max(rect.left + rect.width / 2, viewLeft + 1),
@@ -110,15 +122,20 @@ export const computePopupPosition = ({
 
   const naturalHeight =
     Math.min(list?.scrollHeight ?? 0, LIST_MAX_HEIGHT) +
+    (header?.offsetHeight ?? 0) +
     (footer?.offsetHeight ?? 0) +
     2;
 
   const placeAbove = naturalHeight > spaceBelow && spaceAbove > spaceBelow;
   const maxHeight = Math.max(placeAbove ? spaceAbove : spaceBelow, MIN_HEIGHT);
 
-  const width = Math.max(Math.min(rect.width, maxRight - minLeft), 0);
+  const width = Math.max(
+    Math.min(preferredWidth ?? rect.width, maxRight - minLeft),
+    0,
+  );
+  const anchorLeft = align === "end" ? rect.right - width : rect.left;
   const viewportLeft = Math.min(
-    Math.max(rect.left, minLeft),
+    Math.max(anchorLeft, minLeft),
     Math.max(maxRight - width, minLeft),
   );
   const left = viewportLeft - origin.left;

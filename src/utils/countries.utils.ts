@@ -32,3 +32,12 @@ export const detectCountryIso = (): string => {
 
   return DEFAULT_COUNTRY_ISO;
 };
+
+export const matchCountry = (country: Country, query: string) => {
+  const q = query.replace(/^\+/, "");
+  return (
+    country.name.toLowerCase().includes(q) ||
+    country.dial.startsWith(q) ||
+    country.iso.toLowerCase() === q
+  );
+};
