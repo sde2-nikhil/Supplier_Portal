@@ -1,8 +1,9 @@
-import { PhoneIcon } from "@/components/ui/icons";
+import CountryCodeSelect from "@/components/common/CountryCodeSelect";
 import type { TextFieldProps } from "@/components/ui/TextField";
 import TextField from "@/components/ui/TextField";
 import { normalizeMobile } from "@/features/auth/auth.utils";
-import { type FC } from "react";
+import { detectCountryIso } from "@/utils/countries.utils";
+import { useState, type FC } from "react";
 
 interface PhoneInputProps extends Omit<
   TextFieldProps,
@@ -11,6 +12,8 @@ interface PhoneInputProps extends Omit<
   value: string;
   onChange: (digits: string) => void;
   label?: string;
+  country?: string;
+  onCountryChange?: (iso: string) => void;
 }
 
 const PhoneInput: FC<PhoneInputProps> = ({
@@ -19,8 +22,19 @@ const PhoneInput: FC<PhoneInputProps> = ({
   label = "Mobile number",
   hideLabel = true,
   placeholder = "Enter your mobile number",
+  country,
+  onCountryChange,
+  disabled,
   ...props
 }) => {
+  const [internalCountry, setInternalCountry] = useState(detectCountryIso);
+  const iso = country ?? internalCountry;
+
+  const handleCountryChange = (next: string) => {
+    setInternalCountry(next);
+    onCountryChange?.(next);
+  };
+
   return (
     <TextField
       {...props}
@@ -37,11 +51,12 @@ const PhoneInput: FC<PhoneInputProps> = ({
       enterKeyHint="send"
       spellCheck={false}
       startAdornment={
-        <span className="flex items-center gap-2 text-secondary-text">
-          <PhoneIcon className="size-5" />
-          <span className="border-r border-border pr-2 text-base font-medium text-foreground">
-            +91
-          </span>
+        <span className="flex items-center border-r border-border pr-2">
+          <CountryCodeSelect
+            value={iso}
+            onChange={handleCountryChange}
+            disabled={disabled}
+          />
         </span>
       }
     />

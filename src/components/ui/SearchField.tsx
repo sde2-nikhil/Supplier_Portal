@@ -71,8 +71,6 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
-          // 16px on phones: iOS Safari zooms the whole page when focusing an
-          // input whose font-size is below 16px.
           className="search-field-input min-w-0 flex-1 bg-transparent text-base outline-none sm:text-sm focus:outline-none focus-visible:outline-none"
         />
 
