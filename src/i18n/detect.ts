@@ -29,6 +29,8 @@ const fromLocation = (): LanguageCode | null => {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const country = TZ_TO_ISO[tz];
 
+    if (country === "IN") return "en";
+
     return country ? (COUNTRY_TO_LANGUAGE[country] ?? null) : null;
   } catch {
     return null;

@@ -50,7 +50,7 @@ const TextField: FC<TextFieldProps> = ({
       <div
         className={cn(
           "flex h-11 items-center gap-3 rounded-lg border bg-input px-3 transition-colors",
-          "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground",
+          "has-[input:focus]:outline-2 has-[input:focus]:outline-offset-2 has-[input:focus]:outline-foreground",
           error ? "border-danger" : "border-border hover:border-muted-text",
           disabled && "opacity-60",
         )}

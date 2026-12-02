@@ -95,8 +95,10 @@ const PopupSelect = <T,>({
 
   useEffect(() => {
     setActiveIndex(0);
+    s.resetNavigation();
     if (listRef.current) listRef.current.scrollTop = 0;
-  }, [normalized, setActiveIndex, listRef]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [normalized]);
 
   useEffect(() => {
     if (!searchable || !open || !positioned) return;
@@ -171,6 +173,7 @@ const PopupSelect = <T,>({
                     value={query}
                     onChange={setQuery}
                     onKeyDown={s.onSearchKeyDown}
+                    enterKeyHint="search"
                     placeholder={search.placeholder}
                     aria-label={search.placeholder}
                     aria-controls={s.listboxId}

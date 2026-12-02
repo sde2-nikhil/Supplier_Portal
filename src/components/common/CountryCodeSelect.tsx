@@ -37,7 +37,7 @@ const CountryCodeSelect: FC<CountryCodeSelectProps> = ({
       search={SEARCH}
       optionClassName="flex items-center gap-3"
       triggerClassName={cn(
-        "flex shrink-0 items-center gap-1.5 text-foreground disabled:cursor-not-allowed disabled:opacity-50",
+        "flex shrink-0 items-center gap-1.5 rounded-md text-foreground outline-none disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       renderTrigger={({ open }) => (

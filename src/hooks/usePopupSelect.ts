@@ -45,7 +45,12 @@ export const usePopupSelect = ({
   const headerRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false);
+  const navigatedRef = useRef(false);
   const listboxId = useId();
+
+  const resetNavigation = useCallback(() => {
+    navigatedRef.current = false;
+  }, []);
 
   useLayoutEffect(() => {
     setPortalTarget(containerRef.current?.closest("dialog") ?? document.body);
@@ -133,6 +138,7 @@ export const usePopupSelect = ({
 
   const openOptions = () => {
     if (disabled || count === 0) return;
+    navigatedRef.current = false;
     setActiveIndex(Math.max(0, selectedIndex));
     setFailed(false);
     setOpen(true);
@@ -140,14 +146,14 @@ export const usePopupSelect = ({
 
   const toggle = () => (open ? close() : openOptions());
 
-  const choose = async (index: number) => {
+  const choose = async (index: number, viaKeyboard = false) => {
     if (busyRef.current || index < 0 || index >= count) return;
     busyRef.current = true;
     setBusy(true);
     setFailed(false);
     try {
       await onChoose(index);
-      close(true);
+      close(viaKeyboard);
     } catch {
       setFailed(true);
     } finally {
@@ -156,8 +162,10 @@ export const usePopupSelect = ({
     }
   };
 
-  const move = (delta: number) =>
+  const move = (delta: number) => {
+    navigatedRef.current = true;
     setActiveIndex((i) => Math.min(Math.max(i + delta, 0), count - 1));
+  };
 
   const onTriggerKeyDown = (event: KeyboardEvent) => {
     if (disabled || count === 0) return;
@@ -176,19 +184,21 @@ export const usePopupSelect = ({
       case "Home":
         if (open) {
           event.preventDefault();
+          navigatedRef.current = true;
           setActiveIndex(0);
         }
         break;
       case "End":
         if (open) {
           event.preventDefault();
+          navigatedRef.current = true;
           setActiveIndex(count - 1);
         }
         break;
       case "Enter":
       case " ":
         event.preventDefault();
-        if (open) void choose(activeIndex);
+        if (open) void choose(activeIndex, true);
         else openOptions();
         break;
       case "Escape":
@@ -204,7 +214,7 @@ export const usePopupSelect = ({
     }
   };
 
-  const onSearchKeyDown = (event: KeyboardEvent) => {
+  const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     switch (event.key) {
       case "ArrowDown":
         event.preventDefault();
@@ -215,9 +225,19 @@ export const usePopupSelect = ({
         move(-1);
         break;
       case "Enter":
-        event.preventDefault();
         if (event.nativeEvent.isComposing) break;
-        void choose(activeIndex);
+
+        if (navigatedRef.current || count === 1) {
+          event.preventDefault();
+          void choose(activeIndex, true);
+          break;
+        }
+
+        if (window.matchMedia?.("(pointer: coarse)").matches) break;
+
+        event.preventDefault();
+        setActiveIndex(0);
+        navigatedRef.current = true;
         break;
       case "Escape":
         event.preventDefault();
@@ -284,5 +304,6 @@ export const usePopupSelect = ({
     onContainerPointerLeave,
     onTriggerKeyDown,
     onSearchKeyDown,
+    resetNavigation,
   };
 };
