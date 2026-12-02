@@ -100,27 +100,31 @@ const routes: RouteObject[] = [
               },
             ],
           },
-        ],
-      },
-      {
-        element: <AuthLayout />,
-        children: [
           {
-            path: ROUTES.login,
-            ...backHome,
-            ...lazyRoute(() => import("@/features/auth/Login")),
-          },
-          {
-            path: ROUTES.signup,
-            ...backHome,
-            ...lazyRoute(() => import("@/features/auth/Signup")),
-          },
-          {
-            path: ROUTES.verifyOtp,
-            handle: {
-              back: { to: ROUTES.login, label: "Back to login", replace: true },
-            } satisfies AuthRouteHandle,
-            ...lazyRoute(() => import("@/features/auth/VerifyOtp")),
+            element: <AuthLayout />,
+            children: [
+              {
+                path: ROUTES.login,
+                ...backHome,
+                ...lazyRoute(() => import("@/features/auth/Login")),
+              },
+              {
+                path: ROUTES.signup,
+                ...backHome,
+                ...lazyRoute(() => import("@/features/auth/Signup")),
+              },
+              {
+                path: ROUTES.verifyOtp,
+                handle: {
+                  back: {
+                    to: ROUTES.login,
+                    label: "Back to login",
+                    replace: true,
+                  },
+                } satisfies AuthRouteHandle,
+                ...lazyRoute(() => import("@/features/auth/VerifyOtp")),
+              },
+            ],
           },
         ],
       },

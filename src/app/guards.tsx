@@ -1,8 +1,9 @@
 import { ROUTES } from "@/constants/routes";
 import { isVerifyOtpState } from "@/features/auth/auth.utils";
 import { useAuth } from "@/hooks/useAuth";
+import { clearUserLogout, isUserLogout } from "@/utils/logoutIntent.utils";
 import { getSafeRedirect } from "@/utils/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import {
   Navigate,
   Outlet,
@@ -18,6 +19,8 @@ export const ProtectedRoute = ({ children }: GuardProps) => {
 
   // if (isLoading) return <PageLoader />;
   if (!session) {
+    if (isUserLogout()) return <Navigate to={ROUTES.root} replace />;
+
     const target = pathname + search;
     const query =
       target === ROUTES.app ? "" : `?redirect=${encodeURIComponent(target)}`;
@@ -31,6 +34,12 @@ export const GuestRoute = ({ children }: GuardProps) => {
   const { session } = useAuth();
   const { state } = useLocation();
   const [params] = useSearchParams();
+
+  useEffect(() => {
+    if (!session) {
+      clearUserLogout();
+    }
+  }, [session]);
 
   // if (isLoading) return <PageLoader />;
   if (session) {

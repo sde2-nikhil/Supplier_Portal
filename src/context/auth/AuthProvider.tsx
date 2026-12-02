@@ -3,6 +3,7 @@ import { AuthContext } from "@/context/auth/auth-context";
 import { isAuthSession } from "@/features/auth/auth.utils";
 import type { AuthSession, SupplierAccount } from "@/features/auth/types";
 import { storageService } from "@/services/storage.service";
+import { markUserLogout } from "@/utils/logoutIntent.utils";
 import {
   type ReactNode,
   useCallback,
@@ -37,9 +38,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     storageService.set(KEY, next);
   }, []);
 
-  const logout = useCallback(() => {
+  const clearSession = useCallback(() => {
     storageService.remove(KEY);
   }, []);
+
+  const logout = useCallback(() => {
+    markUserLogout();
+    clearSession();
+  }, [clearSession]);
 
   const switchSupplier = useCallback(
     (supplier: SupplierAccount) => {
@@ -62,13 +68,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [raw, session]);
 
   const expiresAt = session?.expiresAt;
+  const expire = clearSession;
 
   useEffect(() => {
     if (!expiresAt) return;
     const delay = Math.min(Math.max(expiresAt - Date.now(), 0), MAX_TIMEOUT);
-    const id = window.setTimeout(logout, delay);
+    const id = window.setTimeout(expire, delay);
     return () => window.clearTimeout(id);
-  }, [expiresAt, logout]);
+  }, [expiresAt, expire]);
 
   const value = useMemo(
     () => ({ session, login, logout, switchSupplier }),
