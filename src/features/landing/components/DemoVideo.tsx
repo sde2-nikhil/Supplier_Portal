@@ -7,7 +7,7 @@ import SectionHeader from "@/features/landing/components/SectionHeader";
 
 const DemoVideo: FC = () => {
   return (
-    <Section id="product-demo" aria-labelledby="demo-heading">
+    <Section id="product-demo" aria-labelledby="demo-heading" cue="down">
       <SectionHeader
         id="demo-heading"
         eyebrow="See how it works"

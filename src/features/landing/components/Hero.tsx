@@ -12,6 +12,7 @@ const Hero: FC = () => {
       spacing="hero"
       bordered={false}
       containerClassName="grid gap-6 desk:grid-cols-2 desk:items-center desk:gap-12"
+      cue="down"
     >
       <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-secondary-text">

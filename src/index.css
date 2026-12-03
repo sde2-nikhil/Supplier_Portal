@@ -584,3 +584,31 @@ html.theme-fade *::after {
 .status-tabs-scroll::-webkit-scrollbar {
   display: none;
 }
+
+@theme {
+  --animate-scroll-cue-down: scroll-cue-down 1.6s ease-in-out infinite;
+  --animate-scroll-cue-up: scroll-cue-up 1.6s ease-in-out infinite;
+
+  @keyframes scroll-cue-down {
+    0%,
+    100% {
+      transform: translateY(-2px);
+      opacity: 0.45;
+    }
+    50% {
+      transform: translateY(3px);
+      opacity: 1;
+    }
+  }
+  @keyframes scroll-cue-up {
+    0%,
+    100% {
+      transform: translateY(2px);
+      opacity: 0.45;
+    }
+    50% {
+      transform: translateY(-3px);
+      opacity: 1;
+    }
+  }
+}

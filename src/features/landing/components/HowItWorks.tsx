@@ -5,7 +5,7 @@ import { type FC } from "react";
 
 const HowItWorks: FC = () => {
   return (
-    <Section id="how-it-works" aria-labelledby="how-heading">
+    <Section id="how-it-works" aria-labelledby="how-heading" cue={true}>
       <SectionHeader
         id="how-heading"
         eyebrow={HOW_IT_WORKS.eyebrow}

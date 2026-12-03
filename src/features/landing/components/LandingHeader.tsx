@@ -56,6 +56,7 @@ const LandingHeader: FC = () => {
   return (
     <header
       ref={headerRef}
+      data-sticky-offset=""
       className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
