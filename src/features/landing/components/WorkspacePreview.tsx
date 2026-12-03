@@ -2,28 +2,14 @@ import {
   ArrowUpRightIcon,
   CheckCircleIcon,
   ChevronRightIcon,
-  CubeIcon,
-  DocumentIcon,
-  MailIcon,
-  TruckIcon,
 } from "@/components/ui/icons";
 import {
+  ICONS,
   WORKSPACE_ITEMS,
   WORKSPACE_TITLE,
-  type WorkspaceIconKey,
-} from "@/constants/landing";
+} from "@/features/landing/constants";
 import { cn } from "@/utils/cn";
-import { type ComponentType, type FC, type SVGProps } from "react";
-
-const ICONS: Record<
-  WorkspaceIconKey,
-  ComponentType<SVGProps<SVGSVGElement>>
-> = {
-  order: MailIcon,
-  catalogue: CubeIcon,
-  delivery: TruckIcon,
-  accounts: DocumentIcon,
-};
+import { type FC } from "react";
 
 const WorkspacePreview: FC = () => {
   return (

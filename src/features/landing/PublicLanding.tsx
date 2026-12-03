@@ -1,3 +1,4 @@
+import DemoVideo from "@/features/landing/components/DemoVideo";
 import Hero from "@/features/landing/components/Hero";
 import HowItWorks from "@/features/landing/components/HowItWorks";
 import { type FC } from "react";
@@ -11,6 +12,7 @@ const PublicLanding: FC = () => {
         content="Connect with ARB Accessories. Share your catalogue, respond to opportunities and manage your orders in one place."
       />
       <Hero />
+      <DemoVideo />
       <HowItWorks />
     </>
   );

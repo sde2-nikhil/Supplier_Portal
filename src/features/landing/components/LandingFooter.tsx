@@ -1,5 +1,5 @@
 import BrandMark from "@/components/common/BrandMark";
-import { FOOTER, SUPPORT_EMAIL } from "@/constants/landing";
+import { FOOTER, SUPPORT_EMAIL } from "@/features/landing/constants";
 import { cn } from "@/utils/cn";
 import { type FC } from "react";
 

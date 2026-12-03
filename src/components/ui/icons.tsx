@@ -359,3 +359,9 @@ export const RefreshCw = (props: IconProps) => (
     <path d="M8 16H3v5" />
   </svg>
 );
+
+export const PlayIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <path d="M8 5.14v13.72a1 1 0 0 0 1.52.86l11.1-6.86a1 1 0 0 0 0-1.72L9.52 4.28A1 1 0 0 0 8 5.14Z" />
+  </svg>
+);

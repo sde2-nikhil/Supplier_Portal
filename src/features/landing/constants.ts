@@ -1,12 +1,21 @@
+import {
+  CubeIcon,
+  DocumentIcon,
+  MailIcon,
+  TruckIcon,
+} from "@/components/ui/icons";
 import { ROUTES } from "@/constants/routes";
+import type {
+  LandingLink,
+  WorkspaceIconKey,
+  WorkspaceItem,
+} from "@/features/landing/types";
+// import demoVideo from "@/assets/videos/demo-video.mp4";
+import type { ComponentType, SVGProps } from "react";
 
 export const SUPPORT_EMAIL: string = String(
   import.meta.env.VITE_SUPPORT_EMAIL ?? "",
 ).trim();
-
-export type LandingLink =
-  | { id: string; label: string; kind: "anchor"; href: string }
-  | { id: string; label: string; kind: "route"; to: string };
 
 export const LANDING_NAV: readonly LandingLink[] = [
   { id: "how", label: "How it works", kind: "anchor", href: "#how-it-works" },
@@ -22,17 +31,6 @@ export const HERO = {
   secondaryCta: "Already a partner? Sign in",
   meta: "Domestic & overseas · Goods & services",
 } as const;
-
-export type WorkspaceIconKey = "order" | "catalogue" | "delivery" | "accounts";
-
-export interface WorkspaceItem {
-  id: string;
-  icon: WorkspaceIconKey;
-  title: string;
-  description: string;
-  wide?: boolean;
-  trailing?: "check" | "link";
-}
 
 export const WORKSPACE_TITLE = "Your connected workspace";
 
@@ -97,3 +95,21 @@ export const FOOTER = {
   tagline: "Supplier collaboration",
   contact: "Contact support",
 } as const;
+
+export const ICONS: Record<
+  WorkspaceIconKey,
+  ComponentType<SVGProps<SVGSVGElement>>
+> = {
+  order: MailIcon,
+  catalogue: CubeIcon,
+  delivery: TruckIcon,
+  accounts: DocumentIcon,
+};
+
+export const DEMO_VIDEO = {
+  src: "https://www.youtube.com/watch?v=oUXs61OcYR8",
+  // src: demoVideo,
+  title: "Explore the ARB Supplier Portal",
+  description:
+    "Discover how to register your business, manage your catalogue, respond to purchase orders and track your business activities.",
+};
