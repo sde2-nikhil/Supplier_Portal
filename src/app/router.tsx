@@ -33,10 +33,10 @@ const APP_PAGES = [
     path: APP_ROUTES.shipments,
     load: () => import("@/features/shipment/Shipments"),
   },
-  {
-    path: APP_ROUTES.serviceMilestones,
-    load: () => import("@/features/service-milestone/ServiceMilestones"),
-  },
+  // {
+  //   path: APP_ROUTES.serviceMilestones,
+  //   load: () => import("@/features/service-milestone/ServiceMilestones"),
+  // },
   {
     path: APP_ROUTES.invoices,
     load: () => import("@/features/invoice/Invoices"),
@@ -44,6 +44,10 @@ const APP_PAGES = [
   {
     path: APP_ROUTES.accountStatement,
     load: () => import("@/features/account-statement/AccountStatement"),
+  },
+  {
+    path: APP_ROUTES.brandRegister,
+    load: () => import("@/features/brands/BrandRegister"),
   },
   {
     path: APP_ROUTES.support,
