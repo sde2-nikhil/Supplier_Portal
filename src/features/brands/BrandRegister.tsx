@@ -32,6 +32,15 @@ const BrandRegister: FC = () => {
   const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [documentError, setDocumentError] = useState("");
+  // Remounts the file input so the browser's own "chosen file" text resets too.
+  const [fileInputKey, setFileInputKey] = useState(0);
+
+  const resetForm = () => {
+    setValues(INITIAL_VALUES);
+    setDocument(null);
+    setDocumentError("");
+    setFileInputKey((key) => key + 1);
+  };
 
   const updateField = <K extends keyof BrandRegistrationInput>(
     field: K,
@@ -78,9 +87,7 @@ const BrandRegister: FC = () => {
       setSuccess(
         `${registration.brandName} was submitted for review. Reference: ${registration.id}.`,
       );
-      setValues(INITIAL_VALUES);
-      setDocument(null);
-      setDocumentError("");
+      resetForm();
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -132,7 +139,13 @@ const BrandRegister: FC = () => {
             onChange={(event) => updateField("brandName", event.target.value)}
           />
 
-          <div>
+          <div className="w-full">
+            <span
+              aria-hidden="true"
+              className="mb-1.5 block text-sm font-medium text-foreground"
+            >
+              Your relationship to the brand *
+            </span>
             <FilterSelect
               label="Your relationship to the brand *"
               value={values.relationship}
@@ -198,6 +211,7 @@ const BrandRegister: FC = () => {
             name="description"
             maxLength={1000}
             showCount
+            containerClassName="md:col-span-2"
             value={values.description}
             onChange={(event) => updateField("description", event.target.value)}
           />
@@ -207,8 +221,9 @@ const BrandRegister: FC = () => {
           title="Authorization evidence"
           description="Attach a document that supports your right to represent or distribute this brand."
         >
-          <div>
+          <div className="md:col-span-2">
             <FileUploadField
+              key={fileInputKey}
               label="Proof of brand authorization *"
               value={document}
               onChange={handleDocumentChange}
@@ -221,7 +236,7 @@ const BrandRegister: FC = () => {
             )}
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="md:col-span-2">
             <Checkbox
               checked={values.confirmsAuthorization}
               onChange={(event) =>
@@ -232,20 +247,24 @@ const BrandRegister: FC = () => {
           </div>
         </BrandRegistrationSection>
 
-        <div className="flex flex-wrap justify-end gap-3">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button
             variant="secondary"
+            className="w-full sm:w-auto"
             disabled={submitting}
             onClick={() => {
-              setValues(INITIAL_VALUES);
-              setDocument(null);
+              resetForm();
               setError("");
               setSuccess("");
             }}
           >
             Clear form
           </Button>
-          <Button type="submit" loading={submitting}>
+          <Button
+            type="submit"
+            className="w-full sm:w-auto"
+            loading={submitting}
+          >
             Submit for review
           </Button>
         </div>
@@ -272,16 +291,18 @@ const BrandRegister: FC = () => {
                 key={registration.id}
                 className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
               >
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-foreground">
                     {registration.brandName}
                   </p>
-                  <p className="mt-1 text-sm text-secondary-text">
+                  <p className="mt-1 text-sm wrap-break-word text-secondary-text">
                     {registration.id} · {registration.relationship} ·{" "}
                     {formatDate(registration.submittedAt)}
                   </p>
                 </div>
-                <Badge tone="warning">Under review</Badge>
+                <Badge tone="warning" className="shrink-0 self-start sm:self-auto">
+                  Under review
+                </Badge>
               </li>
             ))}
           </ul>

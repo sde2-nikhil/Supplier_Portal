@@ -16,7 +16,7 @@ const BrandRegistrationSection: FC<BrandRegistrationSectionProps> = ({
     <fieldset className="min-w-0">
       <legend className="text-lg font-semibold text-foreground">{title}</legend>
       <p className="mt-1 text-sm text-secondary-text">{description}</p>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">{children}</div>
+      <div className="mt-5 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">{children}</div>
     </fieldset>
   </Panel>
 );
