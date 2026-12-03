@@ -34,7 +34,11 @@ const PageHeader: FC<PageHeaderProps> = ({
           <p className="mt-2 text-base text-secondary-text">{description}</p>
         )}
       </div>
-      {actions && <div className="shrink-0 self-start">{actions}</div>}
+      {actions && (
+        <div className="w-full shrink-0 sm:w-auto sm:self-start">
+          {actions}
+        </div>
+      )}
     </div>
   );
 };

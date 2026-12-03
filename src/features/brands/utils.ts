@@ -1,3 +1,6 @@
+import { brandService } from "@/features/brands/brand.service";
+import { BRANDS } from "@/features/business-settings/constants";
+
 export const normalize = (value: string) => value.trim().toLocaleLowerCase();
 
 export const statusLabel = (status: string) =>
@@ -32,4 +35,23 @@ export const downloadCsv = (rows: readonly (readonly unknown[])[]) => {
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
+};
+
+export const getBrandNames = () => {
+  const names = [
+    ...BRANDS,
+    ...brandService
+      .getRegistrations()
+      .map((registration) => registration.brandName),
+  ];
+  const unique = new Map<string, string>();
+
+  names.forEach((name) => {
+    const cleanName = name.trim();
+    if (cleanName && !unique.has(cleanName.toLocaleLowerCase())) {
+      unique.set(cleanName.toLocaleLowerCase(), cleanName);
+    }
+  });
+
+  return [...unique.values()].sort((a, b) => a.localeCompare(b));
 };
