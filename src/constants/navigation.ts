@@ -57,13 +57,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         icon: "shipments",
         keywords: ["delivery", "tracking"],
       },
-      {
-        id: "service-milestones",
-        label: "Service milestones",
-        path: APP_ROUTES.serviceMilestones,
-        icon: "milestones",
-        keywords: ["services", "progress"],
-      },
+      // {
+      //   id: "service-milestones",
+      //   label: "Service milestones",
+      //   path: APP_ROUTES.serviceMilestones,
+      //   icon: "milestones",
+      //   keywords: ["services", "progress"],
+      // },
     ],
   },
   {
