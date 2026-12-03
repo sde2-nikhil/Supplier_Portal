@@ -13,6 +13,7 @@ export interface ResponsiveColumn<T> {
 type ColumnSet<T> = readonly [ResponsiveColumn<T>, ...ResponsiveColumn<T>[]];
 
 interface ResponsiveDataTableProps<T> {
+  density?: "default" | "compact";
   ariaLabel: string;
   rows: readonly T[];
   columns: ColumnSet<T>;
@@ -32,6 +33,7 @@ const isPositiveInteger = (value: number) =>
   Number.isSafeInteger(value) && value > 0;
 
 const ResponsiveDataTable = <T,>({
+  density = "default",
   ariaLabel,
   rows,
   columns,
@@ -124,13 +126,23 @@ const ResponsiveDataTable = <T,>({
                   <th
                     key={column.key}
                     scope="col"
-                    className={cn("px-4 py-3", column.cellClassName)}
+                    className={cn(
+                      "px-3",
+                      density === "compact" ? "py-2" : "py-4",
+                      column.cellClassName,
+                    )}
                   >
                     {column.header}
                   </th>
                 ))}
                 {renderAction && (
-                  <th scope="col" className="px-4 py-3 text-right">
+                  <th
+                    scope="col"
+                    className={cn(
+                      "px-3 text-right",
+                      density === "compact" ? "py-2" : "py-4",
+                    )}
+                  >
                     <span className="sr-only">Actions</span>
                   </th>
                 )}
@@ -170,7 +182,10 @@ const ResponsiveDataTable = <T,>({
         aria-label={ariaLabel}
       >
         {paginatedRows.map((row) => (
-          <li key={getRowKey(row)} className="px-4 py-4">
+          <li
+            key={getRowKey(row)}
+            className={cn("px-3", density === "compact" ? "py-2" : "py-4")}
+          >
             <div className="flex min-w-0 items-start justify-between gap-3">
               <div className="min-w-0 flex-1">{renderPrimaryColumn(row)}</div>
 

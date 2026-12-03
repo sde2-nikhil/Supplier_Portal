@@ -4,6 +4,7 @@ import type {
   BrandRelationship,
 } from "@/features/brands/types";
 import { BRANDS } from "@/features/business-settings/constants";
+import { catalogueService } from "@/features/catalogue/catalogue.service";
 
 const registrations: BrandRegistration[] = [];
 const RELATIONSHIPS: readonly BrandRelationship[] = [
@@ -135,5 +136,13 @@ export const brandService = {
 
     registrations.unshift(registration);
     return { ...registration, categories: [...registration.categories] };
+  },
+
+  async loadReportData(signal: AbortSignal) {
+    const catalogue = await catalogueService.getListings(signal);
+    return {
+      registrations: brandService.getRegistrations(),
+      catalogue,
+    };
   },
 };

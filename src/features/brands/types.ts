@@ -23,3 +23,6 @@ export interface BrandRegistration extends Omit<
   status: "under_review";
   submittedAt: string;
 }
+
+export type ReportStatus =
+  "all" | "under_review" | "approved" | "changes_requested" | "rejected";
