@@ -131,10 +131,15 @@ const BrandReports: FC = () => {
   const [exportError, setExportError] = useState("");
   const debouncedSearch = useDebouncedValue({ value: search, delayMs: 300 });
 
-  const registrations =
-    state.status === "success" ? state.data.registrations : [];
+  const registrations = useMemo(
+    () => (state.status === "success" ? state.data.registrations : []),
+    [state],
+  );
 
-  const catalogue = state.status === "success" ? state.data.catalogue : [];
+  const catalogue = useMemo(
+    () => (state.status === "success" ? state.data.catalogue : []),
+    [state],
+  );
 
   const categoryOptions = useMemo(() => {
     const categories = new Set<string>();
@@ -331,7 +336,7 @@ const BrandReports: FC = () => {
                 key={label}
                 className="flex min-h-14 items-center justify-between gap-2 px-3 py-2"
               >
-                <p className="min-w-0 truncate text-xs text-secondary-text sm:text-sm">
+                <p className="line-clamp-2 min-w-0 text-xs leading-tight text-secondary-text sm:text-sm">
                   {label}
                 </p>
                 <p className="shrink-0 text-xl font-semibold tabular-nums text-foreground">
@@ -355,7 +360,7 @@ const BrandReports: FC = () => {
               resultCount={filteredRegistrations.length}
               extraFilters={
                 <>
-                  <div className="min-w-0">
+                  <div className="col-span-2 min-w-0 lg:col-span-1">
                     <p className="mb-2 block text-sm text-foreground">
                       Product category
                     </p>
@@ -456,9 +461,9 @@ const BrandReports: FC = () => {
             )}
           </Panel>
 
-          <Panel className="p-5 sm:p-6">
+          <Panel className="p-4 sm:p-5">
             <h2 className="font-semibold text-foreground">Sales analytics</h2>
-            <p className="mt-2 text-sm text-secondary-text">
+            <p className="mt-1 text-sm text-secondary-text">
               Sales metrics are unavailable: the current purchase-order data
               does not associate sales or order values with brands. No sales
               totals are estimated from catalogue prices.

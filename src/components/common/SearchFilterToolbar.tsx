@@ -111,7 +111,7 @@ const SearchFilterToolbar = <T extends string>({
       {hasSecondRow && (
         <div
           className={cn(
-            "grid items-end border-b border-border sm:grid-cols-2 lg:grid-cols-3",
+            "grid grid-cols-2 items-end border-b border-border lg:grid-cols-3",
             isCompact ? "gap-2 px-3 pb-3 pt-0.5" : "gap-3 px-4 pb-4 pt-3",
           )}
         >
