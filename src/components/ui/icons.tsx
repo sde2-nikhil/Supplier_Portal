@@ -379,3 +379,56 @@ export const ArrowDownIcon = (props: IconProps) => (
     <path d="m19 12-7 7-7-7" />
   </svg>
 );
+
+export const BrandRegisterIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <path d="M5.5 20V5.5A2.5 2.5 0 0 1 8 3h6l4 4v5" />
+    <path d="M14 3v4h4" />
+    <circle cx="10.5" cy="10.5" r="3.2" />
+    <path d="M9.4 12v-3h1.2a.9.9 0 0 1 0 1.8H9.4m1.2 0 1 1.2" />
+    <path d="M7.5 16h5" />
+    <path d="M7.5 18.5h3" />
+    <path d="m15 15.5 1.8-1 1.8 1v3.2l-1.8 1.3-1.8-1.3z" />
+    <path d="m16 17.1.6.6 1.1-1.2" />
+    <path d="M5.5 20V5.5A2.5 2.5 0 0 1 8 3h6l4 4v7" />
+    <path d="M14 3v4h4" />
+    <path d="M5.5 20h8.5" />
+  </svg>
+);
+
+export const BrandReportsIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <path d="M5.5 20V5.5A2.5 2.5 0 0 1 8 3h6l4 4v14H5.5" />
+    <path d="M14 3v4h4" />
+    <path d="M8.5 10h7" />
+    <path d="M8.5 17v-2.5" />
+    <path d="M11.5 17v-4.5" />
+    <path d="M14.5 17v-3.5" />
+    <path d="M8 17.5h7.5" />
+  </svg>
+);
+
+export const BrandCustomerSupportIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <path d="M4 12v-1a8 8 0 0 1 16 0v1" />
+    <path d="M4 12H3.5A1.5 1.5 0 0 0 2 13.5v3A1.5 1.5 0 0 0 3.5 18H5v-6H4Z" />
+    <path d="M20 12h.5a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5H19v-6h1Z" />
+    <path d="M19 18a3 3 0 0 1-3 3h-2" />
+    <path d="M14 20h-1" />
+    <circle cx="12" cy="11" r="2" />
+    <path d="M8.5 16a3.5 3.5 0 0 1 7 0" />
+  </svg>
+);
+
+export const BrandWebsiteSettingsIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+    <path d="M3 8h18" />
+    <path d="M6 6h.01M8.5 6h.01" />
+    <circle cx="10" cy="14" r="3.5" />
+    <path d="M6.5 14h7" />
+    <path d="M10 10.5a5.5 5.5 0 0 1 0 7" />
+    <path d="M10 10.5a5.5 5.5 0 0 0 0 7" />
+    <path d="m17.5 12 .5 1.1 1.2.2-.8 1 .2 1.2-1.1-.5-1.1.5.2-1.2-.8-1 1.2-.2z" />
+  </svg>
+);

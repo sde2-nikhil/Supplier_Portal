@@ -87,6 +87,40 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
+    id: "brands",
+    title: "Brands",
+    items: [
+      {
+        id: "brand-register",
+        label: "Brand Register",
+        path: APP_ROUTES.brandRegister,
+        icon: "brandRegister",
+        keywords: ["register", "brand"],
+      },
+      {
+        id: "brand-reports",
+        label: "Brand Reports",
+        path: APP_ROUTES.brandReports,
+        icon: "brandReport",
+        keywords: ["reports", "analytics"],
+      },
+      {
+        id: "brand-customer-support",
+        label: "Brand Customer support",
+        path: APP_ROUTES.brandCustomerSupport,
+        icon: "brandCustomerSupport",
+        keywords: ["help", "customer"],
+      },
+      {
+        id: "brand-website-settings",
+        label: "Brand website setting",
+        path: APP_ROUTES.brandWebsiteSettings,
+        icon: "brandWebsiteSetting",
+        keywords: ["website", "configuration"],
+      },
+    ],
+  },
+  {
     id: "support",
     title: "Support & settings",
     items: [
