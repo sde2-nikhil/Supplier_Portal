@@ -5,6 +5,7 @@ import { formatCurrency } from "@/utils/format.utils";
 export const DASHBOARD_MOCK: DashboardData = {
   stats: {
     openRfqs: 2,
+    poPending: 1,
     activeOrders: 3,
     inTransit: 1,
     invoiceBalance: 2040,

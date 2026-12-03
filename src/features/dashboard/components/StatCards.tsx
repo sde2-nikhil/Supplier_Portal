@@ -1,6 +1,7 @@
 import {
   ArrowUpRightIcon,
   BagIcon,
+  ClipboardIcon,
   DocumentIcon,
   TruckIcon,
   WalletIcon,
@@ -35,6 +36,14 @@ const StatCards: FC<StatCardsProps> = ({ stats }) => {
       icon: DocumentIcon,
     },
     {
+      id: "po-pending",
+      label: "PO Pending",
+      value: formatCount(stats.poPending),
+      caption: "Orders awaiting acceptance",
+      to: APP_ROUTES.purchaseOrders,
+      icon: ClipboardIcon,
+    },
+    {
       id: "orders",
       label: "Active orders",
       value: formatCount(stats.activeOrders),
@@ -61,7 +70,7 @@ const StatCards: FC<StatCardsProps> = ({ stats }) => {
   ];
 
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
       {items.map(({ id, label, value, caption, to, icon: Icon }) => (
         <li key={id} className="min-w-0">
           <Link

@@ -1,5 +1,6 @@
 export interface DashboardStats {
   openRfqs: number;
+  poPending: number;
   activeOrders: number;
   inTransit: number;
   invoiceBalance: number;
