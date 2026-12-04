@@ -3,6 +3,7 @@ import type {
   CreditNoteInput,
   InvoiceDocumentUpdateInput,
   InvoicePageData,
+  InvoiceReturn,
   InvoiceSubmissionInput,
   SupplierInvoice,
 } from "@/features/invoice/types";
@@ -57,6 +58,12 @@ export const invoicesService = {
 
       signal?.addEventListener("abort", onAbort, { once: true });
     });
+  },
+
+  getReturns(signal?: AbortSignal): Promise<InvoiceReturn[]> {
+    return invoicesService
+      .getInvoicePage(signal)
+      .then((page) => page.returns);
   },
 
   async submitInvoice(input: InvoiceSubmissionInput): Promise<SupplierInvoice> {

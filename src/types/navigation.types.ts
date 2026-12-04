@@ -7,6 +7,7 @@ export type NavIconKey =
   | "shipments"
   | "milestones"
   | "invoices"
+  | "returns"
   | "statement"
   | "brandRegister"
   | "brandReport"

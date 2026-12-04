@@ -47,6 +47,7 @@ export interface InvoiceReturn {
   unit: string;
   description: string;
   status: InvoiceReturnStatus;
+  raisedDate?: string | null;
   creditNoteNumber?: string;
 }
 

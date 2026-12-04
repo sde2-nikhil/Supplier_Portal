@@ -16,7 +16,6 @@ import {
   AlertIcon,
   ArrowRightIcon,
   ChevronRightIcon,
-  ClockIcon,
   PlusIcon,
   ReceiptIcon,
 } from "@/components/ui/icons";
@@ -33,7 +32,6 @@ import type {
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useInvoiceModal } from "@/hooks/useInvoiceModal";
-import { useReturnCaseModal } from "@/hooks/useReturnCaseModal";
 import { PURCHASE_ORDERS_MOCK } from "@/mock/purchase-orders.mock";
 import { cn } from "@/utils/cn";
 import { formatCurrency, formatDate } from "@/utils/format.utils";
@@ -41,7 +39,7 @@ import { useMemo, useState, type FC } from "react";
 import { useNavigate } from "react-router-dom";
 
 const ERROR_MESSAGE =
-  "We couldn't load invoices and returns. Check your connection and try again.";
+  "We couldn't load invoices. Check your connection and try again.";
 
 const FILTER_OPTIONS = [
   { value: "all", label: "All" },
@@ -121,7 +119,6 @@ const Invoices: FC = () => {
     ERROR_MESSAGE,
   );
   const { openInvoiceModal } = useInvoiceModal();
-  const { openReturnCase } = useReturnCaseModal();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<InvoiceFilter>("all");
@@ -129,7 +126,6 @@ const Invoices: FC = () => {
 
   const invoices =
     state.status === "success" ? (state.data.invoices ?? []) : [];
-  const returns = state.status === "success" ? (state.data.returns ?? []) : [];
 
   const correctionCount = invoices.filter(
     (invoice) => invoice.status === "correction_required",
@@ -175,11 +171,11 @@ const Invoices: FC = () => {
 
   return (
     <div className={cn("mx-auto space-y-6", PAGE_MAX_WIDTH)}>
-      <title>Invoices &amp; returns · Supplier Portal</title>
+      <title>Invoices · Supplier Portal</title>
 
       <PageHeader
         eyebrow="Finance"
-        title="Invoices & returns"
+        title="Invoices"
         description="Submit your documents and follow review, posting and payment status."
 
         actions={
@@ -309,48 +305,17 @@ const Invoices: FC = () => {
                 Returns &amp; credit adjustments
               </h2>
               <p className="mt-2 text-sm text-secondary-text">
-                Review discrepancies and submit a credit note for ARB finance
-                review.
+                Quality rejections, short shipments and credit notes are now
+                managed on their own page.
               </p>
-
-              {returns.length === 0 ? (
-                <p className="mt-5 text-sm text-secondary-text">
-                  No return cases are currently available.
-                </p>
-              ) : (
-                <div className="mt-5 space-y-4">
-                  {returns.map((returnCase) => (
-                    <div
-                      key={returnCase.id}
-                      className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success-surface text-success-icon">
-                          <ClockIcon className="size-5" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-foreground">
-                            {returnCase.id || "Return case"}
-                          </p>
-                          <p className="mt-1 text-xs text-secondary-text">
-                            {[returnCase.itemSummary, returnCase.reason]
-                              .filter(Boolean)
-                              .join(" · ") || "Return details unavailable"}
-                          </p>
-                        </div>
-                      </div>
-
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => openReturnCase(returnCase, retry)}
-                      >
-                        View case
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <ButtonLink
+                to={APP_ROUTES.returns}
+                variant="secondary"
+                className="mt-5"
+              >
+                Go to returns
+                <ArrowRightIcon className="size-4" />
+              </ButtonLink>
             </Panel>
 
             <Panel className="p-5 sm:p-6">

@@ -16,6 +16,7 @@ export const APP_ROUTES = {
   shipments: "/app/shipments",
   serviceMilestones: "/app/service-milestones",
   invoices: "/app/invoices",
+  returns: "/app/returns",
   accountStatement: "/app/account-statement",
   brandRegister: "/app/brands/register",
   brandReports: "/app/brands/reports",

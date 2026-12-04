@@ -48,6 +48,10 @@ const APP_PAGES: AppPage[] = [
     load: () => import("@/features/invoice/Invoices"),
   },
   {
+    path: APP_ROUTES.returns,
+    load: () => import("@/features/returns/Returns"),
+  },
+  {
     path: APP_ROUTES.accountStatement,
     load: () => import("@/features/account-statement/AccountStatement"),
   },

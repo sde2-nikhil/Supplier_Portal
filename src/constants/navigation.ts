@@ -72,10 +72,17 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       {
         id: "invoices",
-        label: "Invoices & returns",
+        label: "Invoices",
         path: APP_ROUTES.invoices,
         icon: "invoices",
-        keywords: ["billing", "credit note"],
+        keywords: ["billing", "payment"],
+      },
+      {
+        id: "returns",
+        label: "Returns",
+        path: APP_ROUTES.returns,
+        icon: "returns",
+        keywords: ["credit note", "quality rejection", "discrepancy"],
       },
       {
         id: "account-statement",

@@ -281,6 +281,13 @@ export const GridViewIcon = (props: IconProps) => (
   </svg>
 );
 
+export const ReturnIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </svg>
+);
+
 export const ClockIcon = (props: IconProps) => (
   <svg {...base} {...props}>
     <circle cx="12" cy="12" r="9" />
