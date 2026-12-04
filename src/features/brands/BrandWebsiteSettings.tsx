@@ -130,7 +130,7 @@ const BrandWebsiteSettings: FC = () => {
   };
 
   return (
-    <div className={`mx-auto space-y-6 ${PAGE_MAX_WIDTH}`}>
+    <div className={`mx-auto space-y-5 sm:space-y-6 ${PAGE_MAX_WIDTH}`}>
       <title>Brand Website Settings · Supplier Portal</title>
 
       <PageHeader
@@ -152,13 +152,13 @@ const BrandWebsiteSettings: FC = () => {
             options={brandNames.map((name) => ({ value: name, label: name }))}
             label="Brand profile"
             isIcon={false}
-            containerClassName="w-full max-w-sm"
+            containerClassName="w-full sm:max-w-sm"
           />
 
-          <Panel className="p-5 sm:p-6">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-semibold text-foreground">
+          <Panel className="p-4 sm:p-6">
+            <div className="mb-5 flex items-start justify-between gap-3 border-b border-border pb-4 sm:mb-6 sm:pb-5">
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold text-foreground sm:text-lg">
                   Public brand profile
                 </h2>
                 <p className="mt-1 text-sm text-secondary-text">
@@ -166,13 +166,17 @@ const BrandWebsiteSettings: FC = () => {
                   {status === "published" ? "Published demo" : "Draft"}
                 </p>
               </div>
-              <Badge tone={status === "published" ? "success" : "info"} dot>
+              <Badge
+                tone={status === "published" ? "success" : "info"}
+                dot
+                className="shrink-0"
+              >
                 {status === "published" ? "Published" : "Draft"}
               </Badge>
             </div>
 
             <form
-              className="space-y-6"
+              className="space-y-6 sm:space-y-8"
               onSubmit={(event) => {
                 event.preventDefault();
                 void saveProfile("draft");
@@ -182,7 +186,7 @@ const BrandWebsiteSettings: FC = () => {
               {error && <Alert>{error}</Alert>}
               {message && <PageNotice tone="success">{message}</PageNotice>}
 
-              <section className="grid gap-4 sm:grid-cols-2">
+              <section className="grid gap-4 sm:grid-cols-2 sm:gap-5">
                 <TextField
                   label="Tagline"
                   maxLength={120}
@@ -233,12 +237,12 @@ const BrandWebsiteSettings: FC = () => {
                 />
               </section>
 
-              <section>
-                <h3 className="mb-3 font-semibold text-foreground">
+              <section className="border-t border-border pt-6 sm:pt-8">
+                <h3 className="mb-4 font-semibold text-foreground">
                   Brand images
                 </h3>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                   <ImageField
                     label={"Brand logo"}
                     value={logoFile}
@@ -271,12 +275,12 @@ const BrandWebsiteSettings: FC = () => {
                 </div>
               </section>
 
-              <section>
-                <h3 className="mb-3 font-semibold text-foreground">
+              <section className="border-t border-border pt-6 sm:pt-8">
+                <h3 className="mb-4 font-semibold text-foreground">
                   Social links
                 </h3>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
                   <TextField
                     label="LinkedIn URL"
                     type="url"
@@ -316,12 +320,12 @@ const BrandWebsiteSettings: FC = () => {
                 </div>
               </section>
 
-              <section>
-                <h3 className="mb-3 font-semibold text-foreground">
+              <section className="border-t border-border pt-6 sm:pt-8">
+                <h3 className="mb-4 font-semibold text-foreground">
                   Search engine settings
                 </h3>
 
-                <div className="grid gap-4">
+                <div className="grid gap-4 sm:gap-5">
                   <TextField
                     label="SEO title"
                     maxLength={70}
@@ -342,14 +346,20 @@ const BrandWebsiteSettings: FC = () => {
                 </div>
               </section>
 
-              <div className="flex flex-wrap justify-end gap-3">
-                <Button type="submit" variant="secondary" loading={busy}>
+              <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end sm:pt-6">
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  loading={busy}
+                  className="w-full sm:w-auto"
+                >
                   Save draft
                 </Button>
                 <Button
                   type="button"
                   disabled={busy}
                   onClick={() => void saveProfile("published")}
+                  className="w-full sm:w-auto"
                 >
                   Publish profile
                 </Button>
