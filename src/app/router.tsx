@@ -58,6 +58,10 @@ const APP_PAGES = [
     load: () => import("@/features/brands/BrandCustomerSupport"),
   },
   {
+    path: APP_ROUTES.brandWebsiteSettings,
+    load: () => import("@/features/brands/BrandWebsiteSettings"),
+  },
+  {
     path: APP_ROUTES.support,
     load: () => import("@/features/support/SupportTickets"),
   },

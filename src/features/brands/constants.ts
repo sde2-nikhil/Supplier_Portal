@@ -1,6 +1,7 @@
 import type { FilterOption } from "@/components/ui/FilterSelect";
 import type {
   BrandRegistrationInput,
+  BrandWebsiteFields,
   ReportStatus,
 } from "@/features/brands/types";
 import type { SupportTicketFilter } from "@/features/support/types";
@@ -38,3 +39,19 @@ export const STATUS_OPTIONS_SUPPORT = [
   { value: "open", label: "Open" },
   { value: "resolved", label: "Resolved" },
 ] as const satisfies readonly FilterOption<SupportTicketFilter>[];
+
+export const INITIAL_FIELDS: BrandWebsiteFields = {
+  tagline: "",
+  description: "",
+  website: "",
+  contactEmail: "",
+  contactPhone: "",
+  socialLinks: {
+    linkedin: "",
+    instagram: "",
+    facebook: "",
+    youtube: "",
+  },
+  seoTitle: "",
+  seoDescription: "",
+};

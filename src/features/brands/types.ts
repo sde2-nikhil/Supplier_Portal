@@ -26,3 +26,31 @@ export interface BrandRegistration extends Omit<
 
 export type ReportStatus =
   "all" | "under_review" | "approved" | "changes_requested" | "rejected";
+
+export type BrandWebsiteStatus = "draft" | "published";
+
+export interface BrandWebsiteProfile {
+  brandName: string;
+  tagline: string;
+  description: string;
+  website: string;
+  contactEmail: string;
+  contactPhone: string;
+  socialLinks: {
+    linkedin: string;
+    instagram: string;
+    facebook: string;
+    youtube: string;
+  };
+  seoTitle: string;
+  seoDescription: string;
+  logoFileName: string;
+  bannerFileName: string;
+  status: BrandWebsiteStatus;
+  updatedAt: string;
+}
+
+export type BrandWebsiteFields = Omit<
+  BrandWebsiteProfile,
+  "brandName" | "logoFileName" | "bannerFileName" | "status" | "updatedAt"
+>;

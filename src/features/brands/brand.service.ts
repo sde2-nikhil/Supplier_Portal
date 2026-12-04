@@ -2,9 +2,11 @@ import type {
   BrandRegistration,
   BrandRegistrationInput,
   BrandRelationship,
+  BrandWebsiteProfile,
 } from "@/features/brands/types";
 import { BRANDS } from "@/features/business-settings/constants";
 import { catalogueService } from "@/features/catalogue/catalogue.service";
+import { storageService } from "@/services/storage.service";
 
 const registrations: BrandRegistration[] = [];
 const RELATIONSHIPS: readonly BrandRelationship[] = [
@@ -12,6 +14,8 @@ const RELATIONSHIPS: readonly BrandRelationship[] = [
   "Authorized distributor",
   "Reseller",
 ];
+
+const STORAGE_KEY = "brand-website-settings-demo";
 
 const delay = () =>
   new Promise<void>((resolve) => window.setTimeout(resolve, 300));
@@ -97,6 +101,39 @@ function ensureUniqueBrandName(name: string): void {
   }
 }
 
+function isProfile(value: unknown): value is BrandWebsiteProfile {
+  if (!value || typeof value !== "object") return false;
+
+  const profile = value as Partial<BrandWebsiteProfile>;
+  const links = profile.socialLinks;
+
+  return (
+    typeof profile.brandName === "string" &&
+    typeof profile.tagline === "string" &&
+    typeof profile.description === "string" &&
+    typeof profile.website === "string" &&
+    typeof profile.contactEmail === "string" &&
+    typeof profile.contactPhone === "string" &&
+    typeof profile.logoFileName === "string" &&
+    typeof profile.bannerFileName === "string" &&
+    typeof profile.seoTitle === "string" &&
+    typeof profile.seoDescription === "string" &&
+    (profile.status === "draft" || profile.status === "published") &&
+    typeof profile.updatedAt === "string" &&
+    !!links &&
+    typeof links.linkedin === "string" &&
+    typeof links.instagram === "string" &&
+    typeof links.facebook === "string" &&
+    typeof links.youtube === "string"
+  );
+}
+
+function isProfileList(value: unknown): value is BrandWebsiteProfile[] {
+  return Array.isArray(value) && value.every(isProfile);
+}
+
+const normalize = (brandName: string) => brandName.trim().toLocaleLowerCase();
+
 export const brandService = {
   getRegistrations(): BrandRegistration[] {
     return registrations.map((registration) => ({
@@ -144,5 +181,42 @@ export const brandService = {
       registrations: brandService.getRegistrations(),
       catalogue,
     };
+  },
+
+  getProfile(brandName: string): BrandWebsiteProfile | null {
+    if (!brandName.trim()) return null;
+
+    const profiles = storageService.get<BrandWebsiteProfile[]>(
+      STORAGE_KEY,
+      [],
+      isProfileList,
+    );
+    const profile = profiles.find(
+      (item) => normalize(item.brandName) === normalize(brandName),
+    );
+
+    return profile
+      ? { ...profile, socialLinks: { ...profile.socialLinks } }
+      : null;
+  },
+
+  saveProfile(profile: BrandWebsiteProfile): boolean {
+    if (!isProfile(profile) || !profile.brandName.trim()) {
+      throw new Error("A valid brand profile is required.");
+    }
+
+    const profiles = storageService.get<BrandWebsiteProfile[]>(
+      STORAGE_KEY,
+      [],
+      isProfileList,
+    );
+    const nextProfiles = [
+      { ...profile, brandName: profile.brandName.trim() },
+      ...profiles.filter(
+        (item) => normalize(item.brandName) !== normalize(profile.brandName),
+      ),
+    ];
+
+    return storageService.set(STORAGE_KEY, nextProfiles);
   },
 };
