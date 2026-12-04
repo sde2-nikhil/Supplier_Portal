@@ -18,6 +18,7 @@ import {
   CheckCircleIcon,
   ChevronRightIcon,
   ClockIcon,
+  CloseIcon,
   ReturnIcon,
 } from "@/components/ui/icons";
 import Panel from "@/components/ui/Panel";
@@ -204,7 +205,7 @@ const Returns: FC = () => {
   const openCase = (item: InvoiceReturn) => openReturnCase(item, retry);
 
   return (
-    <div className={cn("mx-auto space-y-6", PAGE_MAX_WIDTH)}>
+    <div className={cn("mx-auto space-y-4", PAGE_MAX_WIDTH)}>
       <title>Returns · Supplier Portal</title>
 
       <PageHeader
@@ -233,7 +234,7 @@ const Returns: FC = () => {
       {state.status === "loading" && (
         <ResponsiveTableSkeleton
           columnCount={7}
-          rowCount={3}
+          rowCount={5}
           actionType="icon"
           ariaLabel="Loading return cases"
         />
@@ -245,7 +246,7 @@ const Returns: FC = () => {
 
       {state.status === "success" && (
         <>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {SUMMARY_CARDS.map((card) => {
               const Icon = card.icon;
               const active = status === card.status;
@@ -254,35 +255,45 @@ const Returns: FC = () => {
                 <button
                   key={card.status}
                   type="button"
+                  aria-label={
+                    active
+                      ? `Clear ${card.label} filter`
+                      : `Filter by ${card.label}`
+                  }
                   aria-pressed={active}
                   onClick={() => setStatus(active ? "all" : card.status)}
                   className={cn(
-                    "flex items-start gap-4 rounded-xl border bg-surface p-5 text-left transition-colors",
+                    "relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 rounded-xl border border-border p-2.5 text-left transition-colors hover:border-transparent sm:gap-x-3 sm:gap-y-0.5 sm:p-3 md:px-4",
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
                     active
-                      ? "border-foreground"
-                      : "border-border hover:border-foreground/40",
+                      ? "inverted pr-7 sm:pr-9"
+                      : "bg-surface text-foreground hover-invert",
                   )}
                 >
                   <span
                     className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-full",
-                      card.iconClassName,
+                      "flex size-7 shrink-0 items-center justify-center rounded-full sm:row-span-2 sm:size-9",
+                      active
+                        ? "bg-background/10 text-foreground"
+                        : card.iconClassName,
                     )}
                   >
-                    <Icon className="size-5" />
+                    <Icon className="size-3.5 sm:size-4" />
                   </span>
-                  <span className="min-w-0">
-                    <span className="block text-2xl font-semibold tabular-nums text-foreground">
-                      {counts[card.status]}
-                    </span>
-                    <span className="mt-1 block text-sm font-medium text-foreground">
+                  <span className="text-lg font-semibold leading-none tabular-nums text-foreground sm:text-xl">
+                    {counts[card.status]}
+                  </span>
+                  <span className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2">
+                    <span className="block text-[11px] font-medium leading-tight text-foreground sm:truncate sm:text-sm">
                       {card.label}
                     </span>
-                    <span className="mt-0.5 block text-xs text-secondary-text">
+                    <span className="hidden truncate text-xs text-secondary-text lg:block">
                       {card.hint}
                     </span>
                   </span>
+                  {active && (
+                    <CloseIcon className="absolute top-2.5 right-2.5 size-3.5 shrink-0 sm:top-1/2 sm:right-3 sm:size-4 sm:-translate-y-1/2" />
+                  )}
                 </button>
               );
             })}
@@ -328,6 +339,8 @@ const Returns: FC = () => {
                 rows={filteredReturns}
                 columns={columns}
                 getRowKey={(item) => item.id}
+                initialPageSize={5}
+                pageSizeOptions={[5, 10, 20, 50]}
                 renderAction={(item) => (
                   <IconButton
                     icon={<ChevronRightIcon className="size-5" />}
