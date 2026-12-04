@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   chunkReload: "chunk-reload",
   notificationReads: "notification-reads",
   sp_language: "supplier-portal.language",
+  brandWebsiteProfiles: "brand-website-profiles",
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

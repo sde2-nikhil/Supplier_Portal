@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from "@/constants/storage.keys";
 import type {
   BrandRegistration,
   BrandRegistrationInput,
@@ -14,8 +15,6 @@ const RELATIONSHIPS: readonly BrandRelationship[] = [
   "Authorized distributor",
   "Reseller",
 ];
-
-const STORAGE_KEY = "brand-website-settings-demo";
 
 const delay = () =>
   new Promise<void>((resolve) => window.setTimeout(resolve, 300));
@@ -187,7 +186,7 @@ export const brandService = {
     if (!brandName.trim()) return null;
 
     const profiles = storageService.get<BrandWebsiteProfile[]>(
-      STORAGE_KEY,
+      STORAGE_KEYS.brandWebsiteProfiles,
       [],
       isProfileList,
     );
@@ -206,7 +205,7 @@ export const brandService = {
     }
 
     const profiles = storageService.get<BrandWebsiteProfile[]>(
-      STORAGE_KEY,
+      STORAGE_KEYS.brandWebsiteProfiles,
       [],
       isProfileList,
     );
@@ -217,6 +216,6 @@ export const brandService = {
       ),
     ];
 
-    return storageService.set(STORAGE_KEY, nextProfiles);
+    return storageService.set(STORAGE_KEYS.brandWebsiteProfiles, nextProfiles);
   },
 };

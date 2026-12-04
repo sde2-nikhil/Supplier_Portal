@@ -110,13 +110,16 @@ const BrandWebsiteSettings: FC = () => {
         updatedAt: new Date().toISOString(),
       });
 
+      if (!persisted) {
+        setError("The profile could not be saved. Please try again.");
+        return;
+      }
+
       setStatus(nextStatus);
       setLogoFileName(logoFile?.name ?? logoFileName);
       setBannerFileName(bannerFile?.name ?? bannerFileName);
       setMessage(
-        persisted
-          ? `${nextStatus === "published" ? "Published" : "Draft saved"} in this browser.`
-          : "Saved for this browser session; persistent browser storage is unavailable.",
+        nextStatus === "published" ? "Profile published." : "Draft saved.",
       );
     } catch (caught) {
       setError(
@@ -163,7 +166,7 @@ const BrandWebsiteSettings: FC = () => {
                 </h2>
                 <p className="mt-1 text-sm text-secondary-text">
                   Profile visibility:{" "}
-                  {status === "published" ? "Published demo" : "Draft"}
+                  {status === "published" ? "Published" : "Draft"}
                 </p>
               </div>
               <Badge
