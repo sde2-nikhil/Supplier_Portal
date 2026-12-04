@@ -32,6 +32,7 @@ export const getInitialValues = (
     memberStatus: member?.status ?? "active",
     categories,
     brandName: "",
+    brandCategories: "",
     relationship: "Manufacturer",
   };
 };

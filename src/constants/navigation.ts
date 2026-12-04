@@ -89,6 +89,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     id: "brands",
     title: "Brands",
+    requiresBrandAccess: true,
     items: [
       {
         id: "brand-register",
@@ -151,7 +152,11 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 
 export const NAV_ITEMS: readonly FlatNavItem[] = [
   ...NAV_GROUPS.flatMap((group) =>
-    group.items.map((item) => ({ ...item, groupTitle: group.title })),
+    group.items.map((item) => ({
+      ...item,
+      groupTitle: group.title,
+      requiresBrandAccess: group.requiresBrandAccess,
+    })),
   ),
   {
     id: "notifications",

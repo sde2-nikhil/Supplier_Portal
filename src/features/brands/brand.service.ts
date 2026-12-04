@@ -1,20 +1,38 @@
 import { STORAGE_KEYS } from "@/constants/storage.keys";
 import type {
+  BrandAccessDeniedState,
+  BrandAccessStore,
   BrandRegistration,
   BrandRegistrationInput,
   BrandRelationship,
+  BrandRequest,
+  BrandRequestInput,
+  BrandRequestStatus,
   BrandWebsiteProfile,
+  SupplierBrandAccess,
 } from "@/features/brands/types";
 import { BRANDS } from "@/features/business-settings/constants";
 import { catalogueService } from "@/features/catalogue/catalogue.service";
 import { storageService } from "@/services/storage.service";
 
+const KEY = STORAGE_KEYS.brandAccess;
+const MAX_REQUESTS = 50;
 const registrations: BrandRegistration[] = [];
 const RELATIONSHIPS: readonly BrandRelationship[] = [
   "Manufacturer",
   "Authorized distributor",
   "Reseller",
 ];
+const STATUSES: readonly BrandRequestStatus[] = [
+  "pending",
+  "approved",
+  "rejected",
+];
+
+export const EMPTY_BRAND_ACCESS: SupplierBrandAccess = {
+  requests: [],
+  demoApproved: false,
+};
 
 const delay = () =>
   new Promise<void>((resolve) => window.setTimeout(resolve, 300));
@@ -131,7 +149,95 @@ function isProfileList(value: unknown): value is BrandWebsiteProfile[] {
   return Array.isArray(value) && value.every(isProfile);
 }
 
-const normalize = (brandName: string) => brandName.trim().toLocaleLowerCase();
+const normalize = (value: string) =>
+  value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+
+export const getSupplierKey = (supplierName: string) => normalize(supplierName);
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+
+const isOptionalString = (value: unknown) =>
+  value === undefined || typeof value === "string";
+
+const isOptionalStringArray = (value: unknown) =>
+  value === undefined ||
+  (Array.isArray(value) && value.every((item) => typeof item === "string"));
+
+export const parseCategories = (value: string): string[] =>
+  value
+    .split(",")
+    .map((category) => category.trim().replace(/\s+/g, " "))
+    .filter(Boolean);
+
+function isRequest(value: unknown): value is BrandRequest {
+  if (!isObject(value)) return false;
+  return (
+    typeof value.id === "string" &&
+    typeof value.brandName === "string" &&
+    RELATIONSHIPS.includes(value.relationship as BrandRelationship) &&
+    typeof value.evidenceFileName === "string" &&
+    isOptionalStringArray(value.categories) &&
+    typeof value.evidenceFileName === "string" &&
+    STATUSES.includes(value.status as BrandRequestStatus) &&
+    typeof value.submittedAt === "string" &&
+    isOptionalString(value.reviewedAt) &&
+    isOptionalString(value.rejectionReason)
+  );
+}
+
+function isSupplierAccess(value: unknown): value is SupplierBrandAccess {
+  return (
+    isObject(value) &&
+    Array.isArray(value.requests) &&
+    value.requests.every(isRequest) &&
+    typeof value.demoApproved === "boolean"
+  );
+}
+
+function isStore(value: unknown): value is BrandAccessStore {
+  return isObject(value) && Object.values(value).every(isSupplierAccess);
+}
+
+function parseStore(raw: string | null): BrandAccessStore {
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isStore(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+const readStore = () => parseStore(storageService.getString(KEY));
+
+function updateSupplier(
+  supplierKey: string,
+  updater: (current: SupplierBrandAccess) => SupplierBrandAccess,
+): SupplierBrandAccess {
+  if (!supplierKey.trim()) {
+    throw new Error("Select a supplier account before managing brand access.");
+  }
+  const store = readStore();
+  const next = updater(store[supplierKey] ?? EMPTY_BRAND_ACCESS);
+  storageService.set(KEY, { ...store, [supplierKey]: next });
+  return next;
+}
+
+const createId = () =>
+  `BRQ-${Date.now().toString(36).toUpperCase()}-${Math.random()
+    .toString(36)
+    .slice(2, 6)
+    .toUpperCase()}`;
+
+export const hasBrandAccess = (access: SupplierBrandAccess) =>
+  access.demoApproved ||
+  access.requests.some((request) => request.status === "approved");
+
+export const isBrandAccessDeniedState = (
+  state: unknown,
+): state is BrandAccessDeniedState =>
+  isObject(state) && state.brandAccessDenied === true;
 
 export const brandService = {
   getRegistrations(): BrandRegistration[] {
@@ -217,5 +323,116 @@ export const brandService = {
     ];
 
     return storageService.set(STORAGE_KEYS.brandWebsiteProfiles, nextProfiles);
+  },
+
+  subscribe: (listener: () => void) => storageService.subscribe(KEY, listener),
+
+  getSnapshot: (): string | null => storageService.getString(KEY),
+
+  parse: parseStore,
+
+  submitRequest: (
+    supplierKey: string,
+    input: BrandRequestInput,
+  ): BrandRequest => {
+    const brandName = input.brandName.trim().replace(/\s+/g, " ");
+    const evidenceFileName = input.evidenceFileName.trim();
+
+    if (!brandName) throw new Error("Proposed brand name is required.");
+    if (brandName.length > 100)
+      throw new Error("Proposed brand name must be 100 characters or fewer.");
+    if (!RELATIONSHIPS.includes(input.relationship))
+      throw new Error("Choose a valid relationship to the brand.");
+    const categories = parseCategories(input.categories);
+    if (categories.length === 0)
+      throw new Error("Enter at least one category for this brand.");
+    if (categories.length > 20)
+      throw new Error("Enter no more than 20 categories per brand.");
+    if (categories.some((category) => category.length > 80))
+      throw new Error("Each category must be 80 characters or fewer.");
+    if (
+      new Set(categories.map((category) => category.toLocaleLowerCase()))
+        .size !== categories.length
+    )
+      throw new Error("Remove duplicate categories.");
+    if (!evidenceFileName)
+      throw new Error("Attach brand authorization evidence.");
+    if (evidenceFileName.length > 255)
+      throw new Error("The evidence filename is too long.");
+
+    const request: BrandRequest = {
+      id: createId(),
+      brandName,
+      relationship: input.relationship,
+      categories,
+      evidenceFileName,
+      status: "pending",
+      submittedAt: new Date().toISOString(),
+    };
+
+    updateSupplier(supplierKey, (current) => {
+      if (current.requests.some((item) => item.status === "pending")) {
+        throw new Error(
+          "A brand request is already under review. Wait for ARB's decision before submitting another.",
+        );
+      }
+      if (
+        current.requests.some(
+          (item) =>
+            item.status === "approved" &&
+            normalize(item.brandName) === normalize(brandName),
+        )
+      ) {
+        throw new Error("This brand is already approved for your account.");
+      }
+      if (current.requests.length >= MAX_REQUESTS) {
+        throw new Error(
+          "Request limit reached. Contact ARB support to add more brands.",
+        );
+      }
+      return { ...current, requests: [request, ...current.requests] };
+    });
+
+    return request;
+  },
+
+  setDemoApproved: (supplierKey: string, value: boolean) => {
+    updateSupplier(supplierKey, (current) => ({
+      ...current,
+      demoApproved: value,
+    }));
+  },
+
+  reviewRequest: (
+    supplierKey: string,
+    requestId: string,
+    decision: "approved" | "rejected",
+    reason?: string,
+  ) => {
+    updateSupplier(supplierKey, (current) => {
+      const target = current.requests.find((item) => item.id === requestId);
+      if (!target) throw new Error("Brand request not found.");
+      if (target.status !== "pending")
+        throw new Error("Only pending brand requests can be reviewed.");
+
+      const cleanReason = reason?.trim();
+      if (decision === "rejected" && !cleanReason)
+        throw new Error("Give a reason when rejecting a brand request.");
+
+      return {
+        ...current,
+        requests: current.requests.map((item) =>
+          item.id === requestId
+            ? {
+                ...item,
+                status: decision,
+                reviewedAt: new Date().toISOString(),
+                rejectionReason:
+                  decision === "rejected" ? cleanReason : undefined,
+              }
+            : item,
+        ),
+      };
+    });
   },
 };

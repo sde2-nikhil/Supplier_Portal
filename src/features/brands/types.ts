@@ -54,3 +54,35 @@ export type BrandWebsiteFields = Omit<
   BrandWebsiteProfile,
   "brandName" | "logoFileName" | "bannerFileName" | "status" | "updatedAt"
 >;
+
+export type BrandRequestStatus = "pending" | "approved" | "rejected";
+
+export interface BrandRequest {
+  id: string;
+  brandName: string;
+  relationship: BrandRelationship;
+  categories?: string[];
+  evidenceFileName: string;
+  status: BrandRequestStatus;
+  submittedAt: string;
+  reviewedAt?: string;
+  rejectionReason?: string;
+}
+
+export interface SupplierBrandAccess {
+  requests: BrandRequest[];
+  demoApproved: boolean;
+}
+
+export type BrandAccessStore = Record<string, SupplierBrandAccess>;
+
+export interface BrandRequestInput {
+  brandName: string;
+  relationship: BrandRelationship;
+  categories: string;
+  evidenceFileName: string;
+}
+
+export interface BrandAccessDeniedState {
+  brandAccessDenied: true;
+}

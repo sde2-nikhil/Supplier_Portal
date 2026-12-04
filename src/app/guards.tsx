@@ -1,6 +1,8 @@
-import { ROUTES } from "@/constants/routes";
+import { APP_ROUTES, ROUTES } from "@/constants/routes";
 import { isVerifyOtpState } from "@/features/auth/auth.utils";
+import type { BrandAccessDeniedState } from "@/features/brands/types";
 import { useAuth } from "@/hooks/useAuth";
+import { useBrandAccess } from "@/hooks/useBrandAccess";
 import { clearUserLogout, isUserLogout } from "@/utils/logoutIntent.utils";
 import { getSafeRedirect } from "@/utils/navigation";
 import { useEffect, type ReactNode } from "react";
@@ -28,6 +30,22 @@ export const ProtectedRoute = ({ children }: GuardProps) => {
   }
 
   return <>{children ?? <Outlet />}</>;
+};
+
+export const BrandAccessRoute = () => {
+  const { hasAccess } = useBrandAccess();
+
+  if (!hasAccess) {
+    return (
+      <Navigate
+        to={`${APP_ROUTES.settings}?tab=categories`}
+        replace
+        state={{ brandAccessDenied: true } satisfies BrandAccessDeniedState}
+      />
+    );
+  }
+
+  return <Outlet />;
 };
 
 export const GuestRoute = ({ children }: GuardProps) => {

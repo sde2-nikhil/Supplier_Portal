@@ -1,13 +1,13 @@
 import PageHeader from "@/components/common/PageHeader";
 import StatusTabs from "@/components/common/StatusTabs";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
+import { isBrandAccessDeniedState } from "@/features/brands/brand.service";
 import AddressesSection from "@/features/business-settings/components/AddressesSection";
 import BankAccountsSection from "@/features/business-settings/components/BankAccountsSection";
 import CategoriesSection from "@/features/business-settings/components/CategoriesSection";
 import ProfileSection from "@/features/business-settings/components/ProfileSection";
 import TeamMembersSection from "@/features/business-settings/components/TeamMembersSection";
 import {
-  CATEGORIES,
   NOT_PROVIDED,
   SETTINGS_TABS,
 } from "@/features/business-settings/constants";
@@ -15,14 +15,23 @@ import type {
   ProfileField,
   SettingsTab,
 } from "@/features/business-settings/types";
+import { isSettingsTab } from "@/features/business-settings/utils";
 import { useAuth } from "@/hooks/useAuth";
+import { useBrandAccess } from "@/hooks/useBrandAccess";
 import { useBusinessSettingsModal } from "@/hooks/useBusinessSettingsModal";
-import { useState, type FC } from "react";
+import { type FC } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 const BusinessSettings: FC = () => {
   const { session } = useAuth();
   const { openBusinessSettingsModal } = useBusinessSettingsModal();
-  const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
+  const { supplierKey } = useBrandAccess();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+
+  const tabParam = searchParams.get("tab");
+  const activeTab: SettingsTab = isSettingsTab(tabParam) ? tabParam : "profile";
+  const brandAccessDenied = isBrandAccessDeniedState(location.state);
 
   if (!session) return null;
 
@@ -115,13 +124,10 @@ const BusinessSettings: FC = () => {
       case "categories":
         return (
           <CategoriesSection
-            onEditCategories={() =>
-              openBusinessSettingsModal({
-                type: "categories",
-                categories: CATEGORIES,
-              })
+            accessDenied={brandAccessDenied}
+            onRequestBrand={() =>
+              openBusinessSettingsModal({ type: "brand", supplierKey })
             }
-            onRequestBrand={() => openBusinessSettingsModal({ type: "brand" })}
           />
         );
 
@@ -131,7 +137,14 @@ const BusinessSettings: FC = () => {
   };
 
   const handleTabChange = (tab: SettingsTab) => {
-    setActiveTab(tab);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", tab);
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   return (

@@ -32,3 +32,8 @@ export type TeamRole =
   | "Read only member";
 
 export type TeamMemberStatus = "active" | "suspended" | "revoked";
+
+export interface BrandCategoryGroup {
+  name: string;
+  categories: readonly string[];
+}

@@ -9,6 +9,7 @@ export const STORAGE_KEYS = {
   notificationReads: "notification-reads",
   sp_language: "supplier-portal.language",
   brandWebsiteProfiles: "brand-website-profiles",
+  brandAccess: "brand-access",
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

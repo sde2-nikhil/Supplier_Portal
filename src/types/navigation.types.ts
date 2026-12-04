@@ -33,8 +33,14 @@ export interface NavGroup {
   readonly id: string;
   readonly title: string;
   readonly items: readonly NavItem[];
+  readonly requiresBrandAccess?: boolean;
 }
 
 export interface FlatNavItem extends NavItem {
   readonly groupTitle: string;
+  readonly requiresBrandAccess?: boolean;
+}
+
+export interface NavAccess {
+  brandAccess: boolean;
 }

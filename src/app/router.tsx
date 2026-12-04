@@ -1,4 +1,4 @@
-import { GuestRoute, ProtectedRoute } from "@/app/guards";
+import { BrandAccessRoute, GuestRoute, ProtectedRoute } from "@/app/guards";
 import type { AuthRouteHandle } from "@/app/types";
 import PageLoader from "@/components/common/PageLoader";
 import AuthLayout from "@/components/layout/AuthLayout";
@@ -10,6 +10,12 @@ import RouteError from "@/features/extra/RouteError";
 import { lazyRoute } from "@/utils/lazyRoute";
 import { createBrowserRouter, type RouteObject } from "react-router-dom";
 
+interface AppPage {
+  path: string;
+  load: Parameters<typeof lazyRoute>[0];
+  brandOnly?: boolean;
+}
+
 const child = (path: string) => {
   const prefix = `${ROUTES.app}/`;
   if (!path.startsWith(prefix)) {
@@ -18,7 +24,7 @@ const child = (path: string) => {
   return path.slice(prefix.length);
 };
 
-const APP_PAGES = [
+const APP_PAGES: AppPage[] = [
   { path: APP_ROUTES.tasks, load: () => import("@/features/task/Tasks") },
   {
     path: APP_ROUTES.catalogue,
@@ -48,18 +54,22 @@ const APP_PAGES = [
   {
     path: APP_ROUTES.brandRegister,
     load: () => import("@/features/brands/BrandRegister"),
+    brandOnly: true,
   },
   {
     path: APP_ROUTES.brandReports,
     load: () => import("@/features/brands/BrandReports"),
+    brandOnly: true,
   },
   {
     path: APP_ROUTES.brandCustomerSupport,
     load: () => import("@/features/brands/BrandCustomerSupport"),
+    brandOnly: true,
   },
   {
     path: APP_ROUTES.brandWebsiteSettings,
     load: () => import("@/features/brands/BrandWebsiteSettings"),
+    brandOnly: true,
   },
   {
     path: APP_ROUTES.support,
@@ -81,10 +91,13 @@ const APP_PAGES = [
 
 const implemented = new Set<string>(APP_PAGES.map((p) => p.path));
 
-const appPageRoutes: RouteObject[] = APP_PAGES.map(({ path, load }) => ({
+const toRoute = ({ path, load }: AppPage): RouteObject => ({
   path: child(path),
   ...lazyRoute(load),
-}));
+});
+
+const appPageRoutes = APP_PAGES.filter((p) => !p.brandOnly).map(toRoute);
+const brandPageRoutes = APP_PAGES.filter((p) => p.brandOnly).map(toRoute);
 
 const placeholderRoutes: RouteObject[] = NAV_ITEMS.filter(
   (item) => !item.end && !implemented.has(item.path),
@@ -157,6 +170,10 @@ const routes: RouteObject[] = [
             ...lazyRoute(() => import("@/features/dashboard/Dashboard")),
           },
           ...appPageRoutes,
+          {
+            element: <BrandAccessRoute />,
+            children: brandPageRoutes,
+          },
           ...placeholderRoutes,
           {
             path: "*",

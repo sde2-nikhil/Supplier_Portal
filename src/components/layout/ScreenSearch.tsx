@@ -1,5 +1,6 @@
 import NavIcon from "@/components/ui/NavIcon";
 import SearchField from "@/components/ui/SearchField";
+import { useBrandAccess } from "@/hooks/useBrandAccess";
 import { cn } from "@/utils/cn";
 import { searchNav } from "@/utils/navigation.utils";
 import {
@@ -21,8 +22,12 @@ const ScreenSearch: FC = () => {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
+  const { hasAccess } = useBrandAccess();
 
-  const results = useMemo(() => searchNav(query), [query]);
+  const results = useMemo(
+    () => searchNav(query, { brandAccess: hasAccess }),
+    [query, hasAccess],
+  );
   const showList = open && query.trim() !== "";
 
   useEffect(() => {

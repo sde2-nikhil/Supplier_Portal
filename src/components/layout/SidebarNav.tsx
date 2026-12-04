@@ -1,9 +1,10 @@
 import NavIcon from "@/components/ui/NavIcon";
-import { NAV_GROUPS } from "@/constants/navigation";
+import { useBrandAccess } from "@/hooks/useBrandAccess";
 import { useNavBadges } from "@/hooks/useNavBadges";
 import { cn } from "@/utils/cn";
 import { formatBadgeCount } from "@/utils/format.utils";
-import { type FC } from "react";
+import { getVisibleNavGroups } from "@/utils/navigation.utils";
+import { useMemo, type FC } from "react";
 import { NavLink } from "react-router-dom";
 
 interface SidebarNavProps {
@@ -12,10 +13,15 @@ interface SidebarNavProps {
 
 const SidebarNav: FC<SidebarNavProps> = ({ onNavigate }) => {
   const badges = useNavBadges();
+  const { hasAccess } = useBrandAccess();
+  const groups = useMemo(
+    () => getVisibleNavGroups({ brandAccess: hasAccess }),
+    [hasAccess],
+  );
 
   return (
     <nav aria-label="Primary" className="space-y-6 px-3 py-4">
-      {NAV_GROUPS.map((group) => (
+      {groups.map((group) => (
         <div key={group.id}>
           <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary-text">
             {group.title}

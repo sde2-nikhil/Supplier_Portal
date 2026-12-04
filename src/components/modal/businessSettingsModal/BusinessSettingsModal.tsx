@@ -23,6 +23,7 @@ import { ShieldIcon } from "@/components/ui/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";
 import { MAX_FILE_SIZE } from "@/constants/file";
+import { brandService } from "@/features/brands/brand.service";
 import { useId, useState, type FC, type SyntheticEvent } from "react";
 
 const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
@@ -157,7 +158,9 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
       case "brand":
         return (
           requiredText(values.brandName, "Proposed brand name", 100) ||
-          attachmentError
+          requiredText(values.brandCategories, "Brand categories", 2000) ||
+          attachmentError ||
+          (!attachment ? "Attach brand authorization evidence." : "")
         );
     }
   };
@@ -170,6 +173,22 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
     if (validationError) {
       setError(validationError);
       return;
+    }
+
+    if (mode.type === "brand") {
+      try {
+        brandService.submitRequest(mode.supplierKey, {
+          brandName: values.brandName,
+          relationship: values.relationship,
+          categories: values.brandCategories,
+          evidenceFileName: attachment?.name ?? "",
+        });
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Could not submit the request.",
+        );
+        return;
+      }
     }
 
     setError("");
@@ -227,8 +246,9 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
             role="status"
             className="rounded-lg border border-info-border bg-info-surface p-4 text-sm text-info-foreground"
           >
-            Demo only: the form was validated, but nothing was saved, emailed,
-            uploaded, or sent to ARB.
+            {mode.type === "brand"
+              ? "Brand request submitted for ARB review. Brand tools will appear in the sidebar once it is approved. Demo only: the evidence file was not uploaded."
+              : "Demo only: the form was validated, but nothing was saved, emailed, uploaded, or sent to ARB."}
           </div>
         ) : (
           <ModalFormShell
@@ -516,8 +536,22 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
                       isIcon={false}
                     />
                   </div>
+                  <TextAreaField
+                    label="Brand categories *"
+                    value={values.brandCategories}
+                    maxLength={2000}
+                    rows={3}
+                    placeholder="Battery systems, Chargers"
+                    onChange={(event) =>
+                      setField("brandCategories", event.target.value)
+                    }
+                  />
+                  <p className={HELP}>
+                    Categories you supply under this brand. Separate them with
+                    commas.
+                  </p>
                   <FileUploadField
-                    label="Brand authorization evidence"
+                    label="Brand authorization evidence *"
                     value={attachment}
                     onChange={handleAttachmentChange}
                   />
