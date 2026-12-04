@@ -33,7 +33,7 @@ export const ProtectedRoute = ({ children }: GuardProps) => {
 };
 
 export const BrandAccessRoute = () => {
-  const { hasAccess } = useBrandAccess();
+  const { hasAccess, supplierKey } = useBrandAccess();
 
   if (!hasAccess) {
     return (
@@ -45,7 +45,7 @@ export const BrandAccessRoute = () => {
     );
   }
 
-  return <Outlet />;
+  return <Outlet key={supplierKey} />;
 };
 
 export const GuestRoute = ({ children }: GuardProps) => {

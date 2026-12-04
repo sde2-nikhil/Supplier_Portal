@@ -1,8 +1,7 @@
-import {
-  brandService,
-  EMPTY_BRAND_ACCESS,
-  getSupplierKey,
-} from "@/features/brands/brand.service";
+import { brandService, getSupplierKey } from "@/features/brands/brand.service";
+import { EMPTY_BRAND_STATE } from "@/features/brands/constants";
+import type { BrandAccessStatus } from "@/features/brands/types";
+import type { BrandCategoryGroup } from "@/features/business-settings/types";
 import { useAuth } from "@/hooks/useAuth";
 import { useMemo, useSyncExternalStore } from "react";
 
@@ -18,26 +17,39 @@ export const useBrandAccess = () => {
   const supplierKey = session ? getSupplierKey(session.supplier.name) : "";
 
   return useMemo(() => {
-    const access =
+    const state =
       (supplierKey && brandService.parse(raw)[supplierKey]) ||
-      EMPTY_BRAND_ACCESS;
+      EMPTY_BRAND_STATE;
 
-    const requests = [...access.requests].sort((a, b) =>
+    const registrations = [...state.registrations].sort((a, b) =>
       b.submittedAt.localeCompare(a.submittedAt),
     );
-    const approvedRequests = requests.filter((r) => r.status === "approved");
-    const pendingRequest = requests.find((r) => r.status === "pending") ?? null;
-    const isApproved = approvedRequests.length > 0;
+
+    const approvedBrands: BrandCategoryGroup[] = registrations
+      .filter((registration) => registration.status === "approved")
+      .map((registration) => ({
+        name: registration.brandName,
+        categories: registration.categories,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    const accessStatus: BrandAccessStatus | "none" =
+      state.accessRequest?.status ?? "none";
+    const isAccessApproved = accessStatus === "approved";
 
     return {
       supplierKey,
-      requests,
-      approvedRequests,
-      pendingRequest,
-      latestRequest: requests[0] ?? null,
-      isApproved,
-      demoApproved: access.demoApproved,
-      hasAccess: isApproved || access.demoApproved,
+      accessRequest: state.accessRequest,
+      accessStatus,
+      isAccessApproved,
+      demoApproved: state.demoApproved,
+      hasAccess: isAccessApproved || state.demoApproved,
+      registrations,
+      approvedBrands,
+      approvedBrandNames: approvedBrands.map((brand) => brand.name),
+      underReviewCount: registrations.filter(
+        (registration) => registration.status === "under_review",
+      ).length,
     };
   }, [raw, supplierKey]);
 };

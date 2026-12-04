@@ -1,73 +1,81 @@
 import PageNotice from "@/components/common/PageNotice";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { PlusIcon, ShieldIcon } from "@/components/ui/icons";
+import { ShieldIcon } from "@/components/ui/icons";
 import Panel from "@/components/ui/Panel";
+import { APP_ROUTES } from "@/constants/routes";
 import { brandService } from "@/features/brands/brand.service";
 import {
+  ACCESS_STATUS_BADGE,
   ALL_BRANDS,
-  DEMO_BRANDS,
-  STATUS_BADGE,
 } from "@/features/business-settings/constants";
-import type { BrandCategoryGroup } from "@/features/business-settings/types";
 import { filterClass } from "@/features/business-settings/utils";
 import { useBrandAccess } from "@/hooks/useBrandAccess";
 import { formatDate } from "@/utils/format.utils";
-import { useMemo, useState, type FC } from "react";
+import { useState, type FC } from "react";
+import { Link } from "react-router-dom";
 
 interface CategoriesSectionProps {
-  onRequestBrand: () => void;
   accessDenied?: boolean;
 }
 
 const CategoriesSection: FC<CategoriesSectionProps> = ({
-  onRequestBrand,
   accessDenied = false,
 }) => {
   const {
     supplierKey,
-    requests,
-    approvedRequests,
-    pendingRequest,
-    latestRequest,
-    isApproved,
+    accessRequest,
+    accessStatus,
+    isAccessApproved,
     demoApproved,
     hasAccess,
+    approvedBrands,
+    underReviewCount,
   } = useBrandAccess();
   const [selectedBrand, setSelectedBrand] = useState<string>(ALL_BRANDS);
-  const [demoError, setDemoError] = useState("");
-
-  const brands = useMemo<readonly BrandCategoryGroup[]>(
-    () =>
-      isApproved
-        ? approvedRequests.map((request) => ({
-            name: request.brandName,
-            categories: request.categories ?? [],
-          }))
-        : DEMO_BRANDS,
-    [isApproved, approvedRequests],
-  );
+  const [actionError, setActionError] = useState("");
+  const [actionMessage, setActionMessage] = useState("");
 
   const fallbackBrand =
-    brands.length === 1 ? (brands[0]?.name ?? ALL_BRANDS) : ALL_BRANDS;
-  const activeBrand = brands.some((brand) => brand.name === selectedBrand)
+    approvedBrands.length === 1
+      ? (approvedBrands[0]?.name ?? ALL_BRANDS)
+      : ALL_BRANDS;
+
+  const activeBrand = approvedBrands.some(
+    (brand) => brand.name === selectedBrand,
+  )
     ? selectedBrand
     : fallbackBrand;
+
   const visibleBrands =
     activeBrand === ALL_BRANDS
-      ? brands
-      : brands.filter((brand) => brand.name === activeBrand);
+      ? approvedBrands
+      : approvedBrands.filter((brand) => brand.name === activeBrand);
 
-  const handleDemoToggle = () => {
+  const runAction = (action: () => void, success: string) => {
     try {
-      brandService.setDemoApproved(supplierKey, !demoApproved);
-      setDemoError("");
+      action();
+      setActionError("");
+      setActionMessage(success);
     } catch (err) {
-      setDemoError(
-        err instanceof Error ? err.message : "Could not update demo approval.",
+      setActionMessage("");
+      setActionError(
+        err instanceof Error ? err.message : "Something went wrong. Try again.",
       );
     }
   };
+
+  const handleRequestAccess = () =>
+    runAction(
+      () => brandService.requestAccess(supplierKey),
+      "Brand access request sent to ARB. You'll get the Brands section once it is approved.",
+    );
+
+  const handleDemoToggle = () =>
+    runAction(
+      () => brandService.setDemoApproved(supplierKey, !demoApproved),
+      "",
+    );
 
   return (
     <Panel className="p-5 sm:p-6">
@@ -76,7 +84,7 @@ const CategoriesSection: FC<CategoriesSectionProps> = ({
           role="alert"
           className="mb-6 rounded-lg border border-caution-border bg-caution-surface px-4 py-3 text-sm text-caution-foreground"
         >
-          Brand tools are available after ARB approves a brand request for your
+          Brand tools are available after ARB enables brand access for your
           account.
         </div>
       )}
@@ -90,158 +98,163 @@ const CategoriesSection: FC<CategoriesSectionProps> = ({
             What you supply
           </h2>
           <p className="mt-2 text-sm text-secondary-text">
-            Your categories help ARB send relevant enquiries. Choose a brand to
-            see its categories.
+            Categories for each of your approved brands. They help ARB send
+            relevant enquiries.
           </p>
 
-          <div
-            role="group"
-            aria-label="Filter categories by brand"
-            className="mt-5 flex flex-wrap gap-2"
-          >
-            {brands.length > 1 && (
-              <button
-                type="button"
-                aria-pressed={activeBrand === ALL_BRANDS}
-                onClick={() => setSelectedBrand(ALL_BRANDS)}
-                className={filterClass(activeBrand === ALL_BRANDS)}
+          {approvedBrands.length === 0 ? (
+            <div className="mt-5 rounded-lg border border-dashed border-border p-4 text-sm text-secondary-text">
+              <p>
+                No approved brands yet. Register a brand and its categories in{" "}
+                <Link
+                  to={APP_ROUTES.brandRegister}
+                  className="font-semibold text-foreground underline underline-offset-2"
+                >
+                  Brand Register
+                </Link>
+                . It appears here once ARB approves it.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div
+                role="group"
+                aria-label="Filter categories by brand"
+                className="mt-5 flex flex-wrap gap-2"
               >
-                All brands
-              </button>
-            )}
-            {brands.map((brand) => (
-              <button
-                key={brand.name}
-                type="button"
-                aria-pressed={activeBrand === brand.name}
-                onClick={() => setSelectedBrand(brand.name)}
-                className={filterClass(activeBrand === brand.name)}
-              >
-                {brand.name}
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-5 space-y-5">
-            {visibleBrands.map((brand) => (
-              <div key={brand.name}>
-                {activeBrand === ALL_BRANDS && (
-                  <h3 className="mb-2 wrap-break-word text-sm font-semibold text-foreground">
-                    {brand.name}
-                  </h3>
+                {approvedBrands.length > 1 && (
+                  <button
+                    type="button"
+                    aria-pressed={activeBrand === ALL_BRANDS}
+                    onClick={() => setSelectedBrand(ALL_BRANDS)}
+                    className={filterClass(activeBrand === ALL_BRANDS)}
+                  >
+                    All brands
+                  </button>
                 )}
-                <CategoryBadges categories={brand.categories} />
+                {approvedBrands.map((brand) => (
+                  <button
+                    key={brand.name}
+                    type="button"
+                    aria-pressed={activeBrand === brand.name}
+                    onClick={() => setSelectedBrand(brand.name)}
+                    className={filterClass(activeBrand === brand.name)}
+                  >
+                    {brand.name}
+                  </button>
+                ))}
               </div>
-            ))}
-          </div>
 
-          <p className="mt-5 text-sm text-secondary-text">
-            Brand Register, Brand Reports, Brand Customer support and Brand
-            website setting are available in the sidebar.
-          </p>
-          {demoApproved && !isApproved && (
+              <div className="mt-5 space-y-5">
+                {visibleBrands.map((brand) => (
+                  <div key={brand.name}>
+                    {activeBrand === ALL_BRANDS && (
+                      <h3 className="mb-2 wrap-break-word text-sm font-semibold text-foreground">
+                        {brand.name}
+                      </h3>
+                    )}
+                    <CategoryBadges categories={brand.categories} />
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {underReviewCount > 0 && (
+            <p className="mt-4 text-sm text-secondary-text">
+              {underReviewCount}{" "}
+              {underReviewCount === 1 ? "brand is" : "brands are"} awaiting ARB
+              review in{" "}
+              <Link
+                to={APP_ROUTES.brandRegister}
+                className="font-semibold text-foreground underline underline-offset-2"
+              >
+                Brand Register
+              </Link>
+              .
+            </p>
+          )}
+
+          {demoApproved && !isAccessApproved && (
             <p className="mt-2 text-xs text-secondary-text">
-              Showing sample brands from demo approval. No brand request has
-              been approved by ARB.
+              Brand section enabled by demo approval only. ARB has not approved
+              your access request.
             </p>
           )}
         </section>
       ) : (
         <section aria-labelledby="brands-heading">
-          <h2
-            className="text-lg font-semibold text-foreground"
-            id="brands-heading"
-          >
-            Brands
-          </h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2
+              className="text-lg font-semibold text-foreground"
+              id="brands-heading"
+            >
+              Brands
+            </h2>
+            {accessRequest && (
+              <Badge tone={ACCESS_STATUS_BADGE[accessRequest.status].tone}>
+                {ACCESS_STATUS_BADGE[accessRequest.status].label}
+              </Badge>
+            )}
+          </div>
+
           <div className="mt-2 text-sm text-secondary-text">
-            {!latestRequest && (
+            {accessStatus === "none" && (
               <p>
-                Brand tools and brand categories are hidden until ARB approves a
-                brand request. Submit a request with proof of authorization to
-                get started.
+                Want to sell under your own or authorized brands? Request brand
+                access. Once ARB approves it, Brand Register, Brand Reports,
+                Brand Customer support and Brand website setting appear in the
+                sidebar.
               </p>
             )}
-            {pendingRequest && (
+            {accessStatus === "pending" && accessRequest && (
               <p>
-                Your request for{" "}
-                <span className="font-semibold text-foreground">
-                  {pendingRequest.brandName}
-                </span>{" "}
-                is under review. Brand tools will appear once ARB approves it.
+                Your request was sent on {formatDate(accessRequest.requestedAt)}{" "}
+                and is under ARB review.
               </p>
             )}
-            {!pendingRequest && latestRequest?.status === "rejected" && (
+            {accessStatus === "rejected" && (
               <p>
-                Your request for{" "}
-                <span className="font-semibold text-foreground">
-                  {latestRequest.brandName}
-                </span>{" "}
-                was rejected
-                {latestRequest.rejectionReason
-                  ? `: ${latestRequest.rejectionReason}`
+                Your request was rejected
+                {accessRequest?.rejectionReason
+                  ? `: ${accessRequest.rejectionReason}`
                   : "."}{" "}
-                You can submit a new request.
+                You can request access again.
               </p>
             )}
+          </div>
+
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button
+              onClick={handleRequestAccess}
+              variant="secondary"
+              disabled={accessStatus === "pending" || !supplierKey}
+            >
+              {accessStatus === "pending"
+                ? "Access request pending"
+                : accessStatus === "rejected"
+                  ? "Request access again"
+                  : "Request brand access"}
+            </Button>
           </div>
         </section>
       )}
 
-      {!hasAccess && requests.length > 0 && (
-        <div className="mt-7">
-          <h3 className="text-sm font-semibold text-foreground">
-            Brand requests
-          </h3>
-          <ul className="mt-2 divide-y divide-border rounded-lg border border-border">
-            {requests.map((request) => {
-              const badge = STATUS_BADGE[request.status];
-              const categoryCount = request.categories?.length ?? 0;
-              return (
-                <li
-                  key={request.id}
-                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="wrap-break-word font-medium text-foreground">
-                      {request.brandName}
-                    </p>
-                    <p className="text-xs text-secondary-text">
-                      {request.relationship} · {categoryCount}{" "}
-                      {categoryCount === 1 ? "category" : "categories"} ·
-                      Submitted {formatDate(request.submittedAt)}
-                    </p>
-                  </div>
-                  <Badge tone={badge.tone}>{badge.label}</Badge>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+      {actionMessage && (
+        <p role="status" className="mt-4 text-sm text-success-foreground">
+          {actionMessage}
+        </p>
       )}
-
-      {!hasAccess && (
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Button
-            onClick={onRequestBrand}
-            variant="secondary"
-            disabled={!!pendingRequest || !supplierKey}
-            title={
-              pendingRequest
-                ? "A brand request is already under review."
-                : undefined
-            }
-          >
-            <PlusIcon className="size-4" />
-            {pendingRequest ? "Request under review" : "Add new brand request"}
-          </Button>
-        </div>
+      {actionError && (
+        <p role="alert" className="mt-4 text-sm text-danger">
+          {actionError}
+        </p>
       )}
 
       <div className="mt-6 border-t border-dashed border-border pt-4">
         <PageNotice icon={ShieldIcon}>
-          Demo only: simulates ARB approval to show or hide brand tools. It does
-          not change any brand request.
+          Demo only: simulates ARB enabling the Brands section. It does not
+          change your access request or brand registrations.
         </PageNotice>
         <Button
           className="mt-3"
@@ -253,11 +266,6 @@ const CategoriesSection: FC<CategoriesSectionProps> = ({
         >
           Demo approval: {demoApproved ? "On (approved)" : "Off (not approved)"}
         </Button>
-        {demoError && (
-          <p role="alert" className="mt-2 text-sm text-danger">
-            {demoError}
-          </p>
-        )}
       </div>
     </Panel>
   );

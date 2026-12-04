@@ -1,6 +1,5 @@
 import PageNotice from "@/components/common/PageNotice";
 import {
-  BRAND_RELATIONSHIP_OPTIONS,
   CURRENCY_OPTIONS,
   MEMBER_STATUS_OPTIONS,
   ROLE_OPTIONS,
@@ -23,7 +22,6 @@ import { ShieldIcon } from "@/components/ui/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";
 import { MAX_FILE_SIZE } from "@/constants/file";
-import { brandService } from "@/features/brands/brand.service";
 import { useId, useState, type FC, type SyntheticEvent } from "react";
 
 const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
@@ -60,8 +58,6 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
         return "Save membership";
       case "categories":
         return "Save categories";
-      case "brand":
-        return "Request brand approval";
     }
   })();
 
@@ -154,14 +150,6 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
         }
         return "";
       }
-
-      case "brand":
-        return (
-          requiredText(values.brandName, "Proposed brand name", 100) ||
-          requiredText(values.brandCategories, "Brand categories", 2000) ||
-          attachmentError ||
-          (!attachment ? "Attach brand authorization evidence." : "")
-        );
     }
   };
 
@@ -173,22 +161,6 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
     if (validationError) {
       setError(validationError);
       return;
-    }
-
-    if (mode.type === "brand") {
-      try {
-        brandService.submitRequest(mode.supplierKey, {
-          brandName: values.brandName,
-          relationship: values.relationship,
-          categories: values.brandCategories,
-          evidenceFileName: attachment?.name ?? "",
-        });
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Could not submit the request.",
-        );
-        return;
-      }
     }
 
     setError("");
@@ -246,9 +218,8 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
             role="status"
             className="rounded-lg border border-info-border bg-info-surface p-4 text-sm text-info-foreground"
           >
-            {mode.type === "brand"
-              ? "Brand request submitted for ARB review. Brand tools will appear in the sidebar once it is approved. Demo only: the evidence file was not uploaded."
-              : "Demo only: the form was validated, but nothing was saved, emailed, uploaded, or sent to ARB."}
+            "Demo only: the form was validated, but nothing was saved, emailed,
+            uploaded, or sent to ARB."
           </div>
         ) : (
           <ModalFormShell
@@ -513,53 +484,6 @@ const BusinessSettingsModal: FC<BusinessSettingsModalProps> = ({
                     Separate categories with commas. Duplicate entries are not
                     allowed.
                   </p>
-                </>
-              )}
-
-              {mode.type === "brand" && (
-                <>
-                  <TextField
-                    label="Proposed brand name *"
-                    value={values.brandName}
-                    maxLength={100}
-                    onChange={(event) =>
-                      setField("brandName", event.target.value)
-                    }
-                  />
-                  <div>
-                    <label className={LABEL}>Relationship to brand</label>
-                    <FilterSelect
-                      value={values.relationship}
-                      onChange={(value) => setField("relationship", value)}
-                      options={BRAND_RELATIONSHIP_OPTIONS}
-                      label="Relationship to brand"
-                      isIcon={false}
-                    />
-                  </div>
-                  <TextAreaField
-                    label="Brand categories *"
-                    value={values.brandCategories}
-                    maxLength={2000}
-                    rows={3}
-                    placeholder="Battery systems, Chargers"
-                    onChange={(event) =>
-                      setField("brandCategories", event.target.value)
-                    }
-                  />
-                  <p className={HELP}>
-                    Categories you supply under this brand. Separate them with
-                    commas.
-                  </p>
-                  <FileUploadField
-                    label="Brand authorization evidence *"
-                    value={attachment}
-                    onChange={handleAttachmentChange}
-                  />
-                  {attachmentError && (
-                    <p role="alert" className="-mt-1 text-sm text-danger">
-                      {attachmentError}
-                    </p>
-                  )}
                 </>
               )}
             </div>

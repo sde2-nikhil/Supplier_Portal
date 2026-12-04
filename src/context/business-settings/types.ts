@@ -14,8 +14,7 @@ export type BusinessSettingsModalMode =
   | { type: "bank"; companyName: string }
   | { type: "invite" }
   | { type: "manage"; member: TeamMember }
-  | { type: "categories"; categories: readonly string[] }
-  | { type: "brand"; supplierKey: string };
+  | { type: "categories"; categories: readonly string[] };
 
 export interface BusinessSettingsModalContextValue {
   openBusinessSettingsModal: (mode: BusinessSettingsModalMode) => void;

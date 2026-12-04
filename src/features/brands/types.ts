@@ -14,14 +14,24 @@ export interface BrandRegistrationInput {
   confirmsAuthorization: boolean;
 }
 
+export type BrandRegistrationStatus =
+  "under_review" | "approved" | "changes_requested" | "rejected";
+
+export type BrandReviewDecision = Exclude<
+  BrandRegistrationStatus,
+  "under_review"
+>;
+
 export interface BrandRegistration extends Omit<
   BrandRegistrationInput,
   "categories"
 > {
   id: string;
   categories: string[];
-  status: "under_review";
+  status: BrandRegistrationStatus;
   submittedAt: string;
+  reviewedAt?: string;
+  reviewNote?: string;
 }
 
 export type ReportStatus =
@@ -55,33 +65,23 @@ export type BrandWebsiteFields = Omit<
   "brandName" | "logoFileName" | "bannerFileName" | "status" | "updatedAt"
 >;
 
-export type BrandRequestStatus = "pending" | "approved" | "rejected";
+export type BrandAccessStatus = "pending" | "approved" | "rejected";
 
-export interface BrandRequest {
+export interface BrandAccessRequest {
   id: string;
-  brandName: string;
-  relationship: BrandRelationship;
-  categories?: string[];
-  evidenceFileName: string;
-  status: BrandRequestStatus;
-  submittedAt: string;
+  status: BrandAccessStatus;
+  requestedAt: string;
   reviewedAt?: string;
   rejectionReason?: string;
 }
 
-export interface SupplierBrandAccess {
-  requests: BrandRequest[];
+export interface SupplierBrandState {
+  accessRequest: BrandAccessRequest | null;
   demoApproved: boolean;
+  registrations: BrandRegistration[];
 }
 
-export type BrandAccessStore = Record<string, SupplierBrandAccess>;
-
-export interface BrandRequestInput {
-  brandName: string;
-  relationship: BrandRelationship;
-  categories: string;
-  evidenceFileName: string;
-}
+export type BrandStore = Record<string, SupplierBrandState>;
 
 export interface BrandAccessDeniedState {
   brandAccessDenied: true;

@@ -23,6 +23,7 @@ import {
 } from "@/features/brands/utils";
 import type { CatalogueItem } from "@/features/catalogue/types";
 import { useAsyncData } from "@/hooks/useAsyncData";
+import { useBrandAccess } from "@/hooks/useBrandAccess";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { formatCurrency, formatDate } from "@/utils/format.utils";
 import { useMemo, useState, type FC } from "react";
@@ -131,10 +132,7 @@ const BrandReports: FC = () => {
   const [exportError, setExportError] = useState("");
   const debouncedSearch = useDebouncedValue({ value: search, delayMs: 300 });
 
-  const registrations = useMemo(
-    () => (state.status === "success" ? state.data.registrations : []),
-    [state],
-  );
+  const { registrations } = useBrandAccess();
 
   const catalogue = useMemo(
     () => (state.status === "success" ? state.data.catalogue : []),

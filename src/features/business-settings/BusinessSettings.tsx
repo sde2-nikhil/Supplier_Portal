@@ -17,7 +17,6 @@ import type {
 } from "@/features/business-settings/types";
 import { isSettingsTab } from "@/features/business-settings/utils";
 import { useAuth } from "@/hooks/useAuth";
-import { useBrandAccess } from "@/hooks/useBrandAccess";
 import { useBusinessSettingsModal } from "@/hooks/useBusinessSettingsModal";
 import { type FC } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
@@ -25,7 +24,6 @@ import { useLocation, useSearchParams } from "react-router-dom";
 const BusinessSettings: FC = () => {
   const { session } = useAuth();
   const { openBusinessSettingsModal } = useBusinessSettingsModal();
-  const { supplierKey } = useBrandAccess();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
 
@@ -122,14 +120,7 @@ const BusinessSettings: FC = () => {
         );
 
       case "categories":
-        return (
-          <CategoriesSection
-            accessDenied={brandAccessDenied}
-            onRequestBrand={() =>
-              openBusinessSettingsModal({ type: "brand", supplierKey })
-            }
-          />
-        );
+        return <CategoriesSection accessDenied={brandAccessDenied} />;
 
       default:
         return null;

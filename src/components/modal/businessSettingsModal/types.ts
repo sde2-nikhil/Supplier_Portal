@@ -28,7 +28,4 @@ export type FormValues = {
   role: TeamRole;
   memberStatus: TeamMemberStatus;
   categories: string;
-  brandName: string;
-  brandCategories: string;
-  relationship: "Manufacturer" | "Authorized distributor" | "Reseller";
 };

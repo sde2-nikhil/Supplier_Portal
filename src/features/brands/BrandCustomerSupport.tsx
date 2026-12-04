@@ -20,13 +20,13 @@ import {
   ERROR_MESSAGE_SUPPORT,
   STATUS_OPTIONS_SUPPORT,
 } from "@/features/brands/constants";
-import { getBrandNames } from "@/features/brands/utils";
 import { supportTicketsService } from "@/features/support/supportTickets.service";
 import type {
   SupportTicket,
   SupportTicketFilter,
 } from "@/features/support/types";
 import { useAsyncData } from "@/hooks/useAsyncData";
+import { useBrandAccess } from "@/hooks/useBrandAccess";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useSupportTicketModal } from "@/hooks/useSupportTicketModal";
 import { formatDate } from "@/utils/format.utils";
@@ -87,7 +87,7 @@ const BrandCustomerSupport: FC = () => {
   const { openSupportTicket, openSupportConversation } =
     useSupportTicketModal();
 
-  const brands = useMemo(() => getBrandNames(), []);
+  const { approvedBrandNames: brands } = useBrandAccess();
   const brandFilterOptions: readonly FilterOption<string>[] = [
     { value: "all", label: "All brands" },
     ...brands.map((brand) => ({ value: brand, label: brand })),

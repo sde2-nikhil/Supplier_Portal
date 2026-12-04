@@ -9,6 +9,7 @@ import FilterSelect from "@/components/ui/FilterSelect";
 import Panel from "@/components/ui/Panel";
 import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";
+import { APP_ROUTES } from "@/constants/routes";
 import { brandService } from "@/features/brands/brand.service";
 import { INITIAL_FIELDS } from "@/features/brands/constants";
 import type {
@@ -16,22 +17,13 @@ import type {
   BrandWebsiteStatus,
 } from "@/features/brands/types";
 import { getProfileFields, validateFields } from "@/features/brands/utils";
-import { BRANDS } from "@/features/business-settings/constants";
+import { useBrandAccess } from "@/hooks/useBrandAccess";
 import { MB } from "@/utils/file.utils";
-import { useEffect, useMemo, useState, type FC } from "react";
+import { useEffect, useState, type FC } from "react";
+import { Link } from "react-router-dom";
 
 const BrandWebsiteSettings: FC = () => {
-  const brandNames = useMemo(() => {
-    const names = [
-      ...BRANDS,
-      ...brandService
-        .getRegistrations()
-        .map((registration) => registration.brandName),
-    ];
-    return [...new Set(names.map((name) => name.trim()).filter(Boolean))].sort(
-      (a, b) => a.localeCompare(b),
-    );
-  }, []);
+  const { approvedBrandNames: brandNames } = useBrandAccess();
 
   const [brandName, setBrandName] = useState(brandNames[0] ?? "");
   const [fields, setFields] = useState<BrandWebsiteFields>(INITIAL_FIELDS);
@@ -131,6 +123,29 @@ const BrandWebsiteSettings: FC = () => {
       setBusy(false);
     }
   };
+
+  if (brandNames.length === 0) {
+    return (
+      <div className={`mx-auto space-y-6 ${PAGE_MAX_WIDTH}`}>
+        <title>Brand website setting · Supplier Portal</title>
+        <PageHeader
+          eyebrow="Brands"
+          title="Brand website setting"
+          description="Manage the public profile for each approved brand."
+        />
+        <Panel className="p-5 text-sm text-secondary-text sm:p-6">
+          No approved brands yet. Register a brand in{" "}
+          <Link
+            to={APP_ROUTES.brandRegister}
+            className="font-semibold text-foreground underline underline-offset-2"
+          >
+            Brand Register
+          </Link>{" "}
+          to set up its website profile.
+        </Panel>
+      </div>
+    );
+  }
 
   return (
     <div className={`mx-auto space-y-5 sm:space-y-6 ${PAGE_MAX_WIDTH}`}>

@@ -1,8 +1,13 @@
 import type { FilterOption } from "@/components/ui/FilterSelect";
+import { STORAGE_KEYS, STORAGE_PREFIX } from "@/constants/storage.keys";
 import type {
+  BrandAccessStatus,
   BrandRegistrationInput,
+  BrandRegistrationStatus,
+  BrandRelationship,
   BrandWebsiteFields,
   ReportStatus,
+  SupplierBrandState,
 } from "@/features/brands/types";
 import type { SupportTicketFilter } from "@/features/support/types";
 
@@ -54,4 +59,37 @@ export const INITIAL_FIELDS: BrandWebsiteFields = {
   },
   seoTitle: "",
   seoDescription: "",
+};
+
+export const KEY = `${STORAGE_PREFIX}${STORAGE_KEYS.brandPortal}`;
+export const MAX_REGISTRATIONS = 100;
+
+export const RELATIONSHIPS: readonly BrandRelationship[] = [
+  "Manufacturer",
+  "Authorized distributor",
+  "Reseller",
+];
+
+export const ACCESS_STATUSES: readonly BrandAccessStatus[] = [
+  "pending",
+  "approved",
+  "rejected",
+];
+
+export const REGISTRATION_STATUSES: readonly BrandRegistrationStatus[] = [
+  "under_review",
+  "approved",
+  "changes_requested",
+  "rejected",
+];
+
+export const BLOCKING_STATUSES: readonly BrandRegistrationStatus[] = [
+  "under_review",
+  "approved",
+];
+
+export const EMPTY_BRAND_STATE: SupplierBrandState = {
+  accessRequest: null,
+  demoApproved: false,
+  registrations: [],
 };

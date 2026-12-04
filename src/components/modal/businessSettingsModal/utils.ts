@@ -31,8 +31,5 @@ export const getInitialValues = (
     role: (member?.role as TeamRole | undefined) ?? "Catalogue manager",
     memberStatus: member?.status ?? "active",
     categories,
-    brandName: "",
-    brandCategories: "",
-    relationship: "Manufacturer",
   };
 };

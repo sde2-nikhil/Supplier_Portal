@@ -16,18 +16,17 @@ import { MAX_FILE_SIZE } from "@/constants/file";
 import { brandService } from "@/features/brands/brand.service";
 import BrandRegistrationSection from "@/features/brands/components/BrandRegistrationSection";
 import { INITIAL_VALUES } from "@/features/brands/constants";
-import type {
-  BrandRegistration,
-  BrandRegistrationInput,
-} from "@/features/brands/types";
+import type { BrandRegistrationInput } from "@/features/brands/types";
+import { statusLabel, statusTone } from "@/features/brands/utils";
+import { useBrandAccess } from "@/hooks/useBrandAccess";
+import { formatDate } from "@/utils/format.utils";
 import { useState, type FC, type SyntheticEvent } from "react";
 
 const BrandRegister: FC = () => {
   const [values, setValues] = useState(INITIAL_VALUES);
   const [document, setDocument] = useState<File | null>(null);
-  const [registrations, setRegistrations] = useState<BrandRegistration[]>(() =>
-    brandService.getRegistrations(),
-  );
+  const { supplierKey, registrations } = useBrandAccess();
+  const [reviewError, setReviewError] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -78,14 +77,13 @@ const BrandRegister: FC = () => {
     setSubmitting(true);
 
     try {
-      const registration = await brandService.createRegistration({
+      const registration = await brandService.createRegistration(supplierKey, {
         ...values,
         documentName: document?.name ?? "",
       });
 
-      setRegistrations(brandService.getRegistrations());
       setSuccess(
-        `${registration.brandName} was submitted for review. Reference: ${registration.id}.`,
+        `${registration.brandName} was submitted for ARB review. Reference: ${registration.id}. Once approved, it appears with its categories in Business settings → Categories & brands.`,
       );
       resetForm();
     } catch (caught) {
@@ -99,11 +97,23 @@ const BrandRegister: FC = () => {
     }
   };
 
-  const formatDate = (value: string) => {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime())
-      ? "Date unavailable"
-      : date.toLocaleDateString();
+  // Demo only: simulates the ARB admin decision on a registration.
+  const handleDemoReview = (id: string, decision: "approved" | "rejected") => {
+    try {
+      brandService.reviewRegistration(
+        supplierKey,
+        id,
+        decision,
+        decision === "rejected" ? "Rejected in demo review." : undefined,
+      );
+      setReviewError("");
+    } catch (err) {
+      setReviewError(
+        err instanceof Error
+          ? err.message
+          : "Could not update the registration.",
+      );
+    }
   };
 
   return (
@@ -117,8 +127,9 @@ const BrandRegister: FC = () => {
       />
 
       <PageNotice icon={ShieldIcon}>
-        Submissions are marked for review. In this prototype, the selected
-        document is not uploaded and registrations are kept in memory.
+        Register each brand with its product categories. After ARB approves it,
+        the brand and its categories appear in Business settings → Categories &
+        brands. In this prototype the document is not uploaded.
       </PageNotice>
 
       <form className="space-y-5" onSubmit={handleSubmit} noValidate>
@@ -276,8 +287,13 @@ const BrandRegister: FC = () => {
             Submitted registrations
           </h2>
           <p className="mt-1 text-sm text-secondary-text">
-            Track brands submitted from this page.
+            Track the review status of your brands.
           </p>
+          {reviewError && (
+            <p role="alert" className="mt-2 text-sm text-danger">
+              {reviewError}
+            </p>
+          )}
         </div>
 
         {registrations.length === 0 ? (
@@ -289,7 +305,7 @@ const BrandRegister: FC = () => {
             {registrations.map((registration) => (
               <li
                 key={registration.id}
-                className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                className="flex flex-col gap-3 p-5 sm:flex-row sm:items-start sm:justify-between sm:px-6"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-foreground">
@@ -299,10 +315,43 @@ const BrandRegister: FC = () => {
                     {registration.id} · {registration.relationship} ·{" "}
                     {formatDate(registration.submittedAt)}
                   </p>
+                  <p className="mt-1 text-sm wrap-break-word text-secondary-text">
+                    Categories: {registration.categories.join(", ")}
+                  </p>
+                  {registration.reviewNote && (
+                    <p className="mt-1 text-sm wrap-break-word text-secondary-text">
+                      ARB note: {registration.reviewNote}
+                    </p>
+                  )}
                 </div>
-                <Badge tone="warning" className="shrink-0 self-start sm:self-auto">
-                  Under review
-                </Badge>
+
+                <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                  <Badge tone={statusTone(registration.status)}>
+                    {statusLabel(registration.status)}
+                  </Badge>
+                  {registration.status === "under_review" && (
+                    <div className="flex gap-2">
+                      <Button
+                        size="md"
+                        variant="ghost"
+                        onClick={() =>
+                          handleDemoReview(registration.id, "approved")
+                        }
+                      >
+                        Demo: Approve
+                      </Button>
+                      <Button
+                        size="md"
+                        variant="ghost"
+                        onClick={() =>
+                          handleDemoReview(registration.id, "rejected")
+                        }
+                      >
+                        Demo: Reject
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </li>
             ))}
           </ul>

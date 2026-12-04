@@ -41,5 +41,4 @@ export const TITLES: Record<BusinessSettingsModalMode["type"], string> = {
   invite: "Invite team member",
   manage: "Manage team access",
   categories: "Update supply categories",
-  brand: "Request brand approval",
 };
