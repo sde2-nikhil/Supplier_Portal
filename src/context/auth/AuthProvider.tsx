@@ -63,6 +63,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     [session],
   );
 
+  const updateUser = useCallback(
+    (patch: Partial<Pick<AuthSession["user"], "name">>) => {
+      if (!session) return false;
+      return storageService.set(KEY, {
+        ...session,
+        user: { ...session.user, ...patch },
+      });
+    },
+    [session],
+  );
+
   useEffect(() => {
     if (raw && !session) storageService.remove(KEY);
   }, [raw, session]);
@@ -78,8 +89,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [expiresAt, expire]);
 
   const value = useMemo(
-    () => ({ session, login, logout, switchSupplier }),
-    [session, login, logout, switchSupplier],
+    () => ({ session, login, logout, switchSupplier, updateUser }),
+    [session, login, logout, switchSupplier, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

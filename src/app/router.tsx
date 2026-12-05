@@ -80,6 +80,10 @@ const APP_PAGES: AppPage[] = [
     load: () => import("@/features/support/SupportTickets"),
   },
   {
+    path: APP_ROUTES.help,
+    load: () => import("@/features/help-centre/HelpCentre"),
+  },
+  {
     path: APP_ROUTES.settings,
     load: () => import("@/features/business-settings/BusinessSettings"),
   },
@@ -88,8 +92,8 @@ const APP_PAGES: AppPage[] = [
     load: () => import("@/features/business-settings/NewBusinessProfile"),
   },
   {
-    path: APP_ROUTES.help,
-    load: () => import("@/features/help-centre/HelpCentre"),
+    path: APP_ROUTES.profile,
+    load: () => import("@/features/user-profile/MyProfile"),
   },
   {
     path: APP_ROUTES.notifications,

@@ -439,3 +439,37 @@ export const BrandWebsiteSettingsIcon = (props: IconProps) => (
     <path d="m17.5 12 .5 1.1 1.2.2-.8 1 .2 1.2-1.1-.5-1.1.5.2-1.2-.8-1 1.2-.2z" />
   </svg>
 );
+
+export const CameraIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
+    <circle cx="12" cy="12.5" r="3.25" />
+  </svg>
+);
+
+export const UserIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 20a8 8 0 0 1 16 0" />
+  </svg>
+);
+
+export const LockIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+    <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2" />
+  </svg>
+);
+
+export const MonitorIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M8 20h8M12 16v4" />
+  </svg>
+);
+
+export const TrashIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M10 11v6M14 11v6" />
+  </svg>
+);

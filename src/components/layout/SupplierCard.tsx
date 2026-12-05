@@ -1,4 +1,4 @@
-import Avatar from "@/components/ui/Avatar";
+import BusinessLogo from "@/components/common/BusinessLogo";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import { useAuth } from "@/hooks/useAuth";
@@ -23,7 +23,7 @@ const SupplierCard: FC<SupplierCardProps> = ({ onNavigate }) => {
       title={supplier.name}
       className="mx-4 flex items-center gap-3 rounded-xl border border-border bg-surface p-3 transition-colors hover-invert"
     >
-      <Avatar name={supplier.name} size="sm" className="rounded-lg" />
+      <BusinessLogo business={supplier} size="sm" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-foreground">
           {supplier.name}

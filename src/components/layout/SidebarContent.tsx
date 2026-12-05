@@ -59,7 +59,7 @@ const SidebarContent: FC<SidebarContentProps> = ({
       </div>
 
       <div className="shrink-0">
-        <UserCard />
+        <UserCard onNavigate={onNavigate} />
       </div>
     </div>
   );

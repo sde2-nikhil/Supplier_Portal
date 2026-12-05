@@ -1,6 +1,7 @@
 import { NAV_GROUPS, NAV_ITEMS } from "@/constants/navigation";
 import type {
   FlatNavItem,
+  FromLocationState,
   NavAccess,
   NavGroup,
 } from "@/types/navigation.types";
@@ -47,3 +48,22 @@ export function searchNav(query: string, access: NavAccess): FlatNavItem[] {
       ),
   );
 }
+
+export const isSafeInternalPath = (path: string): boolean =>
+  path.startsWith("/") && !path.startsWith("//") && !path.includes("\\");
+
+export const isFromLocationState = (
+  value: unknown,
+): value is FromLocationState =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof (value as Partial<FromLocationState>).from === "string" &&
+  isSafeInternalPath((value as FromLocationState).from);
+
+export const fromLocation = (location: {
+  pathname: string;
+  search?: string;
+  hash?: string;
+}): FromLocationState => ({
+  from: `${location.pathname}${location.search ?? ""}${location.hash ?? ""}`,
+});

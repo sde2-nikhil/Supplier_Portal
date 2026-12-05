@@ -166,6 +166,23 @@ export const NAV_ITEMS: readonly FlatNavItem[] = [
     })),
   ),
   {
+    id: "profile",
+    label: "My profile",
+    path: APP_ROUTES.profile,
+    icon: "settings",
+    groupTitle: "Account",
+    keywords: [
+      "account",
+      "avatar",
+      "photo",
+      "security",
+      "notification preferences",
+      "language",
+      "time zone",
+      "sessions",
+    ],
+  },
+  {
     id: "notifications",
     label: "Notifications",
     path: APP_ROUTES.notifications,

@@ -1,26 +1,49 @@
 import { cn } from "@/utils/cn";
 import { getInitials } from "@/utils/format.utils";
-import { type FC } from "react";
+import { useState, type FC } from "react";
 
-const SIZES = { sm: "size-9 text-xs", md: "size-10 text-sm" } as const;
+const SIZES = {
+  sm: "size-9 text-xs",
+  md: "size-10 text-sm",
+  lg: "size-16 text-xl",
+  xl: "size-24 text-3xl",
+} as const;
+
+export type AvatarSize = keyof typeof SIZES;
 
 interface AvatarProps {
   name: string;
-  size?: keyof typeof SIZES;
+  src?: string | null;
+  size?: AvatarSize;
   className?: string;
 }
 
-const Avatar: FC<AvatarProps> = ({ name, size = "md", className }) => {
+const Avatar: FC<AvatarProps> = ({ name, src, size = "md", className }) => {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = Boolean(src) && failedSrc !== src;
+
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full border border-primary inverted font-semibold",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border font-semibold select-none",
+        showImage ? "border-border bg-surface" : "border-primary inverted",
         SIZES[size],
         className,
       )}
     >
-      {getInitials(name)}
+      {showImage && src ? (
+        <img
+          src={src}
+          alt=""
+          draggable={false}
+          decoding="async"
+          onError={() => setFailedSrc(src)}
+          className="size-full object-cover motion-safe:animate-fade-in"
+        />
+      ) : (
+        getInitials(name)
+      )}
     </span>
   );
 };

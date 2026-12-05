@@ -45,3 +45,7 @@ export interface FlatNavItem extends NavItem {
 export interface NavAccess {
   brandAccess: boolean;
 }
+
+export interface FromLocationState {
+  from: string;
+}

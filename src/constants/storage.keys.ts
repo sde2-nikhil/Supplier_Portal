@@ -13,3 +13,14 @@ export const STORAGE_KEYS = {
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
+
+export const keyPart = (value: string) =>
+  encodeURIComponent(value.trim().replace(/\s+/g, " ").toLocaleLowerCase());
+
+export const IMAGE_STORAGE_KEYS = {
+  userAvatar: (mobile: string) => `image:user:${keyPart(mobile)}`,
+  businessLogo: (mobile: string, business: { name: string; country: string }) =>
+    `image:business:${keyPart(mobile)}:${keyPart(business.name)}:${keyPart(business.country)}`,
+} as const;
+
+export const userProfileKey = (mobile: string) => `profile:${keyPart(mobile)}`;

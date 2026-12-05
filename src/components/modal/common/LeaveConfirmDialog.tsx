@@ -1,40 +1,34 @@
-import Modal from "@/components/modal/Modal";
-import ModalLayout from "@/components/modal/ModalLayout";
-import Button from "@/components/ui/Button";
+import ConfirmDialog from "@/components/modal/common/ConfirmDialog";
 import { type FC } from "react";
 
 interface LeaveConfirmDialogProps {
   open: boolean;
   onStay: () => void;
   onLeave: () => void;
+  title?: string;
+  description?: string;
+  note?: string;
 }
 
 const LeaveConfirmDialog: FC<LeaveConfirmDialogProps> = ({
   open,
   onStay,
   onLeave,
+  title = "Discard this business?",
+  description = "You have unsaved details. If you leave now, they will be lost.",
+  note = "Nothing has been saved yet. Your current workspace stays the same.",
 }) => (
-  <Modal open={open} onClose={onStay} ariaLabel="Discard new business?">
-    <ModalLayout
-      size="sm"
-      title="Discard this business?"
-      description="You have unsaved details. If you leave now, they will be lost."
-      onClose={onStay}
-      closeLabel="Keep editing"
-      footer={
-        <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button variant="secondary" onClick={onStay} autoFocus>
-            Keep editing
-          </Button>
-          <Button onClick={onLeave}>Discard and leave</Button>
-        </div>
-      }
-    >
-      <p className="text-sm text-secondary-text">
-        Nothing has been saved yet. Your current workspace stays the same.
-      </p>
-    </ModalLayout>
-  </Modal>
+  <ConfirmDialog
+    open={open}
+    title={title}
+    description={description}
+    cancelLabel="Keep editing"
+    confirmLabel="Discard and leave"
+    onCancel={onStay}
+    onConfirm={onLeave}
+  >
+    <p className="text-sm text-secondary-text">{note}</p>
+  </ConfirmDialog>
 );
 
 export default LeaveConfirmDialog;

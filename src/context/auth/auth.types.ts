@@ -5,4 +5,5 @@ export interface AuthContextValue {
   login: (session: AuthSession) => void;
   logout: () => void;
   switchSupplier: (supplier: SupplierAccount) => void;
+  updateUser: (patch: Partial<Pick<AuthSession["user"], "name">>) => boolean;
 }

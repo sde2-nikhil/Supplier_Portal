@@ -17,7 +17,7 @@ const BusinessSettingsSkeleton: FC<BusinessSettingsSkeletonProps> = ({
   let section: ReactNode;
 
   switch (activeTab) {
-    case "profile":
+    case "business-profile":
       section = <ProfileSkeleton />;
       break;
     case "addresses":
