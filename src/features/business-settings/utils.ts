@@ -10,7 +10,6 @@ import type {
   BusinessCreatedLocationState,
   BusinessProfileErrors,
   CreateBusinessProfileInput,
-  NewBusinessLocationState,
   SettingsTab,
 } from "@/features/business-settings/types";
 import { cn } from "@/utils/cn";
@@ -131,13 +130,6 @@ export const isFormDirty = (values: CreateBusinessProfileInput) =>
   (Object.keys(INITIAL_VALUES) as (keyof CreateBusinessProfileInput)[]).some(
     (key) => cleanText(values[key]) !== cleanText(INITIAL_VALUES[key]),
   );
-
-export const isNewBusinessLocationState = (
-  value: unknown,
-): value is NewBusinessLocationState =>
-  typeof value === "object" &&
-  value !== null &&
-  (value as Partial<NewBusinessLocationState>).from === "business-settings";
 
 export const isBusinessCreatedLocationState = (
   value: unknown,

@@ -14,6 +14,7 @@ import {
   ShieldIcon,
   WalletIcon,
 } from "@/components/ui/icons";
+import { IMAGE_STORAGE_KEYS } from "@/constants/storage.keys";
 import { isBrandAccessDeniedState } from "@/features/brands/brand.service";
 import { businessSerivce } from "@/features/business-settings/business.service";
 import AddressesSection from "@/features/business-settings/components/AddressesSection";
@@ -174,6 +175,10 @@ const BusinessSettings: FC = () => {
             />
             <ProfileSection
               key={activeSupplier.id}
+              logoKey={IMAGE_STORAGE_KEYS.businessLogo(
+                session.user.mobile,
+                session.supplier,
+              )}
               companyName={companyName}
               country={country}
               currency={savedBusiness?.currency}

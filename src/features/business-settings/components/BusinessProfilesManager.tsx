@@ -1,3 +1,4 @@
+import BusinessLogo from "@/components/common/BusinessLogo";
 import Badge from "@/components/ui/Badge";
 import ButtonLink from "@/components/ui/ButtonLink";
 import {
@@ -8,13 +9,10 @@ import {
 import Panel from "@/components/ui/Panel";
 import { APP_ROUTES } from "@/constants/routes";
 import type { SupplierAccount } from "@/features/auth/types";
-import type {
-  BusinessProfile,
-  NewBusinessLocationState,
-} from "@/features/business-settings/types";
+import type { BusinessProfile } from "@/features/business-settings/types";
 import { isSameBusiness } from "@/features/business-settings/utils";
+import { useFromState } from "@/hooks/useBackNavigation";
 import { cn } from "@/utils/cn";
-import { getInitials } from "@/utils/format.utils";
 import { useState, type FC } from "react";
 import { Link } from "react-router-dom";
 
@@ -24,15 +22,12 @@ interface BusinessProfilesManagerProps {
   onSelect: (profile: BusinessProfile) => void;
 }
 
-const NEW_BUSINESS_STATE: NewBusinessLocationState = {
-  from: "business-settings",
-};
-
 const BusinessProfilesManager: FC<BusinessProfilesManagerProps> = ({
   activeSupplier,
   profiles,
   onSelect,
 }) => {
+  const fromState = useFromState();
   const [announcement, setAnnouncement] = useState("");
 
   const handleSelect = (profile: BusinessProfile) => {
@@ -58,7 +53,7 @@ const BusinessProfilesManager: FC<BusinessProfilesManagerProps> = ({
 
         <ButtonLink
           to={APP_ROUTES.newBusinessProfile}
-          state={NEW_BUSINESS_STATE}
+          state={fromState}
           variant="secondary"
           className="group w-full shrink-0 sm:w-auto"
         >
@@ -96,17 +91,7 @@ const BusinessProfilesManager: FC<BusinessProfilesManagerProps> = ({
                 )}
               >
                 <span className="flex w-full items-start justify-between gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-lg border text-sm font-semibold",
-                      selected
-                        ? "border-foreground/25"
-                        : "border-border bg-hover",
-                    )}
-                  >
-                    {getInitials(profile.name)}
-                  </span>
+                  <BusinessLogo business={profile} />
                   <Badge tone={profile.verified ? "success" : "warning"} dot>
                     {profile.verified ? "Verified" : "Under review"}
                   </Badge>
@@ -152,7 +137,7 @@ const BusinessProfilesManager: FC<BusinessProfilesManagerProps> = ({
           <li className="min-w-0">
             <Link
               to={APP_ROUTES.newBusinessProfile}
-              state={NEW_BUSINESS_STATE}
+              state={fromState}
               className="group flex h-full min-h-32 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border p-4 text-center text-secondary-text transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               <span className="flex size-10 items-center justify-center rounded-full border border-dashed border-current transition-transform duration-200 group-hover:scale-110">

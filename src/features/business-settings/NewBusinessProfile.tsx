@@ -12,7 +12,7 @@ import type {
   CreateBusinessProfileInput,
 } from "@/features/business-settings/types";
 import { useAuth } from "@/hooks/useAuth";
-import { useBlocker, useLocation, useNavigate } from "react-router-dom";
+import { useBlocker, useNavigate } from "react-router-dom";
 import {
   BUSINESS_PROFILE_TAB_URL,
   FIELD_LIMITS,
@@ -24,12 +24,10 @@ import {
   cleanText,
   hasErrors,
   isFormDirty,
-  isNewBusinessLocationState,
   validateBusinessProfile,
 } from "@/features/business-settings/utils";
 import { businessSerivce } from "@/features/business-settings/business.service";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
-import { ArrowLeftIcon } from "@/components/ui/icons";
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/common/PageHeader";
 import Alert from "@/components/ui/Alert";
@@ -41,13 +39,18 @@ import CurrencyPicker from "@/components/common/CurrencyPicker";
 import { cn } from "@/utils/cn";
 import BusinessPreviewCard from "@/features/business-settings/components/BusinessPreviewCard";
 import LeaveConfirmDialog from "@/components/modal/common/LeaveConfirmDialog";
+import { useBackNavigation } from "@/hooks/useBackNavigation";
+import BackButton from "@/components/common/BackButton";
 
 type Touched = Partial<Record<BusinessProfileField, boolean>>;
 
 const NewBusinessProfile: FC = () => {
   const { session, switchSupplier } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
+  const { goBack } = useBackNavigation({
+    fallback: BUSINESS_PROFILE_TAB_URL,
+    fallbackLabel: "Business settings",
+  });
   const formRef = useRef<HTMLFormElement>(null);
 
   const allowLeaveRef = useRef(false);
@@ -58,8 +61,6 @@ const NewBusinessProfile: FC = () => {
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
-
-  const cameFromSettings = isNewBusinessLocationState(location.state);
 
   const activeSupplier = useMemo(
     () =>
@@ -114,17 +115,6 @@ const NewBusinessProfile: FC = () => {
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirty]);
-
-  const goBack = () => {
-    const historyIndex =
-      (window.history.state as { idx?: number } | null)?.idx ?? 0;
-
-    if (cameFromSettings && historyIndex > 0) {
-      navigate(-1);
-    } else {
-      navigate(BUSINESS_PROFILE_TAB_URL, { replace: true });
-    }
-  };
 
   const update = <K extends BusinessProfileField>(
     key: K,
@@ -199,10 +189,10 @@ const NewBusinessProfile: FC = () => {
     >
       <title>Add business · Supplier Portal</title>
 
-      <Button onClick={goBack} variant="secondary">
-        <ArrowLeftIcon className="size-4" />
-        Back to business settings
-      </Button>
+      <BackButton
+        fallback={BUSINESS_PROFILE_TAB_URL}
+        fallbackLabel="Business settings"
+      />
 
       <PageHeader
         eyebrow="Business profiles"

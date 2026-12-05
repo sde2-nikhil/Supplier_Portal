@@ -58,10 +58,6 @@ export interface ProfileCompleteness {
   missing: string[];
 }
 
-export interface NewBusinessLocationState {
-  from: "business-settings";
-}
-
 export interface BusinessCreatedLocationState {
   createdBusiness: string;
 }

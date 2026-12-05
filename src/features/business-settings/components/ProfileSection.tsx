@@ -1,4 +1,4 @@
-import Avatar from "@/components/ui/Avatar";
+import AvatarUploadField from "@/components/common/AvatarUploadField";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import {
@@ -13,10 +13,12 @@ import type {
   ProfileCompleteness,
   ProfileFieldGroup,
 } from "@/features/business-settings/types";
+import { useStoredImage } from "@/hooks/useStoredImage";
 import { cn } from "@/utils/cn";
 import { type FC, type ReactNode } from "react";
 
 interface ProfileSectionProps {
+  logoKey: string;
   companyName: string;
   country: string;
   currency?: string;
@@ -28,6 +30,7 @@ interface ProfileSectionProps {
 }
 
 const ProfileSection: FC<ProfileSectionProps> = ({
+  logoKey,
   companyName,
   country,
   currency,
@@ -37,6 +40,7 @@ const ProfileSection: FC<ProfileSectionProps> = ({
   completeness,
   onRequestUpdate,
 }) => {
+  const logo = useStoredImage(logoKey);
   const percent =
     completeness.total === 0
       ? 0
@@ -52,12 +56,17 @@ const ProfileSection: FC<ProfileSectionProps> = ({
 
         <div className="px-5 pb-5 sm:px-6 sm:pb-6">
           <div className="-mt-10 flex flex-wrap items-end justify-between gap-4 sm:-mt-12">
-            <span className="relative rounded-2xl bg-surface p-1 shadow-md">
-              <Avatar
-                name={companyName}
-                className="size-18 rounded-xl text-2xl sm:size-20"
-              />
-            </span>
+            <AvatarUploadField
+              name={companyName}
+              src={logo.src}
+              label="Company logo"
+              shape="rounded"
+              size="xl"
+              layout="stacked"
+              onSave={logo.save}
+              onRemove={logo.remove}
+              frameClassName="rounded-2xl bg-surface p-1 shadow-md"
+            />
 
             <Button
               variant="secondary"
