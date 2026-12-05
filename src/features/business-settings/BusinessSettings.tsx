@@ -1,37 +1,82 @@
 import PageHeader from "@/components/common/PageHeader";
+import PageNotice from "@/components/common/PageNotice";
 import StatusTabs from "@/components/common/StatusTabs";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
+import {
+  BuildingIcon,
+  ChatIcon,
+  CheckCircleIcon,
+  CloseIcon,
+  CubeIcon,
+  DocumentIcon,
+  GlobeIcon,
+  MailIcon,
+  ShieldIcon,
+  WalletIcon,
+} from "@/components/ui/icons";
 import { isBrandAccessDeniedState } from "@/features/brands/brand.service";
+import { businessSerivce } from "@/features/business-settings/business.service";
 import AddressesSection from "@/features/business-settings/components/AddressesSection";
 import BankAccountsSection from "@/features/business-settings/components/BankAccountsSection";
+import BusinessProfilesManager from "@/features/business-settings/components/BusinessProfilesManager";
 import CategoriesSection from "@/features/business-settings/components/CategoriesSection";
 import ProfileSection from "@/features/business-settings/components/ProfileSection";
 import TeamMembersSection from "@/features/business-settings/components/TeamMembersSection";
 import {
+  CURRENCIES,
   NOT_PROVIDED,
   SETTINGS_TABS,
 } from "@/features/business-settings/constants";
 import type {
-  ProfileField,
+  ProfileCompleteness,
+  ProfileFieldGroup,
   SettingsTab,
 } from "@/features/business-settings/types";
-import { isSettingsTab } from "@/features/business-settings/utils";
+import {
+  isBusinessCreatedLocationState,
+  isProvided,
+  isSameBusiness,
+  isSettingsTab,
+} from "@/features/business-settings/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useBusinessSettingsModal } from "@/hooks/useBusinessSettingsModal";
+import { formatDate } from "@/utils/format.utils";
 import { type FC } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 const BusinessSettings: FC = () => {
-  const { session } = useAuth();
+  const { session, switchSupplier } = useAuth();
   const { openBusinessSettingsModal } = useBusinessSettingsModal();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const tabParam = searchParams.get("tab");
-  const activeTab: SettingsTab = isSettingsTab(tabParam) ? tabParam : "profile";
+  const activeTab: SettingsTab = isSettingsTab(tabParam)
+    ? tabParam
+    : "business-profile";
   const brandAccessDenied = isBrandAccessDeniedState(location.state);
+  const createdBusiness = isBusinessCreatedLocationState(location.state)
+    ? location.state.createdBusiness
+    : null;
 
   if (!session) return null;
+
+  const activeSupplier = {
+    ...session.supplier,
+    id: `${session.supplier.name}:${session.supplier.country}`,
+  };
+
+  const businessProfiles = businessSerivce.getProfiles(
+    session.user.mobile,
+    activeSupplier,
+  );
+
+  const activeBusiness = businessProfiles.find((profile) =>
+    isSameBusiness(profile, session.supplier),
+  );
+
+  const savedBusiness = activeBusiness?.createdAt ? activeBusiness : undefined;
 
   const companyName = session.supplier.name.trim() || "Your business";
   const country = session.supplier.country.trim() || NOT_PROVIDED;
@@ -39,36 +84,113 @@ const BusinessSettings: FC = () => {
   const roleLabel = session.user.roleLabel.trim() || "Supplier administrator";
   const isVerified = session.supplier.verified;
 
-  const profileFields: ProfileField[] = [
-    { label: "Legal business name", value: companyName },
-    { label: "Country", value: country },
-    { label: "Registration identifier", value: NOT_PROVIDED },
-    { label: "Supplier capability", value: NOT_PROVIDED },
-    { label: "Primary contact", value: contactName },
-    { label: "Contact email", value: NOT_PROVIDED },
-    { label: "Preferred currency", value: NOT_PROVIDED },
+  const currencyLabel = savedBusiness
+    ? (CURRENCIES.find((c) => c.value === savedBusiness.currency)?.label ??
+      savedBusiness.currency)
+    : undefined;
+  const contactEmail = savedBusiness?.contactEmail;
+
+  const profileGroups: ProfileFieldGroup[] = [
     {
-      label: "Profile status",
-      value: isVerified ? "Approved by ARB" : "Under review",
+      id: "company",
+      title: "Company details",
+      description: "Legal identity of this business on ARB.",
+      fields: [
+        {
+          label: "Legal business name",
+          value: companyName,
+          icon: BuildingIcon,
+        },
+        { label: "Country of registration", value: country, icon: GlobeIcon },
+        {
+          label: "Registration identifier",
+          value: savedBusiness?.registrationIdentifier,
+          icon: DocumentIcon,
+        },
+        {
+          label: "Profile status",
+          value: isVerified ? "Approved by ARB" : "Under review",
+          icon: ShieldIcon,
+        },
+        {
+          label: "What you supply",
+          value: savedBusiness?.capability,
+          icon: CubeIcon,
+          wide: true,
+        },
+      ],
+    },
+    {
+      id: "contact",
+      title: "Contact & payments",
+      description: "Who ARB contacts and how you invoice.",
+      fields: [
+        {
+          label: "Primary contact",
+          value: savedBusiness?.contactName || contactName,
+          icon: ChatIcon,
+        },
+        {
+          label: "Contact email",
+          value: contactEmail,
+          icon: MailIcon,
+          href: contactEmail ? `mailto:${contactEmail}` : undefined,
+        },
+        {
+          label: "Preferred currency",
+          value: currencyLabel,
+          icon: WalletIcon,
+          wide: true,
+        },
+      ],
     },
   ];
 
+  const allFields = profileGroups.flatMap((group) => group.fields);
+
+  const completeness: ProfileCompleteness = {
+    done: allFields.filter((field) => isProvided(field.value)).length,
+    total: allFields.length,
+    missing: allFields
+      .filter((field) => !isProvided(field.value))
+      .map((field) => field.label.toLowerCase()),
+  };
+
+  const dismissCreatedNotice = () =>
+    navigate(
+      { pathname: location.pathname, search: location.search },
+      { replace: true, state: null },
+    );
+
   const renderActiveSection = () => {
     switch (activeTab) {
-      case "profile":
+      case "business-profile":
         return (
-          <ProfileSection
-            companyName={companyName}
-            country={country}
-            fields={profileFields}
-            isVerified={isVerified}
-            onRequestUpdate={() =>
-              openBusinessSettingsModal({
-                type: "profile",
-                companyName,
-              })
-            }
-          />
+          <>
+            <BusinessProfilesManager
+              activeSupplier={activeSupplier}
+              profiles={businessProfiles}
+              onSelect={switchSupplier}
+            />
+            <ProfileSection
+              key={activeSupplier.id}
+              companyName={companyName}
+              country={country}
+              currency={savedBusiness?.currency}
+              memberSince={
+                savedBusiness ? formatDate(savedBusiness.createdAt) : undefined
+              }
+              groups={profileGroups}
+              completeness={completeness}
+              isVerified={isVerified}
+              onRequestUpdate={() =>
+                openBusinessSettingsModal({
+                  type: "profile",
+                  companyName,
+                })
+              }
+            />
+          </>
         );
 
       case "addresses":
@@ -148,6 +270,27 @@ const BusinessSettings: FC = () => {
         description="Manage your company profile, payment details and team access."
       />
 
+      {createdBusiness && (
+        <div className="flex items-start gap-2 motion-safe:animate-fade-up">
+          <PageNotice
+            icon={CheckCircleIcon}
+            tone="success"
+            className="min-w-0 flex-1"
+          >
+            <span className="font-semibold">{createdBusiness}</span> was created
+            and is now your active workspace. ARB will review it shortly.
+          </PageNotice>
+          <button
+            type="button"
+            onClick={dismissCreatedNotice}
+            aria-label="Dismiss message"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-secondary-text transition-colors hover-invert"
+          >
+            <CloseIcon className="size-4" />
+          </button>
+        </div>
+      )}
+
       <StatusTabs
         label="Business settings sections"
         tabs={SETTINGS_TABS}
@@ -155,7 +298,9 @@ const BusinessSettings: FC = () => {
         onChange={handleTabChange}
       />
 
-      {renderActiveSection()}
+      <div key={activeTab} className="space-y-6 motion-safe:animate-fade-up">
+        {renderActiveSection()}
+      </div>
     </div>
   );
 };

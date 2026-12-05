@@ -84,6 +84,10 @@ const APP_PAGES: AppPage[] = [
     load: () => import("@/features/business-settings/BusinessSettings"),
   },
   {
+    path: APP_ROUTES.newBusinessProfile,
+    load: () => import("@/features/business-settings/NewBusinessProfile"),
+  },
+  {
     path: APP_ROUTES.help,
     load: () => import("@/features/help-centre/HelpCentre"),
   },

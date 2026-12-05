@@ -25,5 +25,6 @@ export const APP_ROUTES = {
   support: "/app/support",
   help: "/app/help",
   settings: "/app/settings",
+  newBusinessProfile: "/app/settings/new-business",
   notifications: "/app/notifications",
 };

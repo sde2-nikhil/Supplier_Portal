@@ -5,6 +5,7 @@ import { APP_ROUTES } from "@/constants/routes";
 import { useAuth } from "@/hooks/useAuth";
 import { useMemo, type FC } from "react";
 import { Link } from "react-router-dom";
+import { businessSerivce } from "@/features/business-settings/business.service";
 
 const SupplierSwitcher: FC = () => {
   const { session, switchSupplier } = useAuth();
@@ -12,15 +13,21 @@ const SupplierSwitcher: FC = () => {
   const accounts = useMemo(() => {
     if (!session) return [...SUPPLIER_ACCOUNTS];
 
-    const currentExists = SUPPLIER_ACCOUNTS.some(
-      (account) =>
-        account.name === session.supplier.name &&
-        account.country === session.supplier.country,
-    );
+    const profiles = businessSerivce.getProfiles(session.user.mobile, {
+      ...session.supplier,
+      id: "current-supplier",
+    });
 
-    return currentExists
-      ? [...SUPPLIER_ACCOUNTS]
-      : [{ id: "current-supplier", ...session.supplier }, ...SUPPLIER_ACCOUNTS];
+    const merged = [...SUPPLIER_ACCOUNTS, ...profiles];
+
+    return merged.filter(
+      (account, index) =>
+        merged.findIndex(
+          (candidate) =>
+            candidate.name === account.name &&
+            candidate.country === account.country,
+        ) === index,
+    );
   }, [session]);
 
   const selectedAccount = accounts.find(
