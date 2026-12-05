@@ -26,6 +26,7 @@ import {
 import { useMemo, useState, type FC } from "react";
 import { usePurchaseOrderModal } from "@/hooks/usePurchaseOrderModal";
 import IconButton from "@/components/ui/IconButton";
+import { buildDatedFileName, downloadCsv } from "@/utils/download.utils";
 
 type OrderFilter = "all" | "awaiting_acceptance" | "in_progress" | "completed";
 
@@ -113,12 +114,6 @@ const exportOrders = (orders: PurchaseOrderRow[]) => {
     "Status",
   ];
 
-  const escapeCell = (value: string | number) => {
-    const text = String(value);
-    const safeText = /^[\t\r ]*[=+\-@]/.test(text) ? `'${text}` : text;
-    return `"${safeText.replaceAll('"', '""')}"`;
-  };
-
   const rows = orders.map((order) => [
     order.id,
     order.product,
@@ -129,21 +124,10 @@ const exportOrders = (orders: PurchaseOrderRow[]) => {
     getStatus(order.status).label,
   ]);
 
-  const csv = [headers, ...rows]
-    .map((row) => row.map(escapeCell).join(","))
-    .join("\r\n");
-
-  const url = URL.createObjectURL(
-    new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
+  return downloadCsv(
+    [headers, ...rows],
+    buildDatedFileName("purchase-orders", "csv"),
   );
-  const anchor = document.createElement("a");
-
-  anchor.href = url;
-  anchor.download = `purchase-orders-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
 };
 
 const ERROR_MESSAGE =

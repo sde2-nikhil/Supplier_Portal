@@ -2,6 +2,8 @@ import type {
   BrandWebsiteFields,
   BrandWebsiteProfile,
 } from "@/features/brands/types";
+import type { CsvRow } from "@/types/download.utils.types";
+import { buildDatedFileName, downloadCsv } from "@/utils/download.utils";
 
 export const normalize = (value: string) =>
   value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
@@ -20,25 +22,8 @@ export const statusTone = (
   return "info";
 };
 
-export const csvCell = (value: unknown) => {
-  let text = String(value ?? "");
-  if (/^[\t\r ]*[=+\-@]/.test(text)) text = `'${text}`;
-  return `"${text.replaceAll('"', '""')}"`;
-};
-
-export const downloadCsv = (rows: readonly (readonly unknown[])[]) => {
-  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
-  const url = URL.createObjectURL(
-    new Blob([csv], { type: "text/csv;charset=utf-8" }),
-  );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "brand-report.csv";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
-};
+export const downloadBrandReport = (rows: readonly CsvRow[]): boolean =>
+  downloadCsv(rows, buildDatedFileName("brand-report", "csv"));
 
 export const getProfileFields = (
   profile: BrandWebsiteProfile,

@@ -1,4 +1,5 @@
 import type { PurchaseOrderRow } from "@/features/dashboard/types";
+import { downloadTextFile } from "@/utils/download.utils";
 import {
   formatCurrency,
   formatDate,
@@ -18,16 +19,5 @@ export const downloadSampleCopy = (order: PurchaseOrderRow) => {
     `Payment terms: ${order.paymentTerms || "Not provided"}`,
   ].join("\r\n");
 
-  const url = URL.createObjectURL(
-    new Blob([content], { type: "text/plain;charset=utf-8" }),
-  );
-  const link = document.createElement("a");
-  const fileName = order.id.replace(/[^\w.-]/g, "_");
-
-  link.href = url;
-  link.download = `${fileName}-sample.txt`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  return downloadTextFile(content, `${order.id}-sample.txt`);
 };

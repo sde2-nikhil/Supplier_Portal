@@ -13,9 +13,3 @@ export const isValidIsoDate = (value: string | null): value is string => {
     date.getUTCDate() === day
   );
 };
-
-export const escapeCsvCell = (value: string | number | null): string => {
-  const text = String(value ?? "");
-  const safeText = /^[\t\r ]*[=+\-@]/.test(text) ? `'${text}` : text;
-  return `"${safeText.replaceAll('"', '""')}"`;
-};

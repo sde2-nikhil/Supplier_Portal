@@ -16,7 +16,7 @@ import { brandService } from "@/features/brands/brand.service";
 import { ERROR_MESSAGE, STATUS_OPTIONS } from "@/features/brands/constants";
 import type { BrandRegistration, ReportStatus } from "@/features/brands/types";
 import {
-  downloadCsv,
+  downloadBrandReport,
   normalize,
   statusLabel,
   statusTone,
@@ -229,7 +229,7 @@ const BrandReports: FC = () => {
   const handleExport = () => {
     setExportError("");
     try {
-      downloadCsv([
+      downloadBrandReport([
         ["Registration and product report"],
         [],
         ["Brand registrations"],

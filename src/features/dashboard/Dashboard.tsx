@@ -13,19 +13,17 @@ import { type FC } from "react";
 import HelpBanner from "@/components/common/HelpBanner";
 import type { AttentionItem } from "@/features/dashboard/types";
 import { usePurchaseOrderModal } from "@/hooks/usePurchaseOrderModal";
-import { rfqService } from "@/features/rfq/rfq.service";
-import { useRfqModal } from "@/hooks/useRfqModal";
 import { useNavigate } from "react-router-dom";
 import { useInvoiceModal } from "@/hooks/useInvoiceModal";
 import { invoicesService } from "@/features/invoice/invoices.service";
 import { PURCHASE_ORDERS_MOCK } from "@/mock/purchase-orders.mock";
 import { APP_ROUTES } from "@/constants/routes";
+import { getRfqDetailsPath } from "@/utils/routes";
 
 const Dashboard: FC = () => {
   const { session } = useAuth();
   const { state, retry } = useDashboard();
   const { openPurchaseOrder } = usePurchaseOrderModal();
-  const { openRfq } = useRfqModal();
   const { openInvoiceModal } = useInvoiceModal();
   const navigate = useNavigate();
 
@@ -48,18 +46,7 @@ const Dashboard: FC = () => {
     }
 
     if (item.kind === "quote" && item.referenceId) {
-      try {
-        const rfqs = await rfqService.getRfqs();
-        const rfq = rfqs.find((candidate) => candidate.id === item.referenceId);
-
-        if (rfq) {
-          openRfq(rfq, retry);
-          return;
-        }
-      } catch {
-        navigate(item.to);
-        return;
-      }
+      navigate(getRfqDetailsPath(item.referenceId), { viewTransition: true });
     }
 
     if (item.kind === "invoice" && item.referenceId) {

@@ -32,6 +32,18 @@ const APP_PAGES: AppPage[] = [
   },
   { path: APP_ROUTES.rfqs, load: () => import("@/features/rfq/Rfqs") },
   {
+    path: APP_ROUTES.rfqCreate,
+    load: () => import("@/features/rfq/CreateRfq"),
+  },
+  {
+    path: APP_ROUTES.rfqDetails,
+    load: () => import("@/features/rfq/RfqDetails"),
+  },
+  {
+    path: APP_ROUTES.rfqQuote,
+    load: () => import("@/features/rfq/RfqQuote"),
+  },
+  {
     path: APP_ROUTES.purchaseOrders,
     load: () => import("@/features/purchase-order/PurchaseOrder"),
   },

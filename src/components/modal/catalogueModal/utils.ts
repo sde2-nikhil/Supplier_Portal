@@ -1,6 +1,7 @@
 import { LISTING_CATEGORY_OPTIONS } from "@/components/modal/catalogueModal/constants";
 import type { ListingFormValues } from "@/components/modal/catalogueModal/types";
 import type { CatalogueItem } from "@/features/catalogue/types";
+import { downloadCsv } from "@/utils/download.utils";
 
 export const formValuesFor = (item: CatalogueItem): ListingFormValues => ({
   listingType: item.listingType ?? "goods",
@@ -31,18 +32,29 @@ export const parsePositiveInteger = (value: string): number | null => {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
 };
 
-export const downloadTemplate = () => {
-  const csv = [
-    "Supplier SKU,Item or service name,Category,Brand,Unit price (INR),MOQ,Lead time in days,Specifications",
-    "DEMO-CABLE-01,Battery cable set,Assembly materials,VoltEdge,1250,25,10,Standard copper cable set",
-  ].join("\r\n");
-
-  const url = URL.createObjectURL(
-    new Blob([csv], { type: "text/csv;charset=utf-8" }),
+export const downloadTemplate = () =>
+  downloadCsv(
+    [
+      [
+        "Supplier SKU",
+        "Item or service name",
+        "Category",
+        "Brand",
+        "Unit price (INR)",
+        "MOQ",
+        "Lead time in days",
+        "Specifications",
+      ],
+      [
+        "DEMO-CABLE-01",
+        "Battery cable set",
+        "Assembly materials",
+        "VoltEdge",
+        1250,
+        25,
+        10,
+        "Standard copper cable set",
+      ],
+    ],
+    "supplier-catalogue-template.csv",
   );
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = "supplier-catalogue-template.csv";
-  anchor.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
-};

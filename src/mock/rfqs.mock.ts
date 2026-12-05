@@ -1,31 +1,413 @@
-import type { RfqItem } from "@/features/rfq/types";
+import type {
+  RfqActivity,
+  RfqItem,
+  RfqQuoteRevision,
+  RfqQuoteValues,
+} from "@/features/rfq/types";
+import { calculateQuoteTotals } from "@/features/rfq/utils";
+import type { UploadedFile } from "@/types/upload.types";
+import {
+  DURATION,
+  isoDateFromToday,
+  isoDateTimeFromNow,
+} from "@/utils/deadline.utils";
+
+const d = isoDateFromToday;
+const ago = (days: number) => isoDateTimeFromNow(-days * DURATION.DAY);
+
+const buyerDoc = (
+  id: string,
+  name: string,
+  size: number,
+  daysAgo: number,
+): UploadedFile => ({
+  id,
+  name,
+  size,
+  mimeType: "application/pdf",
+  uploadedAt: ago(daysAgo),
+  uploadedBy: "Buyer",
+});
+
+const quote = (overrides: Partial<RfqQuoteValues>): RfqQuoteValues => ({
+  unitRate: "",
+  freight: "",
+  taxRate: "18",
+  leadTimeDays: "",
+  validUntil: d(30),
+  paymentTerms: "advance_50",
+  deliveryTerms: "for_destination",
+  notes: "",
+  attachments: [],
+  ...overrides,
+});
+
+const revision = (
+  n: number,
+  daysAgo: number,
+  values: RfqQuoteValues,
+  quantity: number,
+  reason?: string,
+): RfqQuoteRevision => ({
+  revision: n,
+  submittedAt: ago(daysAgo),
+  quote: values,
+  totals: calculateQuoteTotals(values, quantity) ?? {
+    subtotal: 0,
+    freight: 0,
+    tax: 0,
+    total: 0,
+  },
+  reason,
+});
+
+const act = (
+  id: string,
+  daysAgo: number,
+  actor: RfqActivity["actor"],
+  title: string,
+  description?: string,
+): RfqActivity => ({ id, at: ago(daysAgo), actor, title, description });
+
+const received = (id: string, daysAgo: number) =>
+  act(
+    `${id}-received`,
+    daysAgo,
+    "buyer",
+    "RFQ received",
+    "The buyer invited you to quote.",
+  );
+
+const chargerQuote = quote({
+  unitRate: "1850",
+  freight: "2500",
+  leadTimeDays: "12",
+  validUntil: d(25),
+});
+const nickelQuote = quote({
+  unitRate: "6.4",
+  leadTimeDays: "20",
+  validUntil: d(20),
+  paymentTerms: "net_30",
+  deliveryTerms: "cif",
+});
+const padQuoteV1 = quote({
+  unitRate: "3.2",
+  freight: "40",
+  leadTimeDays: "15",
+  validUntil: d(18),
+  taxRate: "0",
+});
+const padQuoteV2 = quote({ ...padQuoteV1, unitRate: "3.05" });
+const busbarQuote = quote({
+  unitRate: "420",
+  leadTimeDays: "10",
+  validUntil: d(10),
+});
+const cableQuote = quote({
+  unitRate: "11.5",
+  leadTimeDays: "25",
+  validUntil: d(5),
+  deliveryTerms: "ex_works",
+});
+const sensorQuote = quote({
+  unitRate: "95",
+  leadTimeDays: "8",
+  validUntil: d(40),
+});
 
 export const RFQS_MOCK: RfqItem[] = [
   {
+    id: "RFQ-2026-0190",
+    requirement: "Cell holders for 21700 cells — urgent",
+    productName: "21700 cell holder, 2P bracket",
+    category: "assembly_materials",
+    quantity: 5000,
+    unit: "pcs",
+    currency: "INR",
+    quoteBy: d(0),
+    requiredBy: d(14),
+    buyer: "Rahul Mehta",
+    deliveryDestination: "ARB Plant 1, Pune",
+    createdAt: ago(1),
+    status: "awaiting_quote",
+    buyerAttachments: [],
+    revisions: [],
+    activity: [received("0190", 1)],
+  },
+  {
     id: "RFQ-2026-0184",
     requirement: "Smart BMS for 48V battery packs",
+    productName: "16S smart BMS with CAN and Bluetooth",
+    category: "electronics",
+    specifications:
+      "16S LiFePO4, 100A continuous, CAN 2.0B, passive balancing ≥ 100 mA, IP65 enclosure.",
     quantity: 200,
     unit: "pcs",
-    quoteBy: "2026-11-12",
+    currency: "INR",
+    quoteBy: d(5),
+    requiredBy: d(35),
     buyer: "Priya Sharma",
+    deliveryDestination: "ARB Plant 2, Chakan",
+    createdAt: ago(2),
     status: "awaiting_quote",
+    buyerAttachments: [
+      buyerDoc("doc-0184-1", "BMS-technical-spec.pdf", 482_000, 2),
+    ],
+    revisions: [],
+    activity: [received("0184", 2)],
   },
   {
     id: "RFQ-2026-0179",
     requirement: "LiFePO4 cells — replenishment",
+    productName: "LiFePO4 prismatic cell 3.2V 100Ah",
+    category: "battery_components",
     quantity: 500,
     unit: "pcs",
-    quoteBy: "2026-11-14",
+    currency: "INR",
+    quoteBy: d(2),
     buyer: "Rahul Mehta",
+    deliveryDestination: "ARB Plant 1, Pune",
+    createdAt: ago(4),
     status: "draft",
+    buyerAttachments: [],
+    quote: quote({ unitRate: "2450", leadTimeDays: "10" }),
+    revisions: [],
+    activity: [
+      received("0179", 4),
+      act(
+        "0179-draft",
+        1,
+        "supplier",
+        "Draft saved",
+        "Quotation saved but not submitted.",
+      ),
+    ],
   },
   {
     id: "RFQ-2026-0172",
     requirement: "Battery charger price confirmation",
+    productName: "48V 10A smart charger",
+    category: "electronics",
     quantity: 100,
     unit: "pcs",
-    quoteBy: "2026-11-07",
+    currency: "INR",
+    quoteBy: d(3),
     buyer: "Priya Sharma",
+    deliveryDestination: "ARB Plant 2, Chakan",
+    createdAt: ago(6),
     status: "submitted",
+    buyerAttachments: [],
+    quote: chargerQuote,
+    revisions: [revision(1, 1, chargerQuote, 100)],
+    activity: [
+      received("0172", 6),
+      act(
+        "0172-sub",
+        1,
+        "supplier",
+        "Quotation submitted",
+        "Revision 1 sent to the buyer.",
+      ),
+    ],
+  },
+  {
+    id: "RFQ-2026-0168",
+    requirement: "Nickel strip 0.15 × 8 mm",
+    productName: "Pure nickel strip, 0.15 × 8 mm",
+    category: "battery_components",
+    quantity: 2000,
+    unit: "m",
+    currency: "USD",
+    quoteBy: d(-1),
+    buyer: "Anita Rao",
+    deliveryDestination: "ARB Plant 1, Pune",
+    createdAt: ago(9),
+    status: "under_review",
+    buyerAttachments: [],
+    quote: nickelQuote,
+    revisions: [revision(1, 3, nickelQuote, 2000)],
+    activity: [
+      received("0168", 9),
+      act(
+        "0168-sub",
+        3,
+        "supplier",
+        "Quotation submitted",
+        "Revision 1 sent to the buyer.",
+      ),
+      act(
+        "0168-rev",
+        1,
+        "buyer",
+        "Moved to evaluation",
+        "The buyer is comparing quotations.",
+      ),
+    ],
+  },
+  {
+    id: "RFQ-2026-0163",
+    requirement: "Thermal pads for pack modules",
+    productName: "Silicone thermal pad 2 mm, 3 W/mK",
+    category: "assembly_materials",
+    quantity: 3000,
+    unit: "pcs",
+    currency: "EUR",
+    quoteBy: d(-2),
+    buyer: "Anita Rao",
+    deliveryDestination: "ARB Plant 2, Chakan",
+    createdAt: ago(12),
+    status: "negotiation",
+    buyerAttachments: [
+      buyerDoc("doc-0163-1", "Thermal-pad-drawing.pdf", 210_000, 12),
+    ],
+    quote: padQuoteV2,
+    revisions: [
+      revision(1, 6, padQuoteV1, 3000),
+      revision(2, 4, padQuoteV2, 3000, "Price revision"),
+    ],
+    counterOffer: {
+      targetUnitRate: 2.9,
+      message:
+        "We have a competing offer close to €2.90. Can you match it with the same lead time?",
+      respondBy: d(2),
+      sentAt: ago(1),
+    },
+    activity: [
+      received("0163", 12),
+      act(
+        "0163-s1",
+        6,
+        "supplier",
+        "Quotation submitted",
+        "Revision 1 sent to the buyer.",
+      ),
+      act(
+        "0163-s2",
+        4,
+        "supplier",
+        "Quotation revised",
+        "Revision 2 sent to the buyer.",
+      ),
+      act(
+        "0163-co",
+        1,
+        "buyer",
+        "Counter-offer received",
+        "Target unit rate €2.90.",
+      ),
+    ],
+  },
+  {
+    id: "RFQ-2026-0155",
+    requirement: "Copper busbars — pilot batch",
+    productName: "Tin-plated copper busbar 3 × 20 mm",
+    category: "battery_components",
+    quantity: 400,
+    unit: "pcs",
+    currency: "INR",
+    quoteBy: d(-10),
+    buyer: "Priya Sharma",
+    deliveryDestination: "ARB Plant 1, Pune",
+    createdAt: ago(20),
+    status: "awarded",
+    buyerAttachments: [],
+    quote: busbarQuote,
+    revisions: [revision(1, 12, busbarQuote, 400)],
+    decision: {
+      at: ago(6),
+      note: "Best landed cost and lead time.",
+      purchaseOrderId: "PO-2026-0842",
+    },
+    activity: [
+      received("0155", 20),
+      act(
+        "0155-sub",
+        12,
+        "supplier",
+        "Quotation submitted",
+        "Revision 1 sent to the buyer.",
+      ),
+      act(
+        "0155-aw",
+        6,
+        "buyer",
+        "RFQ awarded",
+        "Purchase order PO-2026-0842 raised.",
+      ),
+    ],
+  },
+  {
+    id: "RFQ-2026-0150",
+    requirement: "Silicone wire 10 AWG",
+    productName: "10 AWG silicone wire, red/black",
+    category: "electronics",
+    quantity: 1500,
+    unit: "m",
+    currency: "USD",
+    quoteBy: d(-15),
+    buyer: "Rahul Mehta",
+    deliveryDestination: "ARB Plant 1, Pune",
+    createdAt: ago(25),
+    status: "not_awarded",
+    buyerAttachments: [],
+    quote: cableQuote,
+    revisions: [revision(1, 17, cableQuote, 1500)],
+    decision: {
+      at: ago(9),
+      note: "Awarded to a supplier with shorter lead time.",
+    },
+    activity: [
+      received("0150", 25),
+      act("0150-sub", 17, "supplier", "Quotation submitted"),
+      act("0150-na", 9, "buyer", "RFQ closed", "Awarded to another supplier."),
+    ],
+  },
+  {
+    id: "RFQ-2026-0146",
+    requirement: "Packaging cartons for 48V packs",
+    productName: "5-ply corrugated carton with foam inserts",
+    category: "packaging",
+    quantity: 800,
+    unit: "boxes",
+    currency: "INR",
+    quoteBy: d(-1),
+    buyer: "Anita Rao",
+    deliveryDestination: "ARB Plant 2, Chakan",
+    createdAt: ago(8),
+    status: "awaiting_quote",
+    buyerAttachments: [],
+    revisions: [],
+    activity: [received("0146", 8)],
+  },
+  {
+    id: "RFQ-2026-0141",
+    requirement: "Temperature sensors NTC 10K",
+    productName: "NTC 10K thermistor with lug",
+    category: "electronics",
+    quantity: 1000,
+    unit: "pcs",
+    currency: "INR",
+    quoteBy: d(6),
+    buyer: "Priya Sharma",
+    deliveryDestination: "ARB Plant 1, Pune",
+    createdAt: ago(5),
+    status: "withdrawn",
+    buyerAttachments: [],
+    quote: sensorQuote,
+    revisions: [revision(1, 3, sensorQuote, 1000)],
+    withdrawnReason:
+      "Raw material price changed; unable to honour the quoted rate.",
+    activity: [
+      received("0141", 5),
+      act("0141-sub", 3, "supplier", "Quotation submitted"),
+      act(
+        "0141-wd",
+        1,
+        "supplier",
+        "Quotation withdrawn",
+        "Raw material price changed.",
+      ),
+    ],
   },
 ];

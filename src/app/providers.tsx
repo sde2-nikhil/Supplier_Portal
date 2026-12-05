@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { ThemeProvider } from "@/context/theme/ThemeProvider";
 import { AuthProvider } from "@/context/auth/AuthProvider";
 import PurchaseOrderModalProvider from "@/context/purchase-order/PurchaseOrderModalProvider";
-import RfqModalProvider from "@/context/rfq/RfqModalProvider";
 import InvoiceModalProvider from "@/context/invoice/InvoiceModalProvider";
 import SupportTicketModalProvider from "@/context/support-ticket/SupportTicketModalProvider";
 import ReturnCaseModalProvider from "@/context/return-case/ReturnCaseModalProvider";
@@ -24,7 +23,7 @@ export const Providers = ({ children }: { children: ReactNode }) => (
                   <ReturnCaseModalProvider>
                     <InvoiceModalProvider>
                       <PurchaseOrderModalProvider>
-                        <RfqModalProvider>{children}</RfqModalProvider>
+                        {children}
                       </PurchaseOrderModalProvider>
                     </InvoiceModalProvider>
                   </ReturnCaseModalProvider>

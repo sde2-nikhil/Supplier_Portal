@@ -22,6 +22,7 @@ interface ResponsiveDataTableProps<T> {
   tableClassName?: string;
   onAction?: (row: T) => void;
   primaryLinkTo?: (row: T) => To | null | undefined;
+  linkViewTransition?: boolean;
   showPagination?: boolean;
   initialPageSize?: number;
   pageSizeOptions?: readonly number[];
@@ -42,6 +43,7 @@ const ResponsiveDataTable = <T,>({
   tableClassName,
   onAction,
   primaryLinkTo,
+  linkViewTransition = false,
   showPagination = true,
   initialPageSize = 10,
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
@@ -78,6 +80,7 @@ const ResponsiveDataTable = <T,>({
       return (
         <Link
           to={destination}
+          viewTransition={linkViewTransition}
           className="block min-w-0 text-foreground underline-offset-2 hover:underline focus-visible:underline"
         >
           {content}

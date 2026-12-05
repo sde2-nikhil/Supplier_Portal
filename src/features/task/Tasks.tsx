@@ -13,12 +13,11 @@ import type { TaskItem } from "@/features/task/types";
 import { usePurchaseOrderModal } from "@/hooks/usePurchaseOrderModal";
 import { useDashboard } from "@/hooks/useDashboard";
 import { useNavigate } from "react-router-dom";
-import { useRfqModal } from "@/hooks/useRfqModal";
-import { rfqService } from "@/features/rfq/rfq.service";
 import { invoicesService } from "@/features/invoice/invoices.service";
 import { PURCHASE_ORDERS_MOCK } from "@/mock/purchase-orders.mock";
 import { APP_ROUTES } from "@/constants/routes";
 import { useInvoiceModal } from "@/hooks/useInvoiceModal";
+import { getRfqDetailsPath } from "@/utils/routes";
 
 const ERROR_MESSAGE =
   "We couldn't load your tasks. Check your connection and try again.";
@@ -27,24 +26,13 @@ const Tasks: FC = () => {
   const { state, retry } = useAsyncData(tasksService.getTasks, ERROR_MESSAGE);
   const { state: dashboardState } = useDashboard();
   const { openPurchaseOrder } = usePurchaseOrderModal();
-  const { openRfq } = useRfqModal();
   const { openInvoiceModal } = useInvoiceModal();
   const navigate = useNavigate();
 
   const handleAttentionAction = async (item: TaskItem) => {
     if (item.kind === "quote" && item.referenceId) {
-      try {
-        const rfqs = await rfqService.getRfqs();
-        const rfq = rfqs.find((candidate) => candidate.id === item.referenceId);
-
-        if (rfq) {
-          openRfq(rfq);
-          return;
-        }
-      } catch {
-        navigate(item.to);
-        return;
-      }
+      navigate(getRfqDetailsPath(item.referenceId), { viewTransition: true });
+      return;
     }
 
     if (item.kind === "order" && item.referenceId) {

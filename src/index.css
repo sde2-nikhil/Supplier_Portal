@@ -634,3 +634,46 @@ html.theme-fade *::after {
     }
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Page transitions for RFQ screens (react-router `viewTransition`).   */
+/* Scoped with :not(.theme-vt) so the theme toggle keeps its own fade. */
+/* ------------------------------------------------------------------ */
+.rfq-page {
+  view-transition-name: rfq-page;
+}
+
+html:not(.theme-vt)::view-transition-old(rfq-page) {
+  animation: rfq-page-out 0.18s ease-in both;
+}
+
+html:not(.theme-vt)::view-transition-new(rfq-page) {
+  animation: rfq-page-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html:not(.theme-vt)::view-transition-group(rfq-title) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rfq-page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.995);
+  }
+}
+
+@keyframes rfq-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

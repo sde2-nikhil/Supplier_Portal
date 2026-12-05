@@ -16,14 +16,11 @@ import type {
   AccountTransactionType,
   StatementRow,
 } from "@/features/account-statement/types";
-import {
-  escapeCsvCell,
-  isValidIsoDate,
-  safeAmount,
-} from "@/features/account-statement/utils";
+import { isValidIsoDate, safeAmount } from "@/features/account-statement/utils";
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { useSupportTicketModal } from "@/hooks/useSupportTicketModal";
 import { cn } from "@/utils/cn";
+import { downloadCsv } from "@/utils/download.utils";
 import { formatCurrency, formatDate } from "@/utils/format.utils";
 import { useMemo, useState, type FC } from "react";
 
@@ -223,21 +220,10 @@ const AccountStatement: FC = () => {
       ["Currency", selectedCurrency],
     ];
 
-    const csv = rows
-      .map((row) => row.map(escapeCsvCell).join(","))
-      .join("\r\n");
-
-    const url = URL.createObjectURL(
-      new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
+    downloadCsv(
+      rows,
+      `account-statement-${fromDate || "start"}-${toDate || "end"}.csv`,
     );
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = `account-statement-${fromDate || "start"}-${toDate || "end"}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
   return (
