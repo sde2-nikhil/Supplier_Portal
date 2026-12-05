@@ -4,7 +4,6 @@ import type { BrandAccessStatus } from "@/features/brands/types";
 import type {
   BusinessProfileField,
   CreateBusinessProfileInput,
-  CurrencyCode,
   SettingsTab,
 } from "@/features/business-settings/types";
 
@@ -38,22 +37,6 @@ export const ACCESS_STATUS_BADGE: Record<
   approved: { tone: "success", label: "Approved" },
   rejected: { tone: "danger", label: "Rejected" },
 };
-
-export const CURRENCIES: readonly {
-  value: CurrencyCode;
-  label: string;
-  name: string;
-  symbol: string;
-}[] = [
-  {
-    value: "INR",
-    label: "INR · Indian Rupee",
-    name: "Indian Rupee",
-    symbol: "₹",
-  },
-  { value: "USD", label: "USD · US Dollar", name: "US Dollar", symbol: "$" },
-  { value: "EUR", label: "EUR · Euro", name: "Euro", symbol: "€" },
-];
 
 export const INITIAL_VALUES: CreateBusinessProfileInput = {
   name: "",

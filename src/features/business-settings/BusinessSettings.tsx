@@ -24,7 +24,6 @@ import CategoriesSection from "@/features/business-settings/components/Categorie
 import ProfileSection from "@/features/business-settings/components/ProfileSection";
 import TeamMembersSection from "@/features/business-settings/components/TeamMembersSection";
 import {
-  CURRENCIES,
   NOT_PROVIDED,
   SETTINGS_TABS,
 } from "@/features/business-settings/constants";
@@ -41,6 +40,7 @@ import {
 } from "@/features/business-settings/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useBusinessSettingsModal } from "@/hooks/useBusinessSettingsModal";
+import { CURRENCIES } from "@/utils/currency.utils";
 import { formatDate } from "@/utils/format.utils";
 import { type FC } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";

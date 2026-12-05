@@ -27,10 +27,7 @@ const BackButton: FC<BackButtonProps> = ({
       type="button"
       onClick={onBack ?? back.goBack}
       variant="secondary"
-      className={cn(
-        "group inline-flex h-10 max-w-full items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-secondary-text transition-colors hover-invert",
-        className,
-      )}
+      className={cn("group", className)}
     >
       <ArrowLeftIcon className="size-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5" />
       <span className="truncate">{text}</span>

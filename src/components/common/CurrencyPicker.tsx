@@ -1,6 +1,6 @@
-import { CURRENCIES } from "@/features/business-settings/constants";
-import type { CurrencyCode } from "@/features/business-settings/types";
+import type { CurrencyCode } from "@/types/currency.utils.types";
 import { cn } from "@/utils/cn";
+import { CURRENCIES } from "@/utils/currency.utils";
 import { type FC } from "react";
 
 interface CurrencyPickerProps {

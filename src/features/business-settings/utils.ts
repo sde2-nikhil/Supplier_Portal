@@ -1,6 +1,5 @@
 import type { SupplierAccount } from "@/features/auth/types";
 import {
-  CURRENCIES,
   FIELD_LIMITS,
   INITIAL_VALUES,
   NOT_PROVIDED,
@@ -14,6 +13,7 @@ import type {
 } from "@/features/business-settings/types";
 import { cn } from "@/utils/cn";
 import { COUNTRIES } from "@/utils/countries.utils";
+import { CURRENCIES } from "@/utils/currency.utils";
 
 export const isSettingsTab = (value: string | null): value is SettingsTab =>
   SETTINGS_TABS.some((tab) => tab.value === value);

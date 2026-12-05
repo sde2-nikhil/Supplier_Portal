@@ -1,4 +1,5 @@
 import type { SupplierAccount } from "@/features/auth/types";
+import type { CurrencyCode } from "@/types/currency.utils.types";
 import type { ComponentType, SVGProps } from "react";
 
 export type SettingsTab =
@@ -7,8 +8,6 @@ export type SettingsTab =
   | "bank-accounts"
   | "team-members"
   | "categories";
-
-export type CurrencyCode = "INR" | "USD" | "EUR";
 
 export interface BusinessProfile extends SupplierAccount {
   registrationIdentifier: string;
