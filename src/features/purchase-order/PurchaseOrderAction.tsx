@@ -1,7 +1,126 @@
-import React from "react";
+import EmptyState from "@/components/common/EmptyState";
+import RecordLockedState from "@/components/record/RecordLockedState";
+import RecordPage from "@/components/record/RecordPage";
+import RecordStateView from "@/components/record/RecordStateView";
+import { BagIcon } from "@/components/ui/icons";
+import { APP_ROUTES } from "@/constants/routes";
+import AcceptOrderForm from "@/features/purchase-order/components/forms/AcceptOrderForm";
+import ChangeRequestForm from "@/features/purchase-order/components/forms/ChangeRequestForm";
+import DeclineOrderForm from "@/features/purchase-order/components/forms/DeclineOrderForm";
+import InvoiceForm from "@/features/purchase-order/components/forms/InvoiceForm";
+import ShipmentNoticeForm from "@/features/purchase-order/components/forms/ShipmentNoticeForm";
+import PoPageHeader from "@/features/purchase-order/components/PoPageHeader";
+import { PO_ACTION_TITLES } from "@/features/purchase-order/constants";
+import type {
+  PoActionFormProps,
+  PoActionKey,
+} from "@/features/purchase-order/types";
+import {
+  getActionAvailability,
+  getNextPoDeadline,
+  getPoPermissions,
+  isPoActionKey,
+} from "@/features/purchase-order/utils";
+import { useNow } from "@/hooks/useNow";
+import { usePurchaseOrderDetails } from "@/hooks/usePurchaseOrderDetails";
+import { getPurchaseOrderDetailsPath } from "@/utils/routes";
+import { type FC } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 
-const PurchaseOrderAction = () => {
-  return <div>PurchaseOrderAction</div>;
+const FORMS: Record<PoActionKey, FC<PoActionFormProps>> = {
+  accept: AcceptOrderForm,
+  decline: DeclineOrderForm,
+  change: ChangeRequestForm,
+  shipment: ShipmentNoticeForm,
+  invoice: InvoiceForm,
+};
+
+const PurchaseOrderAction: FC = () => {
+  const { poId, action } = useParams();
+  const navigate = useNavigate();
+  const { state, retry, refresh } = usePurchaseOrderDetails(poId);
+  const po = state.status === "success" ? state.record : null;
+
+  const now = useNow(30_000, po ? getNextPoDeadline(po) : null);
+
+  const detailsPath = poId
+    ? getPurchaseOrderDetailsPath(poId)
+    : APP_ROUTES.purchaseOrders;
+
+  if (!isPoActionKey(action)) {
+    return (
+      <RecordPage>
+        <title>Page not found · Supplier Portal</title>
+        <EmptyState
+          icon={BagIcon}
+          title="This action doesn't exist"
+          description="The link may be incomplete. Open the order to see what you can do."
+          action={{ label: "Open the order", to: detailsPath }}
+        />
+      </RecordPage>
+    );
+  }
+
+  if (state.status !== "success") {
+    return (
+      <RecordStateView
+        state={state}
+        noun="Purchase order"
+        id={poId}
+        icon={BagIcon}
+        backTo={APP_ROUTES.purchaseOrders}
+        backLabel="Back to purchase orders"
+        onRetry={retry}
+      />
+    );
+  }
+
+  const record = state.record;
+  const permissions = getPoPermissions(record, now);
+  const availability = getActionAvailability(action, permissions);
+  const title = PO_ACTION_TITLES[action];
+  const Form = FORMS[action];
+
+  const goBack = () => navigate(detailsPath, { viewTransition: true });
+
+  return (
+    <RecordPage narrow>
+      <title>{`${title} · ${record.id} · Supplier Portal`}</title>
+
+      <PoPageHeader
+        po={record}
+        permissions={permissions}
+        now={now}
+        eyebrow={title}
+        backTo={detailsPath}
+        backLabel={`Back to ${record.id}`}
+      />
+
+      {availability.allowed ? (
+        <Form
+          key={`${record.id}-${action}`}
+          po={record}
+          permissions={permissions}
+          onCancel={goBack}
+          onReload={refresh}
+          onDone={(notice) =>
+            navigate(detailsPath, {
+              replace: true,
+              viewTransition: true,
+              state: { notice },
+            })
+          }
+        />
+      ) : (
+        <RecordLockedState
+          title={`${title} is not available`}
+          reason={availability.reason}
+          backTo={detailsPath}
+          backLabel={`Back to ${record.id}`}
+        />
+      )}
+    </RecordPage>
+  );
 };
 
 export default PurchaseOrderAction;
