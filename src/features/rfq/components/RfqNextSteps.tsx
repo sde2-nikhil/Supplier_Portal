@@ -1,4 +1,4 @@
-import RfqSectionCard from "@/features/rfq/components/RfqSectionCard";
+import RecordNextSteps from "@/components/record/RecordNextSteps";
 import type {
   RfqDisplayStatus,
   RfqItem,
@@ -60,18 +60,7 @@ interface RfqNextStepsProps {
 }
 
 const RfqNextSteps: FC<RfqNextStepsProps> = ({ permissions, delay }) => (
-  <RfqSectionCard title="What happens next" delay={delay}>
-    <ol className="space-y-3">
-      {STEPS[permissions.displayStatus].map((step, index) => (
-        <li key={step} className="flex gap-3 text-sm">
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-hover text-xs font-semibold text-foreground">
-            {index + 1}
-          </span>
-          <span className="pt-0.5 text-secondary-text">{step}</span>
-        </li>
-      ))}
-    </ol>
-  </RfqSectionCard>
+  <RecordNextSteps steps={STEPS[permissions.displayStatus]} delay={delay} />
 );
 
 export default RfqNextSteps;

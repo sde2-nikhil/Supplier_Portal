@@ -61,6 +61,8 @@ function nextShipmentId(): string {
   return `SHP-${year}-${String(maxNumber + 1).padStart(4, "0")}`;
 }
 
+export const getNextShipmentId = (): string => nextShipmentId();
+
 export const shipmentsService = {
   async getShipments(signal?: AbortSignal): Promise<Shipment[]> {
     if (signal?.aborted) throw signal.reason;
@@ -207,4 +209,13 @@ export const shipmentsService = {
         : item,
     );
   },
+};
+
+export const syncShipmentRecord = (shipment: Shipment): void => {
+  const exists = shipmentRecords.some((item) => item.id === shipment.id);
+  shipmentRecords = exists
+    ? shipmentRecords.map((item) =>
+        item.id === shipment.id ? { ...shipment } : item,
+      )
+    : [{ ...shipment }, ...shipmentRecords];
 };

@@ -8,14 +8,18 @@ import {
   calculateQuoteTotals,
   createActivity,
   getLatestRevision,
+  getOptionLabel,
   getRfqPermissions,
   normalizeQuote,
+  parseMoney,
   validateCreateRfq,
   validateQuote,
 } from "@/features/rfq/utils";
 import { RFQS_MOCK } from "@/mock/rfqs.mock";
+import { createPurchaseOrderFromRfq } from "@/features/purchase-order/purchaseOrders.service";
+import { PAYMENT_TERM_OPTIONS } from "@/features/rfq/constants";
 import type { UploadHandlers, UploadedFile } from "@/types/upload.types";
-import { DURATION, isoDateFromToday } from "@/utils/deadline.utils";
+import { isoDateFromToday } from "@/utils/deadline.utils";
 import { formatCurrency } from "@/utils/format.utils";
 import { simulateUpload } from "@/utils/upload.utils";
 
@@ -497,7 +501,35 @@ export const rfqService = {
             "The quotation validity has lapsed. Ask the supplier to extend it before awarding.",
           );
         }
-        const poId = `PO-${new Date().getFullYear()}-${String(Math.floor(Date.now() / DURATION.MINUTE) % 10000).padStart(4, "0")}`;
+        const quote = latest!.quote;
+        const unitPrice = parseMoney(quote.unitRate) ?? 0;
+        const po = createPurchaseOrderFromRfq({
+          rfqId: rfq.id,
+          product: rfq.productName || rfq.requirement,
+          quantity: rfq.quantity,
+          unit: rfq.unit,
+          currency: rfq.currency,
+          unitPrice,
+          taxRate: Number(quote.taxRate) || 0,
+          buyer: rfq.buyer,
+          deliveryDestination: rfq.deliveryDestination ?? "As per RFQ",
+          deliveryDate:
+            rfq.requiredBy && rfq.requiredBy > isoDateFromToday(3)
+              ? rfq.requiredBy
+              : isoDateFromToday(Math.max(7, Number(quote.leadTimeDays) || 14)),
+          paymentTerms: getOptionLabel(
+            PAYMENT_TERM_OPTIONS,
+            quote.paymentTerms,
+          ),
+          paymentTermDays:
+            quote.paymentTerms === "net_60"
+              ? 60
+              : quote.paymentTerms === "net_30"
+                ? 30
+                : 0,
+          documents: rfq.buyerAttachments,
+        });
+        const poId = po.id;
         saved = save(id, (r) => ({
           ...r,
           status: "awarded",

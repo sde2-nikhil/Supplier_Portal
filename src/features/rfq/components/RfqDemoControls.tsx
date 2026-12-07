@@ -1,5 +1,5 @@
-import Button from "@/components/ui/Button";
-import { WrenchIcon } from "@/components/ui/icons";
+import DemoControlsPanel from "@/components/record/DemoControlsPanel";
+import type { DemoAction } from "@/components/record/types";
 import type {
   DemoBuyerAction,
   RfqItem,
@@ -26,7 +26,7 @@ const RfqDemoControls: FC<RfqDemoControlsProps> = ({
   const waitingOnSupplier =
     rfq.status === "negotiation" && !rfq.counterOffer?.response;
 
-  const actions: { id: DemoBuyerAction; label: string; enabled: boolean }[] = [
+  const actions: DemoAction<DemoBuyerAction>[] = [
     {
       id: "review",
       label: "Start evaluation",
@@ -53,33 +53,11 @@ const RfqDemoControls: FC<RfqDemoControlsProps> = ({
   ];
 
   return (
-    <aside
-      aria-label="Demo buyer controls"
-      className="animate-fade-up rounded-2xl border border-dashed border-warning-border bg-warning-surface/40 p-4"
-    >
-      <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-        <WrenchIcon aria-hidden="true" className="size-4" />
-        Demo: act as the buyer
-      </p>
-      <p className="mt-1 text-xs text-secondary-text">
-        Simulates buyer-side events so you can walk through the full flow. Not
-        shown in production.
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {actions.map((action) => (
-          <Button
-            key={action.id}
-            variant="secondary"
-            className="h-9 px-3 text-xs"
-            disabled={!action.enabled || busyAction !== null}
-            loading={busyAction === action.id}
-            onClick={() => onAction(action.id)}
-          >
-            {action.label}
-          </Button>
-        ))}
-      </div>
-    </aside>
+    <DemoControlsPanel
+      actions={actions}
+      busyAction={busyAction}
+      onAction={onAction}
+    />
   );
 };
 

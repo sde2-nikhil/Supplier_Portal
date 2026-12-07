@@ -48,6 +48,18 @@ const APP_PAGES: AppPage[] = [
     load: () => import("@/features/purchase-order/PurchaseOrder"),
   },
   {
+    path: APP_ROUTES.purchaseOrderCreate,
+    load: () => import("@/features/purchase-order/CreatePurchaseOrder"),
+  },
+  {
+    path: APP_ROUTES.purchaseOrderDetails,
+    load: () => import("@/features/purchase-order/PurchaseOrderDetails"),
+  },
+  {
+    path: APP_ROUTES.purchaseOrderAction,
+    load: () => import("@/features/purchase-order/PurchaseOrderAction"),
+  },
+  {
     path: APP_ROUTES.shipments,
     load: () => import("@/features/shipment/Shipments"),
   },

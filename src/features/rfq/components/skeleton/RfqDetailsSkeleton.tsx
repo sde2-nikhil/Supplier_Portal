@@ -1,21 +1,8 @@
-import Skeleton from "@/components/skeleton/Skeleton";
+import RecordDetailsSkeleton from "@/components/record/RecordDetailsSkeleton";
 import { type FC } from "react";
 
 const RfqDetailsSkeleton: FC = () => (
-  <div className="space-y-6" aria-busy="true" aria-label="Loading RFQ">
-    <Skeleton className="h-10 w-36" />
-    <div className="space-y-3">
-      <Skeleton className="h-4 w-40" />
-      <Skeleton className="h-9 w-3/4 max-w-xl" />
-      <Skeleton className="h-4 w-1/2 max-w-sm" />
-    </div>
-    <Skeleton className="h-28 w-full rounded-2xl" />
-    <Skeleton className="h-16 w-full rounded-2xl" />
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <Skeleton className="h-80 rounded-2xl" />
-      <Skeleton className="h-80 rounded-2xl" />
-    </div>
-  </div>
+  <RecordDetailsSkeleton label="Loading RFQ" />
 );
 
 export default RfqDetailsSkeleton;
