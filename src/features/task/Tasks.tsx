@@ -10,22 +10,18 @@ import { type FC } from "react";
 import { ClipboardIcon } from "@/components/ui/icons";
 import EmptyState from "@/components/common/EmptyState";
 import type { TaskItem } from "@/features/task/types";
-import { usePurchaseOrderModal } from "@/hooks/usePurchaseOrderModal";
-import { useDashboard } from "@/hooks/useDashboard";
 import { useNavigate } from "react-router-dom";
 import { invoicesService } from "@/features/invoice/invoices.service";
 import { PURCHASE_ORDERS_MOCK } from "@/mock/purchase-orders.mock";
 import { APP_ROUTES } from "@/constants/routes";
 import { useInvoiceModal } from "@/hooks/useInvoiceModal";
-import { getRfqDetailsPath } from "@/utils/routes";
+import { getPurchaseOrderDetailsPath, getRfqDetailsPath } from "@/utils/routes";
 
 const ERROR_MESSAGE =
   "We couldn't load your tasks. Check your connection and try again.";
 
 const Tasks: FC = () => {
   const { state, retry } = useAsyncData(tasksService.getTasks, ERROR_MESSAGE);
-  const { state: dashboardState } = useDashboard();
-  const { openPurchaseOrder } = usePurchaseOrderModal();
   const { openInvoiceModal } = useInvoiceModal();
   const navigate = useNavigate();
 
@@ -36,16 +32,10 @@ const Tasks: FC = () => {
     }
 
     if (item.kind === "order" && item.referenceId) {
-      if (dashboardState.status === "success") {
-        const order = dashboardState.data.orders.find(
-          (candidate) => candidate.id === item.referenceId,
-        );
-
-        if (order) {
-          openPurchaseOrder(order);
-          return;
-        }
-      }
+      navigate(getPurchaseOrderDetailsPath(item.referenceId), {
+        viewTransition: true,
+      });
+      return;
     }
 
     if (item.kind === "invoice" && item.referenceId) {

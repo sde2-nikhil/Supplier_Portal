@@ -11,42 +11,39 @@ import { useAuth } from "@/hooks/useAuth";
 import { useDashboard } from "@/hooks/useDashboard";
 import { type FC } from "react";
 import HelpBanner from "@/components/common/HelpBanner";
-import type { AttentionItem } from "@/features/dashboard/types";
-import { usePurchaseOrderModal } from "@/hooks/usePurchaseOrderModal";
+import type {
+  AttentionItem,
+  PurchaseOrderRow,
+} from "@/features/dashboard/types";
 import { useNavigate } from "react-router-dom";
 import { useInvoiceModal } from "@/hooks/useInvoiceModal";
 import { invoicesService } from "@/features/invoice/invoices.service";
 import { PURCHASE_ORDERS_MOCK } from "@/mock/purchase-orders.mock";
 import { APP_ROUTES } from "@/constants/routes";
-import { getRfqDetailsPath } from "@/utils/routes";
+import { getPurchaseOrderDetailsPath, getRfqDetailsPath } from "@/utils/routes";
 
 const Dashboard: FC = () => {
   const { session } = useAuth();
   const { state, retry } = useDashboard();
-  const { openPurchaseOrder } = usePurchaseOrderModal();
   const { openInvoiceModal } = useInvoiceModal();
   const navigate = useNavigate();
 
   if (!session) return null;
 
-  const handleAttentionAction = async (item: AttentionItem) => {
-    if (
-      item.kind === "order" &&
-      item.referenceId &&
-      state.status === "success"
-    ) {
-      const order = state.data.orders.find(
-        (candidate) => candidate.id === item.referenceId,
-      );
+  const openPurchaseOrder = (order: PurchaseOrderRow) =>
+    navigate(getPurchaseOrderDetailsPath(order.id), { viewTransition: true });
 
-      if (order) {
-        openPurchaseOrder(order);
-        return;
-      }
+  const handleAttentionAction = async (item: AttentionItem) => {
+    if (item.kind === "order" && item.referenceId) {
+      navigate(getPurchaseOrderDetailsPath(item.referenceId), {
+        viewTransition: true,
+      });
+      return;
     }
 
     if (item.kind === "quote" && item.referenceId) {
       navigate(getRfqDetailsPath(item.referenceId), { viewTransition: true });
+      return;
     }
 
     if (item.kind === "invoice" && item.referenceId) {

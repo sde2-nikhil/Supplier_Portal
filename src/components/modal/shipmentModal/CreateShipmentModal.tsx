@@ -6,7 +6,6 @@ import DatePicker from "@/components/ui/DatePicker";
 import FileUploadField from "@/components/ui/FileUploadField";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TextField from "@/components/ui/TextField";
-import { transportOptions } from "@/components/modal/PurchaseOrderModal/constants";
 import type { FilterOption } from "@/components/ui/FilterSelect";
 import type {
   CreateShipmentInput,
@@ -29,6 +28,7 @@ import type { CreateShipmentModalProps } from "@/components/modal/shipmentModal/
 import PageNotice from "@/components/common/PageNotice";
 import FieldLabel from "@/components/common/FieldLabel";
 import { BUS_GRID, STACK } from "@/components/modal/constants";
+import { TRANSPORT_OPTIONS } from "@/features/purchase-order/constants";
 
 const CreateShipmentModal: FC<CreateShipmentModalProps> = ({
   onClose,
@@ -322,7 +322,7 @@ const CreateShipmentModal: FC<CreateShipmentModalProps> = ({
                       <FilterSelect
                         value={transportMode}
                         onChange={setTransportMode}
-                        options={transportOptions}
+                        options={TRANSPORT_OPTIONS}
                         label="Transport mode"
                         isIcon={false}
                         disabled={busy}

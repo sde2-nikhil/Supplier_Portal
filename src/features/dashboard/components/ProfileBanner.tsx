@@ -25,15 +25,15 @@ const ProfileBanner: FC<ProfileBannerProps> = ({ verified }) => {
         </strong>
         <span className="text-secondary-text">
           {verified
-            ? "You’re ready to do business with ARB."
-            : "We’ll let you know once it’s verified."}
+            ? "You're ready to do business with ARB."
+            : "We'll let you know once it's verified."}
         </span>
       </p>
       <Link
         to={APP_ROUTES.settings}
         className="inline-flex items-center gap-1.5 font-medium text-foreground hover:underline"
       >
-        View profile
+        View
         <ArrowRightIcon className="size-4" />
       </Link>
     </div>
