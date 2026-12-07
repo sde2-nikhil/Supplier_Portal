@@ -327,7 +327,7 @@ const Rfqs: FC = () => {
                 renderAction={(row) => {
                   const action = getPrimaryAction(row);
                   return (
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-2 md:ml-auto md:grid md:w-50 md:grid-cols-[40px_152px] md:items-center md:justify-end">
                       <DownloadButton
                         iconOnly
                         label={`Download ${row.rfq.id}`}
