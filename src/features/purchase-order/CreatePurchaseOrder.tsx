@@ -8,7 +8,7 @@ import RecordPage from "@/components/record/RecordPage";
 import RecordSectionCard from "@/components/record/RecordSectionCard";
 import DatePicker from "@/components/ui/DatePicker";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { PlusIcon, WrenchIcon } from "@/components/ui/icons";
+import { PlusIcon, WrenchIcon } from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";
 import { APP_ROUTES } from "@/constants/routes";

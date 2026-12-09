@@ -1,7 +1,7 @@
 import PageNotice from "@/components/common/PageNotice";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { ArrowRightIcon, BankIcon, ShieldIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, BankIcon, ShieldIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import { type FC } from "react";
 

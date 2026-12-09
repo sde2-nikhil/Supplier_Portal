@@ -3,7 +3,6 @@ import RecordHeroNote from "@/components/record/RecordHeroNote";
 import RecordStatusHero from "@/components/record/RecordStatusHero";
 import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
-import { ArrowRightIcon } from "@/components/ui/icons";
 import type {
   PoPermissions,
   PurchaseOrderItem,
@@ -14,8 +13,13 @@ import {
 } from "@/features/purchase-order/utils";
 import { formatIstDateTime } from "@/utils/deadline.utils";
 import { formatCurrency, formatDate } from "@/utils/format.utils";
-import { getPurchaseOrderActionPath } from "@/utils/routes";
+import {
+  getInvoiceCreatePath,
+  getPurchaseOrderActionPath,
+  getShipmentCreatePath,
+} from "@/utils/routes";
 import { type FC } from "react";
+import Arrow from "@/components/icons/Arrow";
 
 interface PoStatusHeroProps {
   po: PurchaseOrderItem;
@@ -25,10 +29,6 @@ interface PoStatusHeroProps {
   onSendReminder: () => void;
   onScrollTo: (sectionId: string) => void;
 }
-
-const Arrow = () => (
-  <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
-);
 
 const PoStatusHero: FC<PoStatusHeroProps> = ({
   po,
@@ -91,7 +91,11 @@ const PoStatusHero: FC<PoStatusHeroProps> = ({
           )}
 
           {p.canCreateShipment && (
-            <ButtonLink to={path("shipment")} viewTransition className="group">
+            <ButtonLink
+              to={getShipmentCreatePath(po.id)}
+              viewTransition
+              className="group"
+            >
               Create shipment
               <Arrow />
             </ButtonLink>
@@ -118,7 +122,11 @@ const PoStatusHero: FC<PoStatusHeroProps> = ({
           )}
 
           {p.canSubmitInvoice && (
-            <ButtonLink to={path("invoice")} viewTransition className="group">
+            <ButtonLink
+              to={getInvoiceCreatePath(po.id)}
+              viewTransition
+              className="group"
+            >
               Submit invoice
               <Arrow />
             </ButtonLink>
@@ -179,6 +187,12 @@ const PoStatusHero: FC<PoStatusHeroProps> = ({
           Invoice {po.invoice.number} was returned: {po.invoice.rejectionReason}
         </RecordHeroNote>
       )}
+      {po.invoice?.status === "withdrawn" &&
+        po.status === "invoice_pending" && (
+          <RecordHeroNote>
+            You withdrew invoice {po.invoice.number}. Submit a corrected one.
+          </RecordHeroNote>
+        )}
       {p.canSubmitInvoice && (
         <RecordHeroNote>
           Invoice up to {formatCurrency(p.billableAmount, po.currency)} by{" "}

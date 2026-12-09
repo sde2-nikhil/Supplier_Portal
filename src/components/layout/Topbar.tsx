@@ -4,7 +4,7 @@ import { PAGE_GUTTER } from "@/components/layout/layout";
 import NotificationBell from "@/components/layout/NotificationBell";
 import ScreenSearch from "@/components/layout/ScreenSearch";
 import Avatar from "@/components/ui/Avatar";
-import { ChevronRightIcon, MenuIcon } from "@/components/ui/icons";
+import { ChevronRightIcon, MenuIcon } from "@/assets/icons/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import { IMAGE_STORAGE_KEYS } from "@/constants/storage.keys";
 import { useAuth } from "@/hooks/useAuth";

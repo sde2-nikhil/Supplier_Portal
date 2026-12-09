@@ -2,7 +2,7 @@ import {
   ArrowUpRightIcon,
   CheckCircleIcon,
   ChevronRightIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import {
   ICONS,
   WORKSPACE_ITEMS,

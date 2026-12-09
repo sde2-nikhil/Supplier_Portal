@@ -1,6 +1,6 @@
 import { PAGE_GUTTER } from "@/components/layout/layout";
 import SupplierSwitcher from "@/components/layout/SupplierSwitcher";
-import { BuildingIcon } from "@/components/ui/icons";
+import { BuildingIcon } from "@/assets/icons/icons";
 import { SAMPLE_SUPPLIER_LABEL } from "@/constants/app";
 import { useAuth } from "@/hooks/useAuth";
 import { type FC } from "react";

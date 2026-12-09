@@ -1,5 +1,5 @@
 import BusinessLogo from "@/components/common/BusinessLogo";
-import { ChevronRightIcon } from "@/components/ui/icons";
+import { ChevronRightIcon } from "@/assets/icons/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import { useAuth } from "@/hooks/useAuth";
 import { type FC } from "react";

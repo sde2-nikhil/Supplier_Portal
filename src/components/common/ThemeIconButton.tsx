@@ -1,4 +1,4 @@
-import { MoonIcon, SunIcon } from "@/components/ui/icons";
+import { MoonIcon, SunIcon } from "@/assets/icons/icons";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/utils/cn";
 import { type FC } from "react";

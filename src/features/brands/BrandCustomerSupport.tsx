@@ -14,7 +14,7 @@ import Button from "@/components/ui/Button";
 import type { FilterOption } from "@/components/ui/FilterSelect";
 import FilterSelect from "@/components/ui/FilterSelect";
 import IconButton from "@/components/ui/IconButton";
-import { ChatIcon, ChevronRightIcon, PlusIcon } from "@/components/ui/icons";
+import { ChatIcon, ChevronRightIcon, PlusIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import {
   ERROR_MESSAGE_SUPPORT,

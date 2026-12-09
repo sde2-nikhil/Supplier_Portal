@@ -6,7 +6,7 @@ import {
   CalendarIcon,
   GlobeIcon,
   WalletIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import ProfileField from "@/features/business-settings/components/ProfileField";
 import type {

@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import { GridViewIcon, ListViewIcon } from "@/components/ui/icons";
+import { GridViewIcon, ListViewIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import { type FC } from "react";
 

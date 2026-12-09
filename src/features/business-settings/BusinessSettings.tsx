@@ -13,7 +13,7 @@ import {
   MailIcon,
   ShieldIcon,
   WalletIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import { IMAGE_STORAGE_KEYS } from "@/constants/storage.keys";
 import { isBrandAccessDeniedState } from "@/features/brands/brand.service";
 import { businessSerivce } from "@/features/business-settings/business.service";

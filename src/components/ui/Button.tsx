@@ -1,7 +1,7 @@
 import type { ComponentProps, FC } from "react";
 import type { Size, Variant } from "@/components/ui/types";
 import { cn } from "@/utils/cn";
-import { SpinnerIcon } from "@/components/ui/icons";
+import { SpinnerIcon } from "@/assets/icons/icons";
 
 interface ButtonProps extends ComponentProps<"button"> {
   variant?: Variant;

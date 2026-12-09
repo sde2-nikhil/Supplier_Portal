@@ -1,4 +1,4 @@
-import { CloseIcon, SearchIcon } from "@/components/ui/icons";
+import { CloseIcon, SearchIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import {
   useImperativeHandle,

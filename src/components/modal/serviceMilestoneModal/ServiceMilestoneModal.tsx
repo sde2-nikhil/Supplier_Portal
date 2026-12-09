@@ -7,7 +7,7 @@ import FileUploadField from "@/components/ui/FileUploadField";
 import TextAreaField from "@/components/ui/TextAreaField";
 import type { ServiceMilestoneSubmission } from "@/features/service-milestone/types";
 import { serviceMilestonesService } from "@/features/service-milestone/serviceMilestones.service";
-import { CheckCircleIcon } from "@/components/ui/icons";
+import { CheckCircleIcon } from "@/assets/icons/icons";
 import { formatCurrency, formatDate } from "@/utils/format.utils";
 import { getTodayIsoDate, isValidIsoDate } from "@/utils/datePicker.utils";
 import {

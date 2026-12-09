@@ -2,7 +2,7 @@ import type { ResponsiveColumn } from "@/components/common/ResponsiveDataTable";
 import ResponsiveDataTable from "@/components/common/ResponsiveDataTable";
 import Badge from "@/components/ui/Badge";
 import IconButton from "@/components/ui/IconButton";
-import { ChevronRightIcon } from "@/components/ui/icons";
+import { ChevronRightIcon } from "@/assets/icons/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import SectionCard from "@/features/dashboard/components/SectionCard";
 import type { PurchaseOrderRow } from "@/features/dashboard/types";

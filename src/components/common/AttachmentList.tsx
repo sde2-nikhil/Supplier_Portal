@@ -1,5 +1,5 @@
 import DownloadButton from "@/components/common/DownloadButton";
-import { DocumentIcon, TrashIcon } from "@/components/ui/icons";
+import { DocumentIcon, TrashIcon } from "@/assets/icons/icons";
 import type { UploadedFile } from "@/types/upload.types";
 import { cn } from "@/utils/cn";
 import { formatBytes } from "@/utils/file.utils";

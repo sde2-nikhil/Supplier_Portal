@@ -1,4 +1,4 @@
-import { CubeIcon } from "@/components/ui/icons";
+import { CubeIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import { type FC } from "react";
 

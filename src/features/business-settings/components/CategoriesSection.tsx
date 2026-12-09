@@ -1,7 +1,7 @@
 import PageNotice from "@/components/common/PageNotice";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { ShieldIcon } from "@/components/ui/icons";
+import { ShieldIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import { APP_ROUTES } from "@/constants/routes";
 import { brandService } from "@/features/brands/brand.service";

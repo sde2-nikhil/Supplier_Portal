@@ -2,7 +2,7 @@ import AttachmentList from "@/components/common/AttachmentList";
 import DownloadButton from "@/components/common/DownloadButton";
 import RecordFacts from "@/components/record/RecordFacts";
 import RecordSectionCard from "@/components/record/RecordSectionCard";
-import { CubeIcon } from "@/components/ui/icons";
+import { CubeIcon } from "@/assets/icons/icons";
 import TextLink from "@/components/ui/TextLink";
 import type { PurchaseOrderItem } from "@/features/purchase-order/types";
 import {

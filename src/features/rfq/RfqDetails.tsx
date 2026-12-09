@@ -5,7 +5,7 @@ import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
 import ConfirmDialog from "@/components/modal/common/ConfirmDialog";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
-import { CheckCircleIcon, DocumentIcon } from "@/components/ui/icons";
+import { CheckCircleIcon, DocumentIcon } from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import { APP_ROUTES } from "@/constants/routes";
 import RfqActivityCard from "@/features/rfq/components/RfqActivityCard";

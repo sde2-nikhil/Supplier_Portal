@@ -1,6 +1,6 @@
 import RecordSectionCard from "@/components/record/RecordSectionCard";
 import ButtonLink from "@/components/ui/ButtonLink";
-import { ArrowLeftIcon, LockIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, LockIcon } from "@/assets/icons/icons";
 import { type FC } from "react";
 
 interface RecordLockedStateProps {

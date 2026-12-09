@@ -4,7 +4,8 @@ import RecordFacts from "@/components/record/RecordFacts";
 import RecordSectionCard from "@/components/record/RecordSectionCard";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { ReturnIcon, ReceiptIcon } from "@/components/ui/icons";
+import ButtonLink from "@/components/ui/ButtonLink";
+import { ReturnIcon, ReceiptIcon } from "@/assets/icons/icons";
 import type {
   PoPermissions,
   PurchaseOrderItem,
@@ -22,7 +23,9 @@ import {
   formatDate,
   formatQuantity,
 } from "@/utils/format.utils";
+import { getInvoiceDetailsPath } from "@/utils/routes";
 import { type FC } from "react";
+import { toInvoiceId } from "@/features/invoice/utils";
 
 interface PoSettlementCardProps {
   po: PurchaseOrderItem;
@@ -37,6 +40,7 @@ const INVOICE_BADGE = {
   submitted: { label: "Under review", tone: "info" },
   approved: { label: "Approved", tone: "success" },
   rejected: { label: "Returned", tone: "danger" },
+  withdrawn: { label: "Withdrawn", tone: "neutral" },
 } as const;
 
 const PoSettlementCard: FC<PoSettlementCardProps> = ({
@@ -149,10 +153,19 @@ const PoSettlementCard: FC<PoSettlementCardProps> = ({
                   {INVOICE_BADGE[invoice.status].label}
                 </Badge>
               </h3>
-              <DownloadButton
-                label="Invoice"
-                onDownload={() => downloadInvoiceCopy(po)}
-              />
+              <div className="flex gap-2">
+                <DownloadButton
+                  label="Invoice"
+                  onDownload={() => downloadInvoiceCopy(po)}
+                />
+                <ButtonLink
+                  to={getInvoiceDetailsPath(toInvoiceId(po.id))}
+                  variant="secondary"
+                  viewTransition
+                >
+                  Open invoice
+                </ButtonLink>
+              </div>
             </div>
             <RecordFacts
               className="mt-3"

@@ -4,7 +4,7 @@ import RecordFormShell from "@/components/record/RecordFormShell";
 import RecordSectionCard from "@/components/record/RecordSectionCard";
 import Button from "@/components/ui/Button";
 import DatePicker from "@/components/ui/DatePicker";
-import { ReceiptIcon } from "@/components/ui/icons";
+import { ReceiptIcon } from "@/assets/icons/icons";
 import TextField from "@/components/ui/TextField";
 import { PO_DOCUMENT_RULES } from "@/features/purchase-order/constants";
 import { purchaseOrdersService } from "@/features/purchase-order/purchaseOrders.service";

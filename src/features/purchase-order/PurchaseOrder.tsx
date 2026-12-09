@@ -10,7 +10,7 @@ import {
   BagIcon,
   ClockIcon,
   PlusIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import { purchaseOrdersService } from "@/features/purchase-order/purchaseOrders.service";
 import { useAsyncData } from "@/hooks/useAsyncData";

@@ -9,7 +9,7 @@ import {
   SUPPORT_STATUS_PRESENTATION,
 } from "@/components/modal/supportModal/constants";
 import type { SupportConversationModalProps } from "@/components/modal/supportModal/types";
-import { SendIcon } from "@/components/ui/icons";
+import { SendIcon } from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import { cn } from "@/utils/cn";
 import { useId, useState, type FC, type SyntheticEvent } from "react";

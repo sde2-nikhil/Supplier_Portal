@@ -4,7 +4,7 @@ import RecordFormShell from "@/components/record/RecordFormShell";
 import RecordSectionCard from "@/components/record/RecordSectionCard";
 import Checkbox from "@/components/ui/Checkbox";
 import DatePicker from "@/components/ui/DatePicker";
-import { CheckMarkIcon } from "@/components/ui/icons";
+import { CheckMarkIcon } from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import {
   PO_DOCUMENT_RULES,

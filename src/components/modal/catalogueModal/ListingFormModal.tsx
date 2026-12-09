@@ -15,7 +15,7 @@ import ModalFormShell from "@/components/modal/ModalFormShell";
 import ModalLayout from "@/components/modal/ModalLayout";
 import FileUploadField from "@/components/ui/FileUploadField";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";
 import {

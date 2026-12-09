@@ -4,7 +4,7 @@ import RecordFormShell from "@/components/record/RecordFormShell";
 import RecordSectionCard from "@/components/record/RecordSectionCard";
 import DatePicker from "@/components/ui/DatePicker";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { ClockIcon, SendIcon } from "@/components/ui/icons";
+import { ClockIcon, SendIcon } from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";
 import {

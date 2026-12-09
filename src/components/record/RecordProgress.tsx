@@ -1,4 +1,4 @@
-import { CheckMarkIcon, CloseIcon } from "@/components/ui/icons";
+import { CheckMarkIcon, CloseIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import { type FC } from "react";
 

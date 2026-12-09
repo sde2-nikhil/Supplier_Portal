@@ -5,7 +5,7 @@ import {
   BagIcon,
   CheckCircleIcon,
   DocumentIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import SectionCard from "@/features/dashboard/components/SectionCard";
 import type { AttentionItem, AttentionKind } from "@/features/dashboard/types";

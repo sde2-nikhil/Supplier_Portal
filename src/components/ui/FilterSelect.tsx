@@ -1,4 +1,4 @@
-import { SettingsIcon } from "@/components/ui/icons";
+import { SettingsIcon } from "@/assets/icons/icons";
 import PopupSelect from "@/components/ui/PopupSelect";
 import SelectChevron from "@/components/ui/SelectChevron";
 import { cn } from "@/utils/cn";

@@ -1,7 +1,7 @@
 import DeadlineChip from "@/components/common/DeadlineChip";
 import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
-import { ChatIcon } from "@/components/ui/icons";
+import { ChatIcon } from "@/assets/icons/icons";
 import RfqSectionCard from "@/features/rfq/components/RfqSectionCard";
 import type { RfqItem, RfqPermissions } from "@/features/rfq/types";
 import { calculateQuoteTotals, getLatestRevision } from "@/features/rfq/utils";

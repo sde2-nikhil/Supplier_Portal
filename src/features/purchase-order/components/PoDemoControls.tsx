@@ -37,7 +37,7 @@ const PoDemoControls: FC<PoDemoControlsProps> = ({
       id: "cancel",
       label: "Cancel order",
       enabled:
-        po.shipments.length === 0 &&
+        po.shipments.every((item) => item.status === "cancelled") &&
         ["awaiting_acceptance", "change_requested", "in_progress"].includes(s),
     },
     {

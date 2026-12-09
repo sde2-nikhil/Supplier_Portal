@@ -4,7 +4,7 @@ import PageNotice from "@/components/common/PageNotice";
 import type { ResponsiveColumn } from "@/components/common/ResponsiveDataTable";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
 import Button from "@/components/ui/Button";
-import { ClockIcon, DownloadIcon } from "@/components/ui/icons";
+import { ClockIcon, DownloadIcon } from "@/assets/icons/icons";
 import { accountStatementService } from "@/features/account-statement/accountStatement.service";
 import InvalidDateTransactionsNotice from "@/features/account-statement/components/InvalidDateTransactionsNotice";
 import LatestPaymentCard from "@/features/account-statement/components/LatestPaymentCard";

@@ -10,7 +10,7 @@ import Button from "@/components/ui/Button";
 import DatePicker from "@/components/ui/DatePicker";
 import type { FilterOption } from "@/components/ui/FilterSelect";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { CubeIcon, DocumentIcon, DownloadIcon } from "@/components/ui/icons";
+import { CubeIcon, DocumentIcon, DownloadIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import { brandService } from "@/features/brands/brand.service";
 import { ERROR_MESSAGE, STATUS_OPTIONS } from "@/features/brands/constants";

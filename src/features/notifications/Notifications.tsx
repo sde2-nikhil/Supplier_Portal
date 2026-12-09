@@ -3,7 +3,7 @@ import Button from "@/components/ui/Button";
 import EmptyState from "@/components/common/EmptyState";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
 import Panel from "@/components/ui/Panel";
-import { BellIcon } from "@/components/ui/icons";
+import { BellIcon } from "@/assets/icons/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import { useNotifications } from "@/hooks/useNotifications";
 import { getActivityRoute } from "@/features/dashboard/utils";

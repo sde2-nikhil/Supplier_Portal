@@ -1,6 +1,6 @@
 import PageHeader from "@/components/common/PageHeader";
 import ButtonLink from "@/components/ui/ButtonLink";
-import { ArrowUpRightIcon } from "@/components/ui/icons";
+import { ArrowUpRightIcon } from "@/assets/icons/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import { getFirstName, getGreeting } from "@/utils/format.utils";
 import { useState, type FC } from "react";

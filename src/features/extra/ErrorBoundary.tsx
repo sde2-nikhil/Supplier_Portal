@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import { RefreshCw, TriangleAlert } from "@/components/ui/icons";
+import { RefreshCw, TriangleAlert } from "@/assets/icons/icons";
 import { ROUTES } from "@/constants/routes";
 import StatusScreen from "@/features/extra/StatusScreen";
 import { isChunkLoadError, toError } from "@/utils/errors";

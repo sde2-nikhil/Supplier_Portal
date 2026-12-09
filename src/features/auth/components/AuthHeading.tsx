@@ -1,5 +1,5 @@
 import type { BackButtonConfig } from "@/app/types";
-import { ArrowLeftIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon } from "@/assets/icons/icons";
 import { useAuthBack } from "@/hooks/useAuthBack";
 import { type FC, type ReactNode } from "react";
 import { Link } from "react-router-dom";

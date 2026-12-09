@@ -1,4 +1,12 @@
+import {
+  AlertIcon,
+  ArrowRightIcon,
+  ChevronRightIcon,
+  PlusIcon,
+  ReceiptIcon,
+} from "@/assets/icons/icons";
 import ActionBanner from "@/components/common/ActionBanner";
+import DownloadButton from "@/components/common/DownloadButton";
 import EmptyState from "@/components/common/EmptyState";
 import ErrorState from "@/components/common/ErrorState";
 import PageHeader from "@/components/common/PageHeader";
@@ -6,74 +14,52 @@ import type { ResponsiveColumn } from "@/components/common/ResponsiveDataTable";
 import ResponsiveDataTable from "@/components/common/ResponsiveDataTable";
 import SearchFilterToolbar from "@/components/common/SearchFilterToolbar";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
+import SummaryStrip from "@/components/record/SummaryStrip";
+import type { SummaryItem } from "@/components/record/types";
 import ResponsiveTableSkeleton from "@/components/skeleton/ResponsiveTableSkeleton";
-import Badge from "@/components/ui/Badge";
-import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
-import type { FilterOption } from "@/components/ui/FilterSelect";
-import IconButton from "@/components/ui/IconButton";
-import {
-  AlertIcon,
-  ArrowRightIcon,
-  ChevronRightIcon,
-  PlusIcon,
-  ReceiptIcon,
-} from "@/components/ui/icons";
 import Panel from "@/components/ui/Panel";
 import { APP_ROUTES } from "@/constants/routes";
+import InvoiceStatusBadge from "@/features/invoice/components/InvoiceStatusBadge";
+import { INVOICE_FILTER_OPTIONS } from "@/features/invoice/constants";
 import { invoicesService } from "@/features/invoice/invoices.service";
-import type {
-  InvoiceDocumentUpdateInput,
-  InvoiceFilter,
-  InvoiceStatus,
-  InvoiceSubmissionInput,
-  SupplierInvoice,
-} from "@/features/invoice/types";
+import type { InvoiceFilter, InvoiceView } from "@/features/invoice/types";
+import {
+  exportInvoicesCsv,
+  matchesInvoiceSearch,
+} from "@/features/invoice/utils";
+import { getPoPermissions } from "@/features/purchase-order/utils";
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { useInvoiceModal } from "@/hooks/useInvoiceModal";
-import { PURCHASE_ORDERS_MOCK } from "@/mock/purchase-orders.mock";
 import { cn } from "@/utils/cn";
+import { formatIstDateTime } from "@/utils/deadline.utils";
 import { formatCurrency, formatDate } from "@/utils/format.utils";
-import { useMemo, useState, type FC } from "react";
-import { useNavigate } from "react-router-dom";
+import { getInvoiceCreatePath, getInvoiceDetailsPath } from "@/utils/routes";
+import { useMemo, type FC } from "react";
+import { useSearchParams } from "react-router-dom";
 
 const ERROR_MESSAGE =
   "We couldn't load invoices. Check your connection and try again.";
 
-const FILTER_OPTIONS = [
-  { value: "all", label: "All" },
-  { value: "correction_required", label: "Correction required" },
-  { value: "under_review", label: "Under review" },
-  { value: "partially_paid", label: "Partially paid" },
-  { value: "paid", label: "Paid" },
-] as const satisfies readonly FilterOption<InvoiceFilter>[];
+const isFilter = (value: string | null): value is InvoiceFilter =>
+  INVOICE_FILTER_OPTIONS.some((option) => option.value === value);
 
-const STATUS_PRESENTATION: Record<
-  InvoiceStatus,
-  { label: string; tone: "danger" | "info" | "success" }
-> = {
-  correction_required: { label: "Correction required", tone: "danger" },
-  under_review: { label: "Under review", tone: "info" },
-  partially_paid: { label: "Partially paid", tone: "info" },
-  paid: { label: "Paid", tone: "success" },
-};
-
-const getInvoiceName = (invoice: SupplierInvoice) =>
-  invoice.supplierInvoiceNumber?.trim() || "Invoice number unavailable";
+const isOverdue = (view: InvoiceView) =>
+  view.status === "payment_scheduled" &&
+  getPoPermissions(view.po).paymentOverdue;
 
 const columns: readonly [
-  ResponsiveColumn<SupplierInvoice>,
-  ...ResponsiveColumn<SupplierInvoice>[],
+  ResponsiveColumn<InvoiceView>,
+  ...ResponsiveColumn<InvoiceView>[],
 ] = [
   {
-    key: "supplier-invoice",
-    header: "Supplier invoice",
-    render: (invoice) => (
+    key: "invoice",
+    header: "Invoice",
+    render: (view) => (
       <div className="min-w-0">
-        <p className="font-medium text-foreground">{getInvoiceName(invoice)}</p>
-        <p className="mt-1 text-xs text-secondary-text">
-          {invoice.id?.trim() || "Invoice ID unavailable"}
+        <p className="font-medium text-foreground">{view.invoice.number}</p>
+        <p className="mt-1 truncate text-xs text-secondary-text">
+          {view.po.product}
         </p>
       </div>
     ),
@@ -81,93 +67,110 @@ const columns: readonly [
   {
     key: "purchase-order",
     header: "Purchase order",
-    render: (invoice) => invoice.purchaseOrderId?.trim() || "—",
+    render: (view) => view.po.id,
   },
   {
-    key: "invoice-date",
+    key: "date",
     header: "Invoice date",
-    render: (invoice) => formatDate(invoice.invoiceDate),
+    render: (view) => formatDate(view.invoice.date),
   },
   {
     key: "amount",
-    header: "Invoice amount",
+    header: "Amount",
     cellClassName: "tabular-nums",
-    render: (invoice) =>
-      formatCurrency(invoice.amount, invoice.currency || "USD"),
+    render: (view) => formatCurrency(view.invoice.amount, view.po.currency),
+  },
+  {
+    key: "payment",
+    header: "Payment",
+    render: (view) =>
+      view.po.payment?.paidAt
+        ? `Paid ${formatDate(view.po.payment.paidAt)}`
+        : view.po.payment
+          ? `Due ${formatDate(view.po.payment.dueDate)}`
+          : "—",
   },
   {
     key: "status",
     header: "Status",
-    render: (invoice) => {
-      const status = STATUS_PRESENTATION[invoice.status] ?? {
-        label: "Unknown status",
-        tone: "neutral" as const,
-      };
-
-      return (
-        <Badge tone={status.tone} dot>
-          {status.label}
-        </Badge>
-      );
-    },
+    render: (view) => (
+      <InvoiceStatusBadge status={view.status} overdue={isOverdue(view)} />
+    ),
   },
 ];
 
 const Invoices: FC = () => {
   const { state, retry } = useAsyncData(
-    invoicesService.getInvoicePage,
+    invoicesService.getInvoicesPage,
     ERROR_MESSAGE,
   );
-  const { openInvoiceModal } = useInvoiceModal();
-  const navigate = useNavigate();
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<InvoiceFilter>("all");
+
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") ?? "";
+  const statusParam = params.get("status");
+  const status: InvoiceFilter = isFilter(statusParam) ? statusParam : "all";
+
+  const setParam = (key: string, value: string, fallback: string) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (!value || value === fallback) next.delete(key);
+        else next.set(key, value);
+        return next;
+      },
+      { replace: true },
+    );
+
   const debouncedSearch = useDebouncedValue({ value: search, delayMs: 300 });
+  const query = debouncedSearch.trim().toLocaleLowerCase();
+  const invoices = useMemo(
+    () => (state.status === "success" ? state.data.invoices : []),
+    [state],
+  );
+  const ready = state.status === "success" ? state.data.readyToInvoice : [];
 
-  const invoices =
-    state.status === "success" ? (state.data.invoices ?? []) : [];
-
-  const correctionCount = invoices.filter(
-    (invoice) => invoice.status === "correction_required",
-  ).length;
-
-  const firstCorrectionInvoice = invoices.find(
-    (invoice) => invoice.status === "correction_required",
+  const filtered = useMemo(
+    () =>
+      invoices.filter(
+        (view) =>
+          matchesInvoiceSearch(view, query) &&
+          (status === "all" || view.status === status),
+      ),
+    [invoices, query, status],
   );
 
-  const filteredInvoices = useMemo(() => {
-    return invoices.filter((invoice) => {
-      const searchableText = [
-        invoice.supplierInvoiceNumber,
-        invoice.id,
-        invoice.purchaseOrderId,
-      ]
-        .map((value) => String(value ?? "").toLocaleLowerCase())
-        .join(" ");
+  const summary = useMemo<SummaryItem<InvoiceFilter>[]>(() => {
+    const count = (value: InvoiceFilter) =>
+      invoices.filter((view) => view.status === value).length;
+    return [
+      {
+        id: "correction",
+        label: "Correction required",
+        value: count("correction_required"),
+        filter: "correction_required",
+        highlight: true,
+      },
+      {
+        id: "review",
+        label: "Under review",
+        value: count("under_review"),
+        filter: "under_review",
+      },
+      {
+        id: "scheduled",
+        label: "Payment scheduled",
+        value: count("payment_scheduled"),
+        filter: "payment_scheduled",
+      },
+      { id: "paid", label: "Paid", value: count("paid"), filter: "paid" },
+    ];
+  }, [invoices]);
 
-      const matchesSearch =
-        !debouncedSearch || searchableText.includes(debouncedSearch);
-      const matchesStatus = status === "all" || invoice.status === status;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [invoices, debouncedSearch, status]);
-
-  const hasFilters = search.trim().length > 0 || status !== "all";
-
-  const invoiceModalOptions = {
-    invoices,
-    purchaseOrders: PURCHASE_ORDERS_MOCK,
-    onCreate: async (input: InvoiceSubmissionInput) => {
-      await invoicesService.submitInvoice(input);
-      retry();
-    },
-    onUpdate: async (invoiceId: string, input: InvoiceDocumentUpdateInput) => {
-      await invoicesService.updateInvoiceDocument(invoiceId, input);
-      retry();
-    },
-    onViewStatement: () => navigate(APP_ROUTES.accountStatement),
-  };
+  const firstCorrection = invoices.find(
+    (view) => view.status === "correction_required",
+  );
+  const overdueCount = invoices.filter(isOverdue).length;
+  const hasFilters = Boolean(search || status !== "all");
 
   return (
     <div className={cn("mx-auto space-y-6", PAGE_MAX_WIDTH)}>
@@ -176,53 +179,27 @@ const Invoices: FC = () => {
       <PageHeader
         eyebrow="Finance"
         title="Invoices"
-        description="Submit your documents and follow review, posting and payment status."
-
+        description="Bill received goods, fix returned invoices and follow payment."
         actions={
-          <Button
-            onClick={() =>
-              openInvoiceModal({
-                ...invoiceModalOptions,
-                mode: "create",
-              })
-            }
-          >
-            <PlusIcon className="size-4" />
-            Submit invoice
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {filtered.length > 0 && (
+              <DownloadButton
+                label="Export CSV"
+                variant="secondary"
+                onDownload={() => exportInvoicesCsv(filtered)}
+              />
+            )}
+            <ButtonLink to={getInvoiceCreatePath()} viewTransition>
+              <PlusIcon className="size-4" />
+              Submit invoice
+            </ButtonLink>
+          </div>
         }
       />
 
-      {state.status === "success" && correctionCount > 0 && (
-        <ActionBanner
-          tone="warning"
-          icon={AlertIcon}
-          title={`${correctionCount} invoice${correctionCount === 1 ? "" : "s"} ${
-            correctionCount === 1 ? "needs" : "need"
-          } your attention.`}
-          description={
-            correctionCount === 1
-              ? "Finance has requested an updated document."
-              : "Finance has requested updated documents."
-          }
-          action={{
-            label: "Review",
-            onClick: () => {
-              if (!firstCorrectionInvoice) return;
-
-              openInvoiceModal({
-                ...invoiceModalOptions,
-                mode: "details",
-                invoice: firstCorrectionInvoice,
-              });
-            },
-          }}
-        />
-      )}
-
       {state.status === "loading" && (
         <ResponsiveTableSkeleton
-          columnCount={5}
+          columnCount={6}
           rowCount={4}
           actionType="icon"
           ariaLabel="Loading invoices"
@@ -235,36 +212,90 @@ const Invoices: FC = () => {
 
       {state.status === "success" && (
         <>
+          {firstCorrection ? (
+            <ActionBanner
+              tone="warning"
+              icon={AlertIcon}
+              title={`${firstCorrection.invoice.number} was returned by finance.`}
+              description={
+                firstCorrection.invoice.rejectionReason ??
+                "Re-issue it with a new invoice number."
+              }
+              action={{
+                label: "Review",
+                to: getInvoiceDetailsPath(firstCorrection.id),
+              }}
+            />
+          ) : ready.length > 0 ? (
+            <ActionBanner
+              tone="dark"
+              icon={ReceiptIcon}
+              title={`${ready.length} order${ready.length === 1 ? " is" : "s are"} ready to invoice.`}
+              description={`${ready[0].po.id}: invoice by ${formatIstDateTime(ready[0].permissions.invoiceDeadline)}.`}
+              action={{
+                label: "Submit invoice",
+                to: getInvoiceCreatePath(
+                  ready.length === 1 ? ready[0].po.id : undefined,
+                ),
+              }}
+            />
+          ) : null}
+
+          <SummaryStrip
+            items={summary}
+            activeFilter={status}
+            resetValue="all"
+            onSelect={(value) => setParam("status", value, "all")}
+          />
+
+          {overdueCount > 0 && (
+            <p className="animate-fade-up text-sm text-danger">
+              {overdueCount} payment{overdueCount === 1 ? " is" : "s are"} past
+              the due date — open the invoice to send a reminder.
+            </p>
+          )}
+
           <Panel className="overflow-visible!">
             <SearchFilterToolbar
               search={search}
-              onSearchChange={setSearch}
-              searchPlaceholder="Search supplier invoice or purchase order"
-              searchLabel="Search invoices by supplier invoice number, invoice ID, or purchase order"
+              onSearchChange={(value) => setParam("q", value, "")}
+              searchPlaceholder="Search invoice, PO, product or GRN"
+              searchLabel="Search invoices by invoice number, purchase order, product or GRN"
               filterValue={status}
-              onFilterChange={setStatus}
-              filterOptions={FILTER_OPTIONS}
-              filterLabel="Filter invoices by payment status"
-              resultCount={filteredInvoices.length}
+              onFilterChange={(value) => setParam("status", value, "all")}
+              filterOptions={INVOICE_FILTER_OPTIONS}
+              filterLabel="Filter invoices by status"
+              resultCount={filtered.length}
+              resultLabel={(count) =>
+                `${count} ${count === 1 ? "invoice" : "invoices"}`
+              }
             />
 
-            {filteredInvoices.length === 0 ? (
+            {invoices.length === 0 ? (
               <EmptyState
                 icon={ReceiptIcon}
-                title={hasFilters ? "No invoices found" : "No invoices yet"}
-                description={
-                  hasFilters
-                    ? "Try another search or status filter."
-                    : "Submitted invoices will appear here."
+                title="No invoices yet"
+                description="Once goods pass the buyer's quality check, the order appears here ready to invoice."
+                action={
+                  ready.length > 0
+                    ? { label: "Submit invoice", to: getInvoiceCreatePath() }
+                    : {
+                        label: "Go to purchase orders",
+                        to: APP_ROUTES.purchaseOrders,
+                      }
                 }
+              />
+            ) : filtered.length === 0 ? (
+              <EmptyState
+                icon={ReceiptIcon}
+                title="No invoices match"
+                description="Try another search or status."
                 action={
                   hasFilters
                     ? {
                         label: "Clear search and filter",
-                        onClick: () => {
-                          setSearch("");
-                          setStatus("all");
-                        },
+                        onClick: () =>
+                          setParams(new URLSearchParams(), { replace: true }),
                       }
                     : undefined
                 }
@@ -272,29 +303,17 @@ const Invoices: FC = () => {
             ) : (
               <ResponsiveDataTable
                 ariaLabel="Supplier invoices"
-                rows={filteredInvoices}
+                rows={filtered}
                 columns={columns}
-                getRowKey={(invoice) => invoice.id}
-                renderAction={(invoice) => (
-                  <IconButton
-                    icon={<ChevronRightIcon className="size-5" />}
-                    onClick={() =>
-                      openInvoiceModal({
-                        ...invoiceModalOptions,
-                        mode: "details",
-                        invoice,
-                      })
-                    }
-                    aria-label={`View invoice ${getInvoiceName(invoice)}`}
+                getRowKey={(view) => view.id}
+                primaryLinkTo={(view) => getInvoiceDetailsPath(view.id)}
+                linkViewTransition
+                renderAction={() => (
+                  <ChevronRightIcon
+                    className="size-5 text-secondary-text"
+                    aria-hidden="true"
                   />
                 )}
-                onAction={(invoice) =>
-                  openInvoiceModal({
-                    ...invoiceModalOptions,
-                    mode: "details",
-                    invoice,
-                  })
-                }
               />
             )}
           </Panel>
@@ -305,8 +324,8 @@ const Invoices: FC = () => {
                 Returns &amp; credit adjustments
               </h2>
               <p className="mt-2 text-sm text-secondary-text">
-                Quality rejections, short shipments and credit notes are now
-                managed on their own page.
+                Quality rejections, short shipments and credit notes are managed
+                on their own page.
               </p>
               <ButtonLink
                 to={APP_ROUTES.returns}

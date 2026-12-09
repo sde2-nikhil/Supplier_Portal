@@ -1,4 +1,4 @@
-import { AlertIcon, CheckCircleIcon } from "@/components/ui/icons";
+import { AlertIcon, CheckCircleIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import type { ProfileSectionMeta } from "@/features/user-profile/types";
 import type { SaveStatusState } from "@/hooks/useSaveStatus";

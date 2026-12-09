@@ -1,7 +1,7 @@
 import PageNotice from "@/components/common/PageNotice";
 import type { RecordError } from "@/components/record/types";
 import Alert from "@/components/ui/Alert";
-import { CheckCircleIcon } from "@/components/ui/icons";
+import { CheckCircleIcon } from "@/assets/icons/icons";
 import { type FC } from "react";
 
 interface RecordFeedbackProps {

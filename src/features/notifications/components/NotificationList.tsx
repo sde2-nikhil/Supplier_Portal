@@ -1,5 +1,5 @@
 import type { ActivityItem } from "@/features/dashboard/types";
-import { ChevronRightIcon } from "@/components/ui/icons";
+import { ChevronRightIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import type { FC } from "react";
 import IconButton from "@/components/ui/IconButton";

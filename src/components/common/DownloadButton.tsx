@@ -1,9 +1,5 @@
 import Button from "@/components/ui/Button";
-import {
-  CheckMarkIcon,
-  DownloadIcon,
-  SpinnerIcon,
-} from "@/components/ui/icons";
+import { CheckMarkIcon, DownloadIcon, SpinnerIcon } from "@/assets/icons/icons";
 import type { Variant } from "@/components/ui/types";
 import { cn } from "@/utils/cn";
 import { useEffect, useRef, useState, type FC } from "react";

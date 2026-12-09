@@ -5,7 +5,7 @@ import {
   ArrowRightIcon,
   CheckCircleIcon,
   PlusIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import { APP_ROUTES } from "@/constants/routes";
 import type { SupplierAccount } from "@/features/auth/types";

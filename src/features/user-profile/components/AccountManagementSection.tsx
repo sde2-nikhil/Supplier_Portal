@@ -5,7 +5,7 @@ import {
   DownloadIcon,
   LogoutIcon,
   TrashIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import TextField from "@/components/ui/TextField";
 import SettingsCard, {
   SettingRow,

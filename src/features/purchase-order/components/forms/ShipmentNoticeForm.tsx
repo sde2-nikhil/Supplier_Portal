@@ -5,7 +5,7 @@ import RecordSectionCard from "@/components/record/RecordSectionCard";
 import Button from "@/components/ui/Button";
 import DatePicker from "@/components/ui/DatePicker";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { TruckIcon } from "@/components/ui/icons";
+import { TruckIcon } from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";
 import {

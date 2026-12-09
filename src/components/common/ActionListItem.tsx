@@ -1,6 +1,6 @@
 import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/assets/icons/icons";
 import { ROUTES } from "@/constants/routes";
 import { cn } from "@/utils/cn";
 import { getSafeRedirect } from "@/utils/navigation";

@@ -1,5 +1,5 @@
 import LanguageSelect from "@/components/common/LanguageSelect";
-import { ClockIcon } from "@/components/ui/icons";
+import { ClockIcon } from "@/assets/icons/icons";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import SelectField from "@/components/ui/SelectField";
 import SettingsCard, {

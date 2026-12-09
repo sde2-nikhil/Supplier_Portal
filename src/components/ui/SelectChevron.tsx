@@ -1,4 +1,4 @@
-import { ChevronDownIcon, ChevronUpIcon } from "@/components/ui/icons";
+import { ChevronDownIcon, ChevronUpIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import { type FC } from "react";
 

@@ -1,6 +1,6 @@
 import type { DemoAction } from "@/components/record/types";
 import Button from "@/components/ui/Button";
-import { WrenchIcon } from "@/components/ui/icons";
+import { WrenchIcon } from "@/assets/icons/icons";
 
 interface DemoControlsPanelProps<A extends string> {
   actions: readonly DemoAction<A>[];

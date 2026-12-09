@@ -2,13 +2,11 @@ import EmptyState from "@/components/common/EmptyState";
 import RecordLockedState from "@/components/record/RecordLockedState";
 import RecordPage from "@/components/record/RecordPage";
 import RecordStateView from "@/components/record/RecordStateView";
-import { BagIcon } from "@/components/ui/icons";
+import { BagIcon } from "@/assets/icons/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import AcceptOrderForm from "@/features/purchase-order/components/forms/AcceptOrderForm";
 import ChangeRequestForm from "@/features/purchase-order/components/forms/ChangeRequestForm";
 import DeclineOrderForm from "@/features/purchase-order/components/forms/DeclineOrderForm";
-import InvoiceForm from "@/features/purchase-order/components/forms/InvoiceForm";
-import ShipmentNoticeForm from "@/features/purchase-order/components/forms/ShipmentNoticeForm";
 import PoPageHeader from "@/features/purchase-order/components/PoPageHeader";
 import { PO_ACTION_TITLES } from "@/features/purchase-order/constants";
 import type {
@@ -23,17 +21,31 @@ import {
 } from "@/features/purchase-order/utils";
 import { useNow } from "@/hooks/useNow";
 import { usePurchaseOrderDetails } from "@/hooks/usePurchaseOrderDetails";
-import { getPurchaseOrderDetailsPath } from "@/utils/routes";
+import {
+  getInvoiceCreatePath,
+  getPurchaseOrderDetailsPath,
+  getShipmentCreatePath,
+} from "@/utils/routes";
 import { type FC } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 
-const FORMS: Record<PoActionKey, FC<PoActionFormProps>> = {
+type PoFormKey = Exclude<PoActionKey, "shipment" | "invoice">;
+
+type MovedKey = Exclude<PoActionKey, PoFormKey>;
+
+const FORMS: Record<PoFormKey, FC<PoActionFormProps>> = {
   accept: AcceptOrderForm,
   decline: DeclineOrderForm,
   change: ChangeRequestForm,
-  shipment: ShipmentNoticeForm,
-  invoice: InvoiceForm,
 };
+
+const MOVED: Record<MovedKey, (poId: string) => string> = {
+  shipment: getShipmentCreatePath,
+  invoice: getInvoiceCreatePath,
+};
+
+const isMovedKey = (action: PoActionKey): action is MovedKey =>
+  action === "shipment" || action === "invoice";
 
 const PurchaseOrderAction: FC = () => {
   const { poId, action } = useParams();
@@ -61,6 +73,12 @@ const PurchaseOrderAction: FC = () => {
     );
   }
 
+  if (isMovedKey(action)) {
+    return <Navigate to={MOVED[action](poId ?? "")} replace />;
+  }
+
+  const formAction: PoFormKey = action;
+
   if (state.status !== "success") {
     return (
       <RecordStateView
@@ -77,9 +95,9 @@ const PurchaseOrderAction: FC = () => {
 
   const record = state.record;
   const permissions = getPoPermissions(record, now);
-  const availability = getActionAvailability(action, permissions);
-  const title = PO_ACTION_TITLES[action];
-  const Form = FORMS[action];
+  const availability = getActionAvailability(formAction, permissions);
+  const title = PO_ACTION_TITLES[formAction];
+  const Form = FORMS[formAction];
 
   const goBack = () => navigate(detailsPath, { viewTransition: true });
 
@@ -98,7 +116,7 @@ const PurchaseOrderAction: FC = () => {
 
       {availability.allowed ? (
         <Form
-          key={`${record.id}-${action}`}
+          key={`${record.id}-${formAction}`}
           po={record}
           permissions={permissions}
           onCancel={goBack}

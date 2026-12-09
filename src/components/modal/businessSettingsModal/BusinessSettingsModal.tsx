@@ -18,7 +18,7 @@ import ModalLayout from "@/components/modal/ModalLayout";
 import Checkbox from "@/components/ui/Checkbox";
 import FileUploadField from "@/components/ui/FileUploadField";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { ShieldIcon } from "@/components/ui/icons";
+import { ShieldIcon } from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";
 import { MAX_FILE_SIZE } from "@/constants/file";

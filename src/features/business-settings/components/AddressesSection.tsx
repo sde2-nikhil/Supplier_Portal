@@ -1,6 +1,6 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { MapPinIcon, PlusIcon } from "@/components/ui/icons";
+import { MapPinIcon, PlusIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import type { BusinessAddress } from "@/features/business-settings/types";
 import { type FC } from "react";

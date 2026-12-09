@@ -4,6 +4,10 @@ import type {
   PoShipment,
   PurchaseOrderItem,
 } from "@/features/purchase-order/types";
+import type {
+  ShipmentEvent,
+  ShipmentLogistics,
+} from "@/features/shipment/types";
 import type { UploadedFile } from "@/types/upload.types";
 import {
   DURATION,
@@ -38,6 +42,66 @@ const act = (
   description,
 });
 
+const PLANT = "ARB Plant 1, Chakan, Pune";
+
+const evt = (
+  id: string,
+  days: number,
+  actor: ShipmentEvent["actor"],
+  title: string,
+  stage?: ShipmentEvent["stage"],
+  location?: string,
+  description?: string,
+): ShipmentEvent => ({
+  id: `${id}-${title.toLowerCase().replace(/\W+/g, "-")}`,
+  at: daysAgo(days),
+  actor,
+  title,
+  stage,
+  location,
+  description,
+});
+
+const domesticLane = (
+  id: string,
+  days: number,
+  status: PoShipment["status"],
+  extra: Partial<ShipmentLogistics> = {},
+): ShipmentLogistics => ({
+  originCountry: "IN",
+  destinationCountry: "IN",
+  originLocation: "Peenya Industrial Area, Bengaluru",
+  destinationLocation: PLANT,
+  stage: status === "delivered" ? "delivered" : "picked_up",
+  ewayBillNumber: `3310${id.slice(-4)}6543`,
+  tradeDocuments: [],
+  delays: [],
+  events: [
+    evt(id, days, "supplier", "Shipment booked", "booked", "Peenya, Bengaluru"),
+    evt(
+      id,
+      days - 0.5,
+      "carrier",
+      "Picked up",
+      "picked_up",
+      "Peenya, Bengaluru",
+    ),
+    ...(status === "delivered"
+      ? [
+          evt(
+            id,
+            Math.max(0, days - 4),
+            "buyer",
+            "Goods received",
+            "delivered",
+            PLANT,
+          ),
+        ]
+      : []),
+  ],
+  ...extra,
+});
+
 const ship = (
   id: string,
   quantity: number,
@@ -58,12 +122,36 @@ const ship = (
   createdAt: daysAgo(days),
   deliveredAt:
     status === "delivered" ? daysAgo(Math.max(0, days - 4)) : undefined,
+  logistics: domesticLane(id, days, status),
+  ...extra,
+});
+
+/** Shenzhen → Pune: sea or air freight, cleared at an Indian port. */
+const chinaLane = (
+  id: string,
+  extra: Partial<ShipmentLogistics>,
+): ShipmentLogistics => ({
+  originCountry: "CN",
+  destinationCountry: "IN",
+  originLocation: "Bao'an District, Shenzhen",
+  destinationLocation: PLANT,
+  stage: "booked",
+  incoterm: "FOB",
+  hsCode: "850760",
+  portOfLoading: "Yantian, Shenzhen",
+  portOfDischarge: "Nhava Sheva (JNPT)",
+  tradeDocuments: [
+    doc(`${id}-commercial-invoice.pdf`, 6, "You"),
+    doc(`${id}-certificate-of-origin.pdf`, 6, "You"),
+  ],
+  delays: [],
+  events: [],
   ...extra,
 });
 
 const base = {
   buyer: "ARB Procurement",
-  deliveryDestination: "ARB Plant 1, Chakan, Pune",
+  deliveryDestination: PLANT,
   paymentTerms: "30 days from invoice",
   paymentTermDays: 30,
   taxRate: 18,
@@ -166,19 +254,123 @@ export const PURCHASE_ORDERS_MOCK: PurchaseOrderItem[] = [
     issuedAt: daysAgo(12),
     respondBy: isoDateFromToday(-9),
     status: "in_progress",
-    dispatchAllocated: 120,
+    dispatchAllocated: 180,
     documents: [doc("PO-2026-0838.pdf", 12)],
     acceptance: accepted(10),
     shipments: [
       ship("SHP-2026-0128", 120, 3, "in_transit", {
         transportMode: "sea",
         carrier: "Maersk",
+        trackingReference: "MAEU240118832",
+        expectedArrivalDate: isoDateFromToday(12),
+        logistics: chinaLane("SHP-2026-0128", {
+          stage: "departed",
+          shippingBillNumber: "SB-4471209",
+          billOfLading: "MAEU240118832",
+          vesselOrFlight: "Maersk Elba · 446W",
+          containerNumber: "MSKU7712045",
+          events: [
+            evt(
+              "SHP-2026-0128",
+              3,
+              "supplier",
+              "Shipment booked",
+              "booked",
+              "Shenzhen",
+            ),
+            evt(
+              "SHP-2026-0128",
+              2,
+              "supplier",
+              "Export cleared",
+              "export_cleared",
+              "Yantian, Shenzhen",
+            ),
+            evt(
+              "SHP-2026-0128",
+              1,
+              "supplier",
+              "Departed origin",
+              "departed",
+              "Yantian, Shenzhen",
+              "Vessel sailed on schedule.",
+            ),
+          ],
+        }),
+      }),
+      ship("SHP-2026-0133", 60, 6, "in_transit", {
+        transportMode: "air",
+        carrier: "DHL Global Forwarding",
+        trackingReference: "176-55320481",
+        packageCount: 4,
+        expectedArrivalDate: isoDateFromToday(1),
+        logistics: chinaLane("SHP-2026-0133", {
+          stage: "arrived_port",
+          incoterm: "CIF",
+          portOfLoading: "Shenzhen Bao'an (SZX)",
+          portOfDischarge: "Mumbai CSIA (BOM)",
+          shippingBillNumber: "SB-4469930",
+          billOfLading: "176-55320481",
+          vesselOrFlight: "CX 695",
+          customsQuery: {
+            raisedAt: daysAgo(1),
+            message:
+              "The declared value on the commercial invoice doesn't match the packing list. Please confirm and resend.",
+            requestedDocuments:
+              "Corrected commercial invoice and certificate of origin",
+          },
+          events: [
+            evt(
+              "SHP-2026-0133",
+              6,
+              "supplier",
+              "Shipment booked",
+              "booked",
+              "Shenzhen",
+            ),
+            evt(
+              "SHP-2026-0133",
+              5,
+              "supplier",
+              "Export cleared",
+              "export_cleared",
+              "Shenzhen Bao'an (SZX)",
+            ),
+            evt(
+              "SHP-2026-0133",
+              4,
+              "supplier",
+              "Departed origin",
+              "departed",
+              "Shenzhen Bao'an (SZX)",
+            ),
+            evt(
+              "SHP-2026-0133",
+              2,
+              "carrier",
+              "Arrived at destination port",
+              "arrived_port",
+              "Mumbai CSIA (BOM)",
+            ),
+            evt(
+              "SHP-2026-0133",
+              1,
+              "customs",
+              "Customs query raised",
+              undefined,
+              "Mumbai CSIA (BOM)",
+              "Goods on hold until documents are received.",
+            ),
+          ],
+        }),
       }),
     ],
     activity: [
       act(12, "buyer", "Purchase order released"),
       act(10, "supplier", "Order accepted"),
+      act(6, "supplier", "Shipment created", "SHP-2026-0133 · 60 pcs"),
       act(3, "supplier", "Shipment created", "SHP-2026-0128 · 120 pcs"),
+      act(1, "buyer", "Customs query raised", "SHP-2026-0133"),
     ],
   },
   {
@@ -197,7 +389,71 @@ export const PURCHASE_ORDERS_MOCK: PurchaseOrderItem[] = [
     received: 60,
     documents: [doc("PO-2026-0826.pdf", 25)],
     acceptance: accepted(23),
-    shipments: [ship("SHP-2026-0121", 60, 9, "delivered")],
+    shipments: [
+      ship("SHP-2026-0121", 60, 9, "delivered", {
+        transportMode: "air",
+        carrier: "DHL Global Forwarding",
+        trackingReference: "176-55290114",
+        logistics: chinaLane("SHP-2026-0121", {
+          stage: "delivered",
+          portOfLoading: "Shenzhen Bao'an (SZX)",
+          portOfDischarge: "Mumbai CSIA (BOM)",
+          shippingBillNumber: "SB-4458812",
+          billOfLading: "176-55290114",
+          vesselOrFlight: "CX 695",
+          events: [
+            evt(
+              "SHP-2026-0121",
+              9,
+              "supplier",
+              "Shipment booked",
+              "booked",
+              "Shenzhen",
+            ),
+            evt(
+              "SHP-2026-0121",
+              8.5,
+              "supplier",
+              "Export cleared",
+              "export_cleared",
+              "Shenzhen Bao'an (SZX)",
+            ),
+            evt(
+              "SHP-2026-0121",
+              8,
+              "supplier",
+              "Departed origin",
+              "departed",
+              "Shenzhen Bao'an (SZX)",
+            ),
+            evt(
+              "SHP-2026-0121",
+              7,
+              "carrier",
+              "Arrived at destination port",
+              "arrived_port",
+              "Mumbai CSIA (BOM)",
+            ),
+            evt(
+              "SHP-2026-0121",
+              6,
+              "customs",
+              "Import customs cleared",
+              "customs_cleared",
+              "Mumbai CSIA (BOM)",
+            ),
+            evt(
+              "SHP-2026-0121",
+              5,
+              "buyer",
+              "Goods received",
+              "delivered",
+              PLANT,
+            ),
+          ],
+        }),
+      }),
+    ],
     activity: [
       act(25, "buyer", "Purchase order released"),
       act(23, "supplier", "Order accepted"),
@@ -218,11 +474,49 @@ export const PURCHASE_ORDERS_MOCK: PurchaseOrderItem[] = [
     issuedAt: daysAgo(30),
     respondBy: isoDateFromToday(-27),
     status: "in_progress",
+    dispatchAllocated: 200,
     documents: [doc("PO-2026-0819.pdf", 30)],
     acceptance: accepted(28),
+    shipments: [
+      ship("SHP-2026-0110", 200, 12, "in_transit", {
+        carrier: "VRL Logistics",
+        trackingReference: "VRL-LR-558201",
+        logistics: domesticLane("SHP-2026-0110", 12, "in_transit", {
+          vehicleNumber: "KA 01 AB 4521",
+          events: [
+            evt(
+              "SHP-2026-0110",
+              12,
+              "supplier",
+              "Shipment booked",
+              "booked",
+              "Peenya, Bengaluru",
+            ),
+            evt(
+              "SHP-2026-0110",
+              11,
+              "supplier",
+              "Picked up",
+              "picked_up",
+              "Peenya, Bengaluru",
+            ),
+            evt(
+              "SHP-2026-0110",
+              9,
+              "carrier",
+              "Location update",
+              undefined,
+              "Kolhapur, Maharashtra",
+              "Truck held at the state border check.",
+            ),
+          ],
+        }),
+      }),
+    ],
     activity: [
       act(30, "buyer", "Purchase order released"),
       act(28, "supplier", "Order accepted"),
+      act(12, "supplier", "Shipment created", "SHP-2026-0110 · 200 pcs"),
     ],
   },
   {
@@ -306,12 +600,25 @@ export const PURCHASE_ORDERS_MOCK: PurchaseOrderItem[] = [
       rejectedQuantity: 0,
       at: daysAgo(4),
     },
+    invoice: {
+      number: "VE/26-27/118",
+      date: isoDateFromToday(-3),
+      amount: 15045,
+      documents: [doc("VE-26-27-118.pdf", 3, "You")],
+      submittedAt: daysAgo(3),
+      status: "rejected",
+      rejectionReason:
+        "The PO number is missing on the invoice copy. Re-issue it with a new invoice number.",
+    },
+    rejectedInvoiceNumbers: ["VE/26-27/118"],
     activity: [
       act(24, "buyer", "Purchase order released"),
       act(21, "supplier", "Order accepted"),
       act(10, "supplier", "Shipment created", "SHP-2026-0119 · 150 pcs"),
       act(5, "buyer", "Goods received"),
       act(4, "buyer", "Quality check passed", "GRN-2026-3291"),
+      act(3, "supplier", "Invoice submitted", "VE/26-27/118"),
+      act(2, "buyer", "Invoice returned", "PO number missing"),
     ],
   },
   {
@@ -412,7 +719,70 @@ export const PURCHASE_ORDERS_MOCK: PurchaseOrderItem[] = [
     received: 100,
     documents: [doc("PO-2026-0811.pdf", 60)],
     acceptance: accepted(58),
-    shipments: [ship("SHP-2026-0114", 100, 38, "delivered")],
+    shipments: [
+      ship("SHP-2026-0114", 100, 38, "delivered", {
+        transportMode: "sea",
+        carrier: "COSCO Shipping",
+        trackingReference: "COSU6271104",
+        logistics: chinaLane("SHP-2026-0114", {
+          stage: "delivered",
+          shippingBillNumber: "SB-4390051",
+          billOfLading: "COSU6271104",
+          vesselOrFlight: "COSCO Pride · 112W",
+          containerNumber: "CSNU3318820",
+          events: [
+            evt(
+              "SHP-2026-0114",
+              38,
+              "supplier",
+              "Shipment booked",
+              "booked",
+              "Shenzhen",
+            ),
+            evt(
+              "SHP-2026-0114",
+              37,
+              "supplier",
+              "Export cleared",
+              "export_cleared",
+              "Yantian, Shenzhen",
+            ),
+            evt(
+              "SHP-2026-0114",
+              36,
+              "supplier",
+              "Departed origin",
+              "departed",
+              "Yantian, Shenzhen",
+            ),
+            evt(
+              "SHP-2026-0114",
+              35.5,
+              "carrier",
+              "Arrived at destination port",
+              "arrived_port",
+              "Nhava Sheva (JNPT)",
+            ),
+            evt(
+              "SHP-2026-0114",
+              35,
+              "customs",
+              "Import customs cleared",
+              "customs_cleared",
+              "Nhava Sheva (JNPT)",
+            ),
+            evt(
+              "SHP-2026-0114",
+              34,
+              "buyer",
+              "Goods received",
+              "delivered",
+              PLANT,
+            ),
+          ],
+        }),
+      }),
+    ],
     inspection: {
       grnNumber: "GRN-2026-3088",
       acceptedQuantity: 100,

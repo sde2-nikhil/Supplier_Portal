@@ -7,22 +7,21 @@ import { tasksService } from "@/features/task/tasks.service";
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { cn } from "@/utils/cn";
 import { type FC } from "react";
-import { ClipboardIcon } from "@/components/ui/icons";
+import { ClipboardIcon } from "@/assets/icons/icons";
 import EmptyState from "@/components/common/EmptyState";
 import type { TaskItem } from "@/features/task/types";
 import { useNavigate } from "react-router-dom";
-import { invoicesService } from "@/features/invoice/invoices.service";
-import { PURCHASE_ORDERS_MOCK } from "@/mock/purchase-orders.mock";
-import { APP_ROUTES } from "@/constants/routes";
-import { useInvoiceModal } from "@/hooks/useInvoiceModal";
-import { getPurchaseOrderDetailsPath, getRfqDetailsPath } from "@/utils/routes";
+import {
+  getInvoiceDetailsPath,
+  getPurchaseOrderDetailsPath,
+  getRfqDetailsPath,
+} from "@/utils/routes";
 
 const ERROR_MESSAGE =
   "We couldn't load your tasks. Check your connection and try again.";
 
 const Tasks: FC = () => {
   const { state, retry } = useAsyncData(tasksService.getTasks, ERROR_MESSAGE);
-  const { openInvoiceModal } = useInvoiceModal();
   const navigate = useNavigate();
 
   const handleAttentionAction = async (item: TaskItem) => {
@@ -39,42 +38,13 @@ const Tasks: FC = () => {
     }
 
     if (item.kind === "invoice" && item.referenceId) {
-      try {
-        const invoicePage = await invoicesService.getInvoicePage();
-        const invoice = invoicePage.invoices.find(
-          (candidate) =>
-            candidate.id === item.referenceId ||
-            candidate.supplierInvoiceNumber === item.referenceId,
-        );
-
-        if (!invoice) {
-          navigate(item.to);
-          return;
-        }
-
-        openInvoiceModal({
-          mode: "details",
-          invoice,
-          invoices: invoicePage.invoices,
-          purchaseOrders: PURCHASE_ORDERS_MOCK,
-          onCreate: async (input) => {
-            await invoicesService.submitInvoice(input);
-            retry();
-          },
-          onUpdate: async (invoiceId, input) => {
-            await invoicesService.updateInvoiceDocument(invoiceId, input);
-            retry();
-          },
-          onViewStatement: () => navigate(APP_ROUTES.accountStatement),
-        });
-        return;
-      } catch {
-        navigate(item.to);
-        return;
-      }
+      navigate(getInvoiceDetailsPath(item.referenceId), {
+        viewTransition: true,
+      });
+      return;
     }
 
-    navigate(item.to);
+    navigate(item.to, { viewTransition: true });
   };
 
   return (

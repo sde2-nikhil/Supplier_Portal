@@ -1,5 +1,5 @@
 import Badge from "@/components/ui/Badge";
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import { formatBadgeCount } from "@/utils/format.utils";
 import { type FC, type ReactNode } from "react";

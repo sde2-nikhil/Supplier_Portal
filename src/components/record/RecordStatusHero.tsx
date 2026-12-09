@@ -5,7 +5,7 @@ import {
   DocumentIcon,
   LockIcon,
   SendIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import type { RecordIcon, RecordTone } from "@/components/record/types";
 import { cn } from "@/utils/cn";
 import { type FC, type ReactNode } from "react";

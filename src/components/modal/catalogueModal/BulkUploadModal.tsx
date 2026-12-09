@@ -4,11 +4,7 @@ import ModalFooterActions from "@/components/modal/ModalFooterActions";
 import ModalLayout from "@/components/modal/ModalLayout";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import {
-  ArrowRightIcon,
-  DownloadIcon,
-  UploadIcon,
-} from "@/components/ui/icons";
+import { ArrowRightIcon, DownloadIcon, UploadIcon } from "@/assets/icons/icons";
 import { MAX_UPLOAD_SIZE } from "@/constants/file";
 import { catalogueService } from "@/features/catalogue/catalogue.service";
 import { useState, type FC } from "react";

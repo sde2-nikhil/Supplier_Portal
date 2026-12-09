@@ -1,4 +1,4 @@
-import { ArrowRightIcon, BookIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, BookIcon } from "@/assets/icons/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import { cn } from "@/utils/cn";
 import { type FC } from "react";

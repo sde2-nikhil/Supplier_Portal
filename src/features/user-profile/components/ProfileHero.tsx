@@ -1,6 +1,6 @@
 import AvatarUploadField from "@/components/common/AvatarUploadField";
 import Badge from "@/components/ui/Badge";
-import { CheckCircleIcon } from "@/components/ui/icons";
+import { CheckCircleIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import { maskMobile } from "@/features/auth/auth.utils";
 import type { ProfileSectionId } from "@/features/user-profile/types";

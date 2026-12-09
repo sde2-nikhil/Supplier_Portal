@@ -1,7 +1,7 @@
 import LanguageSelect from "@/components/common/LanguageSelect";
 import { ThemeIconButton } from "@/components/common/ThemeIconButton";
 import Avatar from "@/components/ui/Avatar";
-import { LogoutIcon } from "@/components/ui/icons";
+import { LogoutIcon } from "@/assets/icons/icons";
 import { APP_ROUTES, ROUTES } from "@/constants/routes";
 import { IMAGE_STORAGE_KEYS } from "@/constants/storage.keys";
 import { useAuth } from "@/hooks/useAuth";

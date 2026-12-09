@@ -5,7 +5,7 @@ import {
   DocumentIcon,
   TruckIcon,
   WalletIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import type { DashboardStats } from "@/features/dashboard/types";
 import { formatCount, formatCurrency } from "@/utils/format.utils";

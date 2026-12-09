@@ -2,7 +2,7 @@ import EmptyState from "@/components/common/EmptyState";
 import HelpBanner from "@/components/common/HelpBanner";
 import PageHeader from "@/components/common/PageHeader";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
-import { ArrowUpRightIcon, BookIcon, CloseIcon } from "@/components/ui/icons";
+import { ArrowUpRightIcon, BookIcon, CloseIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import SearchField from "@/components/ui/SearchField";
 import HelpFaqItem from "@/features/help-centre/components/HelpFaqItem";

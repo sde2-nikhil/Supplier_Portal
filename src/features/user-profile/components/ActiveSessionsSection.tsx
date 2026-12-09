@@ -1,7 +1,7 @@
 import ConfirmDialog from "@/components/modal/common/ConfirmDialog";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { MonitorIcon, PhoneIcon } from "@/components/ui/icons";
+import { MonitorIcon, PhoneIcon } from "@/assets/icons/icons";
 import SettingsCard from "@/features/user-profile/components/SettingsCard";
 import { SECTION_BY_ID } from "@/features/user-profile/constants";
 import type { DeviceSession, UserProfile } from "@/features/user-profile/types";

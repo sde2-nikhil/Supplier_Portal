@@ -1,4 +1,4 @@
-import { AlertIcon, LockIcon } from "@/components/ui/icons";
+import { AlertIcon, LockIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import { type FC, type ReactNode } from "react";
 

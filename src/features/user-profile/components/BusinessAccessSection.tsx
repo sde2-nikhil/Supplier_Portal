@@ -1,7 +1,7 @@
 import BusinessLogo from "@/components/common/BusinessLogo";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { ArrowRightIcon, CheckCircleIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, CheckCircleIcon } from "@/assets/icons/icons";
 import { SUPPLIER_ACCOUNTS } from "@/features/auth/supplierAccounts";
 import type { SupplierAccount } from "@/features/auth/types";
 import { businessSerivce } from "@/features/business-settings/business.service";

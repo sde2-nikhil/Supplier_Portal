@@ -1,60 +1,136 @@
-import PageHeader from "@/components/common/PageHeader";
-import SearchFilterToolbar from "@/components/common/SearchFilterToolbar";
+import { GlobeIcon, PlusIcon, TruckIcon } from "@/assets/icons/icons";
 import EmptyState from "@/components/common/EmptyState";
 import ErrorState from "@/components/common/ErrorState";
+import FlagIcon from "@/components/common/FlagIcon";
+import PageHeader from "@/components/common/PageHeader";
+import PageNotice from "@/components/common/PageNotice";
+import SearchFilterToolbar from "@/components/common/SearchFilterToolbar";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
-import Button from "@/components/ui/Button";
-import type { FilterOption } from "@/components/ui/FilterSelect";
-import { PlusIcon, TruckIcon } from "@/components/ui/icons";
+import SummaryStrip from "@/components/record/SummaryStrip";
+import type { SummaryItem } from "@/components/record/types";
+import ButtonLink from "@/components/ui/ButtonLink";
+import FilterSelect from "@/components/ui/FilterSelect";
 import Panel from "@/components/ui/Panel";
 import ShipmentCard from "@/features/shipment/components/ShipmentCard";
 import ShipmentsSkeleton from "@/features/shipment/components/ShipmentsSkeleton";
+import {
+  BUYER_COUNTRY_ISO,
+  ERROR_MESSAGE_SHIPMENT,
+  SHIPMENT_FILTER_OPTIONS,
+  SHIPMENT_LANE_OPTIONS,
+} from "@/features/shipment/constants";
 import { shipmentsService } from "@/features/shipment/shipments.service";
-import type { ShipmentFilter } from "@/features/shipment/types";
+import type {
+  ShipmentFilter,
+  ShipmentLaneFilter,
+} from "@/features/shipment/types";
+import {
+  countryIsoFromName,
+  getLane,
+  isFilter,
+  isLane,
+  matchesShipmentSearch,
+} from "@/features/shipment/utils";
 import { useAsyncData } from "@/hooks/useAsyncData";
+import { useAuth } from "@/hooks/useAuth";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { cn } from "@/utils/cn";
-import { useMemo, useState, type FC } from "react";
-import { useShipmentModal } from "@/hooks/useShipmentModal";
-
-const ERROR_MESSAGE =
-  "We couldn't load shipments. Check your connection and try again.";
-
-const FILTER_OPTIONS = [
-  { value: "all", label: "All" },
-  { value: "in_transit", label: "In transit" },
-  { value: "receipt_in_progress", label: "Receipt in progress" },
-  { value: "delivered", label: "Delivered" },
-] as const satisfies readonly FilterOption<ShipmentFilter>[];
+import { getShipmentCreatePath } from "@/utils/routes";
+import { useMemo, type FC } from "react";
+import { useSearchParams } from "react-router-dom";
 
 const Shipments: FC = () => {
+  const { session } = useAuth();
   const { state, retry } = useAsyncData(
     shipmentsService.getShipments,
-    ERROR_MESSAGE,
+    ERROR_MESSAGE_SHIPMENT,
   );
 
-  const { openCreateShipment, openShipmentTracking } = useShipmentModal();
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<ShipmentFilter>("all");
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") ?? "";
+  const statusParam = params.get("status");
+  const laneParam = params.get("lane");
+  const status: ShipmentFilter = isFilter(statusParam) ? statusParam : "all";
+  const lane: ShipmentLaneFilter = isLane(laneParam) ? laneParam : "all";
+
+  const setParam = (key: string, value: string, fallback: string) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (!value || value === fallback) next.delete(key);
+        else next.set(key, value);
+        return next;
+      },
+      { replace: true },
+    );
+
   const debouncedSearch = useDebouncedValue({ value: search, delayMs: 300 });
+  const query = debouncedSearch.trim().toLocaleLowerCase();
+  const shipments = useMemo(
+    () => (state.status === "success" ? state.data : []),
+    [state],
+  );
 
-  const shipments = state.status === "success" ? state.data : [];
+  const filtered = useMemo(
+    () =>
+      shipments.filter(
+        (view) =>
+          matchesShipmentSearch(view, query) &&
+          (status === "all" || view.status === status) &&
+          (lane === "all" || view.lane === lane),
+      ),
+    [shipments, query, status, lane],
+  );
 
-  const filteredShipments = useMemo(() => {
-    return shipments.filter((shipment) => {
-      const matchesSearch =
-        !debouncedSearch ||
-        shipment.id.toLocaleLowerCase().includes(debouncedSearch) ||
-        shipment.purchaseOrderId
-          .toLocaleLowerCase()
-          .includes(debouncedSearch) ||
-        shipment.description.toLocaleLowerCase().includes(debouncedSearch);
+  const summary = useMemo<SummaryItem<ShipmentFilter>[]>(() => {
+    const count = (value: ShipmentFilter) =>
+      shipments.filter((view) => view.status === value).length;
+    return [
+      {
+        id: "action",
+        label: "Action needed",
+        value: count("action_needed"),
+        filter: "action_needed",
+        highlight: true,
+      },
+      {
+        id: "booked",
+        label: "Waiting for pickup",
+        value: count("booked"),
+        filter: "booked",
+      },
+      {
+        id: "transit",
+        label: "In transit",
+        value: count("in_transit"),
+        filter: "in_transit",
+      },
+      {
+        id: "delivered",
+        label: "Received",
+        value: count("delivered"),
+        filter: "delivered",
+      },
+    ];
+  }, [shipments]);
 
-      return matchesSearch && (status === "all" || shipment.status === status);
-    });
-  }, [shipments, debouncedSearch, status]);
+  const laneOptions = useMemo(
+    () =>
+      SHIPMENT_LANE_OPTIONS.map((option) => ({
+        ...option,
+        label:
+          option.value === "all"
+            ? option.label
+            : `${option.label} (${shipments.filter((view) => view.lane === option.value).length})`,
+      })),
+    [shipments],
+  );
 
-  const hasFilters = search.trim().length > 0 || status !== "all";
+  const supplierIso = countryIsoFromName(session?.supplier.country);
+  const supplierLane = supplierIso
+    ? getLane(supplierIso, BUYER_COUNTRY_ISO)
+    : null;
+  const hasFilters = Boolean(search || status !== "all" || lane !== "all");
 
   return (
     <div className={cn("mx-auto space-y-6", PAGE_MAX_WIDTH)}>
@@ -63,12 +139,12 @@ const Shipments: FC = () => {
       <PageHeader
         eyebrow="Fulfilment"
         title="Shipments"
-        description="Plan dispatches, share documents and track your delivery progress."
+        description="Book dispatches, share documents and keep the buyer posted until the goods are received."
         actions={
-          <Button onClick={() => openCreateShipment(retry)}>
+          <ButtonLink to={getShipmentCreatePath()} viewTransition>
             <PlusIcon className="size-4" />
             Create shipment
-          </Button>
+          </ButtonLink>
         }
       />
 
@@ -79,54 +155,85 @@ const Shipments: FC = () => {
       )}
 
       {state.status === "success" && (
-        <Panel className="overflow-visible!">
-          <SearchFilterToolbar
-            search={search}
-            onSearchChange={setSearch}
-            searchPlaceholder="Search shipment or purchase order"
-            searchLabel="Search shipments by shipment number, purchase order, or description"
-            filterValue={status}
-            onFilterChange={setStatus}
-            filterOptions={FILTER_OPTIONS}
-            filterLabel="Filter shipments by status"
-            resultCount={filteredShipments.length}
+        <>
+          <SummaryStrip
+            items={summary}
+            activeFilter={status}
+            resetValue="all"
+            onSelect={(value) => setParam("status", value, "all")}
           />
 
-          {filteredShipments.length === 0 ? (
-            <EmptyState
-              icon={TruckIcon}
-              title={hasFilters ? "No shipments found" : "No shipments yet"}
-              description={
-                hasFilters
-                  ? "Try another search or clear the status filter."
-                  : "New shipments will appear here when they are created."
+          <Panel className="overflow-visible!">
+            <SearchFilterToolbar
+              search={search}
+              onSearchChange={(value) => setParam("q", value, "")}
+              searchPlaceholder="Search shipment, PO, carrier or tracking"
+              searchLabel="Search shipments by number, purchase order, product, carrier or tracking number"
+              filterValue={status}
+              onFilterChange={(value) => setParam("status", value, "all")}
+              filterOptions={SHIPMENT_FILTER_OPTIONS}
+              filterLabel="Filter shipments by status"
+              resultCount={filtered.length}
+              resultLabel={(count) =>
+                `${count} ${count === 1 ? "shipment" : "shipments"}`
               }
-              action={
-                hasFilters
-                  ? {
-                      label: "Clear search and filter",
-                      onClick: () => {
-                        setSearch("");
-                        setStatus("all");
-                      },
-                    }
-                  : undefined
+              extraFilters={
+                <FilterSelect<ShipmentLaneFilter>
+                  value={lane}
+                  onChange={(value) => setParam("lane", value, "all")}
+                  options={laneOptions}
+                  label="Filter shipments by lane"
+                  containerClassName="w-full"
+                />
               }
             />
-          ) : (
-            <div>
-              {filteredShipments.map((shipment, index) => (
-                <ShipmentCard
-                  key={`${shipment.id || "shipment"}-${index}`}
-                  shipment={shipment}
-                  onViewTracking={(selected) =>
-                    openShipmentTracking(selected, retry)
-                  }
-                />
-              ))}
-            </div>
+
+            {shipments.length === 0 ? (
+              <EmptyState
+                icon={TruckIcon}
+                title="No shipments yet"
+                description="Create a shipment when you dispatch goods against an accepted purchase order."
+                action={{
+                  label: "Create shipment",
+                  to: getShipmentCreatePath(),
+                }}
+              />
+            ) : filtered.length === 0 ? (
+              <EmptyState
+                icon={TruckIcon}
+                title="No shipments match"
+                description="Try another search, status or lane."
+                action={
+                  hasFilters
+                    ? {
+                        label: "Clear filters",
+                        onClick: () =>
+                          setParams(new URLSearchParams(), { replace: true }),
+                      }
+                    : undefined
+                }
+              />
+            ) : (
+              <div>
+                {filtered.map((view, index) => (
+                  <ShipmentCard key={view.id} view={view} index={index} />
+                ))}
+              </div>
+            )}
+          </Panel>
+
+          {supplierIso && supplierLane && (
+            <PageNotice icon={GlobeIcon}>
+              <span className="inline-flex flex-wrap items-center gap-1.5">
+                <FlagIcon iso={supplierIso} className="text-base" />
+                {session?.supplier.name} ships from {session?.supplier.country}.{" "}
+                {supplierLane === "domestic"
+                  ? "New shipments default to domestic road transport with an e-way bill. Pick another origin country for imports."
+                  : "New shipments default to international freight — keep the commercial invoice, HS code and certificate of origin ready for customs."}
+              </span>
+            </PageNotice>
           )}
-        </Panel>
+        </>
       )}
     </div>
   );

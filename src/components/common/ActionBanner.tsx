@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import type { ComponentType, FC, SVGProps } from "react";
 import { Link, type To } from "react-router-dom";

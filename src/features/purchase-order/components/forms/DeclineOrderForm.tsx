@@ -3,7 +3,7 @@ import RecordField from "@/components/record/RecordField";
 import RecordFormShell from "@/components/record/RecordFormShell";
 import RecordSectionCard from "@/components/record/RecordSectionCard";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { ClockIcon, SendIcon } from "@/components/ui/icons";
+import { ClockIcon, SendIcon } from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import {
   DECLINE_CATEGORY_OPTIONS,

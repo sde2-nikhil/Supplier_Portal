@@ -1,7 +1,7 @@
 import EmptyState from "@/components/common/EmptyState";
 import type { ResponsiveColumn } from "@/components/common/ResponsiveDataTable";
 import ResponsiveDataTable from "@/components/common/ResponsiveDataTable";
-import { WalletIcon } from "@/components/ui/icons";
+import { WalletIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import type { StatementRow } from "@/features/account-statement/types";
 import { formatCurrency, formatDate } from "@/utils/format.utils";

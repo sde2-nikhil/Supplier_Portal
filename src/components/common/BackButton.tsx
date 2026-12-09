@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import { ArrowLeftIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon } from "@/assets/icons/icons";
 import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { cn } from "@/utils/cn";
 import { type FC } from "react";

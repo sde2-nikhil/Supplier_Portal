@@ -8,7 +8,7 @@ import ModalFormShell from "@/components/modal/ModalFormShell";
 import ModalLayout from "@/components/modal/ModalLayout";
 import ModalRecordHeader from "@/components/modal/ModalRecordHeader";
 import FileUploadField from "@/components/ui/FileUploadField";
-import { AlertIcon } from "@/components/ui/icons";
+import { AlertIcon } from "@/assets/icons/icons";
 import TextField from "@/components/ui/TextField";
 import { MAX_FILE_SIZE } from "@/constants/file";
 import { useId, useState, type FC, type SyntheticEvent } from "react";

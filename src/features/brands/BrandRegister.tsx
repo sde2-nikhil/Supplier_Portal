@@ -8,7 +8,7 @@ import Button from "@/components/ui/Button";
 import Checkbox from "@/components/ui/Checkbox";
 import FileUploadField from "@/components/ui/FileUploadField";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { ShieldIcon } from "@/components/ui/icons";
+import { ShieldIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";

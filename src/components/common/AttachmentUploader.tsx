@@ -1,5 +1,5 @@
 import AttachmentList from "@/components/common/AttachmentList";
-import { CloseIcon, UploadIcon } from "@/components/ui/icons";
+import { CloseIcon, UploadIcon } from "@/assets/icons/icons";
 import type { UploadFn, UploadRules, UploadedFile } from "@/types/upload.types";
 import { cn } from "@/utils/cn";
 import { downloadFile } from "@/utils/download.utils";

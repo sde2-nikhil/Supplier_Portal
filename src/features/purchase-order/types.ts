@@ -1,5 +1,8 @@
 import type { PurchaseOrderRow } from "@/features/dashboard/types";
-import type { TransportMode } from "@/features/shipment/types";
+import type {
+  ShipmentLogistics,
+  TransportMode,
+} from "@/features/shipment/types";
 import type { CurrencyCode } from "@/types/currency.utils.types";
 import type { UploadedFile } from "@/types/upload.types";
 
@@ -90,10 +93,11 @@ export interface PoShipment {
   packageCount: number;
   note?: string;
   documents: UploadedFile[];
-  status: "in_transit" | "delivered";
+  status: "in_transit" | "delivered" | "cancelled";
   createdAt: string;
   deliveredAt?: string;
   replacement?: boolean;
+  logistics?: ShipmentLogistics;
 }
 
 export interface PoInspection {
@@ -112,8 +116,10 @@ export interface PoInvoice {
   amount: number;
   documents: UploadedFile[];
   submittedAt: string;
-  status: "submitted" | "approved" | "rejected";
+  status: "submitted" | "approved" | "rejected" | "withdrawn";
   rejectionReason?: string;
+  note?: string;
+  withdrawnAt?: string;
 }
 
 export interface PoPayment {
@@ -241,6 +247,7 @@ export interface PoInvoiceValues {
   date: string;
   amount: string;
   documents: UploadedFile[];
+  note?: string;
 }
 
 export interface PoFeedbackValues {

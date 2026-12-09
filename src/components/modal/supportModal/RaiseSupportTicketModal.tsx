@@ -7,7 +7,7 @@ import { CATEGORY_OPTIONS } from "@/components/modal/supportModal/constants";
 import type { RaiseSupportTicketModalProps } from "@/components/modal/supportModal/types";
 import FileUploadField from "@/components/ui/FileUploadField";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { SendIcon } from "@/components/ui/icons";
+import { SendIcon } from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";
 import { MAX_FILE_SIZE } from "@/constants/file";

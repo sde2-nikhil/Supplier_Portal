@@ -1,42 +1,67 @@
+import type {
+  PoInvoice,
+  PoInvoiceValues,
+  PoPermissions,
+  PurchaseOrderItem,
+} from "@/features/purchase-order/types";
+
 export type InvoiceStatus =
-  "correction_required" | "under_review" | "partially_paid" | "paid";
-
-export type InvoiceSubmissionType = "final" | "proforma" | "service";
-
-export interface InvoiceSubmissionInput {
-  supplierInvoiceNumber: string;
-  invoiceDate: string;
-  purchaseOrderId: string;
-  amount: number;
-  submissionType: InvoiceSubmissionType;
-  relatedReference: string;
-  document: File | null;
-  notes: string;
-}
-
-export interface InvoiceDocumentUpdateInput {
-  document: File;
-  correctionSummary: string;
-}
+  | "under_review"
+  | "correction_required"
+  | "withdrawn"
+  | "payment_scheduled"
+  | "paid";
 
 export type InvoiceFilter = "all" | InvoiceStatus;
 
-export interface SupplierInvoice {
+export type InvoiceActionKey = "resubmit";
+
+export type InvoiceDemoAction =
+  | "invoice_approve"
+  | "invoice_reject"
+  | "invoice_expire"
+  | "invoice_extend"
+  | "payment_overdue"
+  | "pay";
+
+export interface InvoiceView {
   id: string;
-  supplierInvoiceNumber: string;
-  purchaseOrderId: string;
-  invoiceDate: string | null;
-  amount: number | null;
-  currency: string;
+  po: PurchaseOrderItem;
+  invoice: PoInvoice;
   status: InvoiceStatus;
-  submissionReference?: string;
-  paidAllocation?: number;
-  bankConfirmation?: string;
-  reviewNote?: string;
-  submissionType?: InvoiceSubmissionType;
-  relatedReference?: string;
-  notes?: string;
 }
+
+export interface InvoicePermissions {
+  po: PoPermissions;
+  canWithdraw: boolean;
+  canResubmit: boolean;
+  canRemind: boolean;
+  paymentOverdue: boolean;
+  lockedReason?: string;
+}
+
+export type InvoiceFormValues = Required<PoInvoiceValues>;
+
+export interface CreateInvoiceValues extends InvoiceFormValues {
+  purchaseOrderId: string;
+}
+
+export interface InvoiceOrderOption {
+  po: PurchaseOrderItem;
+  permissions: PoPermissions;
+}
+
+export interface InvoiceActionFormProps {
+  view: InvoiceView;
+  permissions: InvoicePermissions;
+  usedNumbers: ReadonlyMap<string, string>;
+  onDone: (notice: string) => void;
+  onCancel: () => void;
+  onReload: () => void;
+}
+
+export type InvoiceReturnStatus =
+  "awaiting_response" | "under_review" | "resolved";
 
 export interface InvoiceReturn {
   id: string;
@@ -50,14 +75,6 @@ export interface InvoiceReturn {
   raisedDate?: string | null;
   creditNoteNumber?: string;
 }
-
-export interface InvoicePageData {
-  invoices: SupplierInvoice[];
-  returns: InvoiceReturn[];
-}
-
-export type InvoiceReturnStatus =
-  "awaiting_response" | "under_review" | "resolved";
 
 export interface CreditNoteInput {
   supplierCreditNoteNumber: string;

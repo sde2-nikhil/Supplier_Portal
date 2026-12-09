@@ -1,4 +1,4 @@
-import { MenuIcon } from "@/components/ui/icons";
+import { MenuIcon } from "@/assets/icons/icons";
 import NavIcon from "@/components/ui/NavIcon";
 import { MOBILE_TABS } from "@/constants/navigation";
 import { useNavBadges } from "@/hooks/useNavBadges";

@@ -1,4 +1,4 @@
-import { CalendarIcon, ChevronRightIcon } from "@/components/ui/icons";
+import { CalendarIcon, ChevronRightIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import {
   formatButtonDate,

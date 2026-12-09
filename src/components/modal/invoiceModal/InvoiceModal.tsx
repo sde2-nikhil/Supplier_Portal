@@ -25,7 +25,7 @@ import {
   ArrowRightIcon,
   ShieldIcon,
   UploadIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";
 import { MAX_INVOICE_NUMBER_LENGTH, MAX_NOTES_LENGTH } from "@/constants/app";

@@ -1,4 +1,4 @@
-import { ClockIcon } from "@/components/ui/icons";
+import { ClockIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import {
   formatIstDateTime,

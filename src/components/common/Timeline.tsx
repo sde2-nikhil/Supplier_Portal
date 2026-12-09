@@ -1,4 +1,4 @@
-import { CheckCircleIcon, ClockIcon } from "@/components/ui/icons";
+import { CheckCircleIcon, ClockIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import { type FC } from "react";
 

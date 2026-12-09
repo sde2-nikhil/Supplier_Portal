@@ -1,7 +1,7 @@
 import OtpInput from "@/components/common/OtpInput";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/assets/icons/icons";
 import TextLink from "@/components/ui/TextLink";
 import { OTP_LENGTH } from "@/constants/auth";
 import { ROUTES } from "@/constants/routes";

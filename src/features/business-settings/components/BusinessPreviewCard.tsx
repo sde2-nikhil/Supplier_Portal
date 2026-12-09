@@ -1,6 +1,6 @@
 import Badge from "@/components/ui/Badge";
 import Panel from "@/components/ui/Panel";
-import { CheckCircleIcon } from "@/components/ui/icons";
+import { CheckCircleIcon } from "@/assets/icons/icons";
 import type { CreateBusinessProfileInput } from "@/features/business-settings/types";
 import { cleanText } from "@/features/business-settings/utils";
 import { cn } from "@/utils/cn";

@@ -1,19 +1,64 @@
 import { MAX_FILE_SIZE } from "@/constants/file";
 import type {
+  CreateInvoiceValues,
   CreditNoteInput,
-  InvoiceDocumentUpdateInput,
-  InvoicePageData,
+  InvoiceDemoAction,
+  InvoiceFormValues,
+  InvoiceOrderOption,
   InvoiceReturn,
-  InvoiceSubmissionInput,
-  SupplierInvoice,
+  InvoiceView,
 } from "@/features/invoice/types";
-import { INVOICE_PAGE_MOCK } from "@/mock/invoices.mock";
+import {
+  getUsedInvoiceNumbers,
+  sortInvoices,
+  toInvoiceView,
+  toPurchaseOrderId,
+  validateInvoiceForm,
+} from "@/features/invoice/utils";
+import {
+  poStore,
+  purchaseOrdersService,
+} from "@/features/purchase-order/purchaseOrders.service";
+import type {
+  PoStatus,
+  PurchaseOrderItem,
+} from "@/features/purchase-order/types";
+import { getPoPermissions } from "@/features/purchase-order/utils";
+import { INVOICE_RETURNS_MOCK } from "@/mock/invoices.mock";
 
-let invoiceRecords = INVOICE_PAGE_MOCK.invoices.map((invoice) => ({
-  ...invoice,
-}));
+const { fail } = poStore;
 
-let returnRecords = INVOICE_PAGE_MOCK.returns.map((item) => ({ ...item }));
+const firstError = (errors: object) => {
+  const message = Object.values(errors).find(Boolean);
+  if (message) fail("validation", String(message));
+};
+
+const toView = (po: PurchaseOrderItem): InvoiceView =>
+  toInvoiceView(po) ?? fail("not_found", `No invoice on ${po.id}.`);
+
+const submit = async (
+  poId: string,
+  values: InvoiceFormValues,
+  expected: PoStatus,
+): Promise<InvoiceView> => {
+  const orders = poStore.all();
+  const po =
+    orders.find((order) => order.id === poId) ??
+    fail("not_found", `Purchase order ${poId} could not be found.`);
+  firstError(
+    validateInvoiceForm(
+      values,
+      po,
+      getPoPermissions(po),
+      getUsedInvoiceNumbers(orders),
+    ),
+  );
+  return toView(
+    await purchaseOrdersService.submitInvoice(poId, values, expected),
+  );
+};
+
+let returnRecords = INVOICE_RETURNS_MOCK.map((item) => ({ ...item }));
 
 function delay<T>(value: T, delayMs = 300): Promise<T> {
   return new Promise((resolve) => {
@@ -21,121 +66,115 @@ function delay<T>(value: T, delayMs = 300): Promise<T> {
   });
 }
 
-function snapshot(): InvoicePageData {
-  return {
-    invoices: invoiceRecords.map((invoice) => ({ ...invoice })),
-    returns: returnRecords.map((item) => ({ ...item })),
-  };
-}
-
-function getNextInvoiceId(): string {
-  const currentYear = new Date().getFullYear();
-  const maxNumber = invoiceRecords.reduce((max, invoice) => {
-    const number = Number(invoice.id.split("-").pop());
-    return Number.isSafeInteger(number) ? Math.max(max, number) : max;
-  }, 0);
-
-  return `INV-${currentYear}-${String(maxNumber + 1).padStart(4, "0")}`;
-}
-
 export const invoicesService = {
-  getInvoicePage(signal?: AbortSignal): Promise<InvoicePageData> {
-    return new Promise((resolve, reject) => {
-      if (signal?.aborted) {
-        reject(signal.reason);
-        return;
-      }
+  uploadDocument: purchaseOrdersService.uploadDocument,
 
-      const timer = window.setTimeout(() => {
-        signal?.removeEventListener("abort", onAbort);
-        resolve(snapshot());
-      }, 700);
-
-      const onAbort = () => {
-        window.clearTimeout(timer);
-        reject(signal?.reason);
-      };
-
-      signal?.addEventListener("abort", onAbort, { once: true });
-    });
+  async getInvoices(signal?: AbortSignal): Promise<InvoiceView[]> {
+    const orders = await purchaseOrdersService.getPurchaseOrders(signal);
+    return orders
+      .map(toInvoiceView)
+      .filter((view): view is InvoiceView => view !== null)
+      .sort(sortInvoices);
   },
+
+  /** Invoices plus orders that are ready for their first invoice. */
+  async getInvoicesPage(signal?: AbortSignal): Promise<{
+    invoices: InvoiceView[];
+    readyToInvoice: InvoiceOrderOption[];
+  }> {
+    const orders = await purchaseOrdersService.getPurchaseOrders(signal);
+    return {
+      invoices: orders
+        .map(toInvoiceView)
+        .filter((view): view is InvoiceView => view !== null)
+        .sort(sortInvoices),
+      readyToInvoice: orders
+        .filter((po) => po.status === "invoice_pending" && !po.invoice)
+        .map((po) => ({ po, permissions: getPoPermissions(po) })),
+    };
+  },
+
+  async getInvoice(id: string, signal?: AbortSignal): Promise<InvoiceView> {
+    await poStore.wait(undefined, 450, signal);
+    const poId = toPurchaseOrderId(id);
+    const po = poStore
+      .all()
+      .find((order) => order.id === poId && order.invoice);
+    return po
+      ? toView(po)
+      : fail("not_found", `Invoice ${id} could not be found.`);
+  },
+
+  /** Orders waiting for an invoice, plus every number already used. */
+  async getCreateContext(signal?: AbortSignal): Promise<{
+    options: InvoiceOrderOption[];
+    usedNumbers: Map<string, string>;
+  }> {
+    const orders = await purchaseOrdersService.getPurchaseOrders(signal);
+    return {
+      options: orders
+        .filter((po) => po.status === "invoice_pending")
+        .map((po) => ({ po, permissions: getPoPermissions(po) })),
+      usedNumbers: getUsedInvoiceNumbers(orders),
+    };
+  },
+
+  async getUsedNumbers(signal?: AbortSignal): Promise<Map<string, string>> {
+    const orders = await purchaseOrdersService.getPurchaseOrders(signal);
+    return getUsedInvoiceNumbers(orders);
+  },
+
+  createInvoice(
+    values: CreateInvoiceValues,
+    expected: PoStatus,
+  ): Promise<InvoiceView> {
+    return submit(values.purchaseOrderId, values, expected);
+  },
+
+  resubmitInvoice(
+    view: InvoiceView,
+    values: InvoiceFormValues,
+  ): Promise<InvoiceView> {
+    if (view.status !== "correction_required" && view.status !== "withdrawn")
+      fail("invalid_state", "This invoice doesn't need to be re-issued.");
+    return submit(view.po.id, values, view.po.status);
+  },
+
+  async withdrawInvoice(view: InvoiceView): Promise<InvoiceView> {
+    return toView(
+      await purchaseOrdersService.withdrawInvoice(view.po.id, view.po.status),
+    );
+  },
+
+  async sendPaymentReminder(view: InvoiceView): Promise<InvoiceView> {
+    return toView(
+      await purchaseOrdersService.sendPaymentReminder(
+        view.po.id,
+        view.po.status,
+      ),
+    );
+  },
+
+  /** DEMO: what the buyer's finance team does. */
+  async demoAction(
+    view: InvoiceView,
+    action: InvoiceDemoAction,
+  ): Promise<InvoiceView> {
+    return toView(
+      await purchaseOrdersService.demoBuyerAction(view.po.id, action),
+    );
+  },
+
+  /* ---------------------------------------------------------------- */
+  /* Returns & credit notes                                            */
+  /* ---------------------------------------------------------------- */
 
   getReturns(signal?: AbortSignal): Promise<InvoiceReturn[]> {
-    return invoicesService
-      .getInvoicePage(signal)
-      .then((page) => page.returns);
-  },
-
-  async submitInvoice(input: InvoiceSubmissionInput): Promise<SupplierInvoice> {
-    const cleanNumber = input.supplierInvoiceNumber.trim();
-    const duplicate = invoiceRecords.some(
-      (invoice) =>
-        invoice.supplierInvoiceNumber.trim().toLocaleLowerCase() ===
-        cleanNumber.toLocaleLowerCase(),
+    return poStore.wait(
+      returnRecords.map((item) => ({ ...item })),
+      700,
+      signal,
     );
-
-    if (duplicate) {
-      throw new Error(
-        "An invoice with this supplier invoice number already exists.",
-      );
-    }
-
-    if (!cleanNumber || !input.purchaseOrderId || input.amount <= 0) {
-      throw new Error("Invoice details are incomplete or invalid.");
-    }
-
-    await delay(undefined);
-
-    const invoice: SupplierInvoice = {
-      id: getNextInvoiceId(),
-      supplierInvoiceNumber: cleanNumber,
-      purchaseOrderId: input.purchaseOrderId,
-      invoiceDate: input.invoiceDate,
-      amount: input.amount,
-      currency: "INR",
-      status: "under_review",
-      submissionReference: `SUB-${Date.now()}`,
-      paidAllocation: 0,
-      submissionType: input.submissionType,
-      relatedReference: input.relatedReference,
-      notes: input.notes,
-    };
-
-    invoiceRecords = [invoice, ...invoiceRecords];
-    return { ...invoice };
-  },
-
-  async updateInvoiceDocument(
-    invoiceId: string,
-    input: InvoiceDocumentUpdateInput,
-  ): Promise<void> {
-    const index = invoiceRecords.findIndex(
-      (invoice) => invoice.id === invoiceId,
-    );
-
-    if (index < 0) {
-      throw new Error(
-        "This invoice could not be found. Refresh and try again.",
-      );
-    }
-
-    if (invoiceRecords[index].status !== "correction_required") {
-      throw new Error("This invoice no longer requires a document correction.");
-    }
-
-    if (!input.document || !input.correctionSummary.trim()) {
-      throw new Error(
-        "Choose a corrected document and add a correction summary.",
-      );
-    }
-
-    await delay(undefined);
-
-    invoiceRecords[index] = {
-      ...invoiceRecords[index],
-      status: "under_review",
-      reviewNote: undefined,
-    };
   },
 
   async submitCreditNote(

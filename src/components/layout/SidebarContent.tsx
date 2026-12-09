@@ -2,7 +2,7 @@ import BrandMark from "@/components/common/BrandMark";
 import SidebarNav from "@/components/layout/SidebarNav";
 import SupplierCard from "@/components/layout/SupplierCard";
 import UserCard from "@/components/layout/UserCard";
-import { CloseIcon } from "@/components/ui/icons";
+import { CloseIcon } from "@/assets/icons/icons";
 import { ROUTES } from "@/constants/routes";
 import { useScrollActiveNavIntoView } from "@/hooks/useScrollActiveNavIntoView";
 import { useRef, type FC } from "react";

@@ -22,7 +22,7 @@ import {
   ClockIcon,
   DocumentIcon,
   PlusIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import PageNotice from "@/components/common/PageNotice";
 import EmptyState from "@/components/common/EmptyState";
 import { useNow } from "@/hooks/useNow";

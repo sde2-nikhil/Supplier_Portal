@@ -10,7 +10,7 @@ import ResponsiveTableSkeleton from "@/components/skeleton/ResponsiveTableSkelet
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import type { FilterOption } from "@/components/ui/FilterSelect";
-import { ArrowRightIcon, WrenchIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, WrenchIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import { serviceMilestonesService } from "@/features/service-milestone/serviceMilestones.service";
 import type {

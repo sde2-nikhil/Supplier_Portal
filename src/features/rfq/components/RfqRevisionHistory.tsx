@@ -1,5 +1,5 @@
 import DownloadButton from "@/components/common/DownloadButton";
-import { ArrowDownIcon, ArrowUpIcon } from "@/components/ui/icons";
+import { ArrowDownIcon, ArrowUpIcon } from "@/assets/icons/icons";
 import RfqSectionCard from "@/features/rfq/components/RfqSectionCard";
 import type { RfqItem } from "@/features/rfq/types";
 import { downloadQuotation } from "@/features/rfq/utils";

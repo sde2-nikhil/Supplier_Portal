@@ -1,5 +1,5 @@
 import NotificationList from "@/features/notifications/components/NotificationList";
-import { BellIcon } from "@/components/ui/icons";
+import { BellIcon } from "@/assets/icons/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import { getActivityRoute } from "@/features/dashboard/utils";
 import { useNotifications } from "@/hooks/useNotifications";

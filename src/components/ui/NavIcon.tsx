@@ -17,7 +17,7 @@ import {
   TruckIcon,
   WalletIcon,
   WrenchIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import type { NavIconKey } from "@/types/navigation.types";
 import { type ComponentType, type FC, type SVGProps } from "react";
 

@@ -16,16 +16,15 @@ import type {
   PurchaseOrderRow,
 } from "@/features/dashboard/types";
 import { useNavigate } from "react-router-dom";
-import { useInvoiceModal } from "@/hooks/useInvoiceModal";
-import { invoicesService } from "@/features/invoice/invoices.service";
-import { PURCHASE_ORDERS_MOCK } from "@/mock/purchase-orders.mock";
-import { APP_ROUTES } from "@/constants/routes";
-import { getPurchaseOrderDetailsPath, getRfqDetailsPath } from "@/utils/routes";
+import {
+  getInvoiceDetailsPath,
+  getPurchaseOrderDetailsPath,
+  getRfqDetailsPath,
+} from "@/utils/routes";
 
 const Dashboard: FC = () => {
   const { session } = useAuth();
   const { state, retry } = useDashboard();
-  const { openInvoiceModal } = useInvoiceModal();
   const navigate = useNavigate();
 
   if (!session) return null;
@@ -47,42 +46,13 @@ const Dashboard: FC = () => {
     }
 
     if (item.kind === "invoice" && item.referenceId) {
-      try {
-        const invoicePage = await invoicesService.getInvoicePage();
-        const invoice = invoicePage.invoices.find(
-          (candidate) =>
-            candidate.id === item.referenceId ||
-            candidate.supplierInvoiceNumber === item.referenceId,
-        );
-
-        if (!invoice) {
-          navigate(item.to);
-          return;
-        }
-
-        openInvoiceModal({
-          mode: "details",
-          invoice,
-          invoices: invoicePage.invoices,
-          purchaseOrders: PURCHASE_ORDERS_MOCK,
-          onCreate: async (input) => {
-            await invoicesService.submitInvoice(input);
-            retry();
-          },
-          onUpdate: async (invoiceId, input) => {
-            await invoicesService.updateInvoiceDocument(invoiceId, input);
-            retry();
-          },
-          onViewStatement: () => navigate(APP_ROUTES.accountStatement),
-        });
-        return;
-      } catch {
-        navigate(item.to);
-        return;
-      }
+      navigate(getInvoiceDetailsPath(item.referenceId), {
+        viewTransition: true,
+      });
+      return;
     }
 
-    navigate(item.to);
+    navigate(item.to, { viewTransition: true });
   };
 
   return (

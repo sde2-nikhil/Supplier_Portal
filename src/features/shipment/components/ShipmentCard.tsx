@@ -1,94 +1,100 @@
-import Badge from "@/components/ui/Badge";
-import Button from "@/components/ui/Button";
-import { ArrowRightIcon, TruckIcon } from "@/components/ui/icons";
+import Field from "@/components/ui/Field";
+import { ArrowRightIcon, TruckIcon } from "@/assets/icons/icons";
+import ShipmentLane from "@/features/shipment/components/ShipmentLane";
 import ShipmentProgress from "@/features/shipment/components/ShipmentProgress";
-import type { Shipment, ShipmentStatus } from "@/features/shipment/types";
+import ShipmentStatusBadge from "@/features/shipment/components/ShipmentStatusBadge";
+import type { ShipmentView } from "@/features/shipment/types";
+import { transportLabel } from "@/features/shipment/utils";
+import { cn } from "@/utils/cn";
+import { getTodayIsoDate } from "@/utils/datePicker.utils";
 import { formatDate, formatQuantity } from "@/utils/format.utils";
-
-const STATUS: Record<
-  ShipmentStatus,
-  { label: string; tone: "info" | "success" }
-> = {
-  in_transit: { label: "In transit", tone: "info" },
-  receipt_in_progress: { label: "Receipt in progress", tone: "info" },
-  delivered: { label: "Delivered", tone: "success" },
-};
+import { getShipmentDetailsPath } from "@/utils/routes";
+import { type FC } from "react";
+import { Link } from "react-router-dom";
 
 interface ShipmentCardProps {
-  shipment: Shipment;
-  onViewTracking: (shipment: Shipment) => void;
+  view: ShipmentView;
+  index?: number;
 }
 
-const ShipmentCard = ({ shipment, onViewTracking }: ShipmentCardProps) => {
-  const status = STATUS[shipment.status];
-  const progressId = `shipment-progress-${shipment.id}`;
+const ShipmentCard: FC<ShipmentCardProps> = ({ view, index = 0 }) => {
+  const { shipment, po, logistics, lane, status } = view;
+  const open = status !== "delivered" && status !== "cancelled";
+  const overdue = open && shipment.expectedArrivalDate < getTodayIsoDate();
 
   return (
-    <article className="border-b border-border p-4 transition-colors hover-invert last:border-b-0 last:hover:rounded-b-xl sm:p-6">
+    <article
+      style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
+      className={cn(
+        "group relative animate-fade-up border-b border-border p-4 transition-colors last:border-b-0 hover:bg-hover sm:p-6",
+        status === "action_needed" && "bg-danger-surface/30",
+      )}
+    >
       <div className="flex min-w-0 items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg inverted">
+        <span
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-lg",
+            status === "cancelled"
+              ? "bg-hover text-secondary-text"
+              : "inverted",
+          )}
+        >
           <TruckIcon className="size-6" />
         </span>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <h2 className="wrap-break-word text-sm font-medium text-foreground">
-              <button
-                type="button"
-                onClick={() => onViewTracking(shipment)}
-                className="text-left hover:underline hover:underline-offset-4 focus-visible:underline focus-visible:underline-offset-4 focus-visible:outline-none"
+            <h2 className="text-sm font-semibold text-foreground">
+              <Link
+                to={getShipmentDetailsPath(view.id)}
+                viewTransition
+                className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-foreground"
               >
-                {shipment.id || "Shipment ID unavailable"}
-              </button>
+                {view.id}
+              </Link>
             </h2>
             <p className="mt-1 wrap-break-word text-sm text-secondary-text">
-              {shipment.description || "Shipment details unavailable"}
+              {po.product} · {transportLabel(view)} · {shipment.carrier}
             </p>
           </div>
 
-          <Badge className="self-start" tone={status.tone} dot>
-            {status.label}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2 self-start">
+            <ShipmentStatusBadge status={status} />
+            <ArrowRightIcon
+              aria-hidden="true"
+              className="hidden size-4 text-secondary-text transition-transform group-hover:translate-x-0.5 sm:block"
+            />
+          </div>
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]">
-        <div className="min-w-0">
-          <p className="text-xs text-secondary-text">Purchase order</p>
-          <p className="mt-1 wrap-break-word text-sm text-foreground">
-            {shipment.purchaseOrderId || "—"}
-          </p>
-        </div>
-
-        <div className="min-w-0">
-          <p className="text-xs text-secondary-text">Quantity</p>
-          <p className="mt-1 wrap-break-word text-sm text-foreground">
-            {formatQuantity(shipment.quantity, shipment.unit)}
-          </p>
-        </div>
-
-        <div className="min-w-0">
-          <p className="text-xs text-secondary-text">Expected arrival</p>
-          <p className="mt-1 wrap-break-word text-sm text-foreground">
-            {formatDate(shipment.expectedArrival)}
-          </p>
-        </div>
-
-        <Button
-          variant="secondary"
-          className="col-span-2 w-fit whitespace-nowrap sm:col-span-3 sm:justify-self-end xl:col-span-1"
-          aria-controls={progressId}
-          onClick={() => onViewTracking(shipment)}
-        >
-          View tracking
-          <ArrowRightIcon className="size-4" />
-        </Button>
+      <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
+        <Field label="Route">
+          <ShipmentLane
+            origin={logistics.originCountry}
+            destination={logistics.destinationCountry}
+            lane={lane}
+          />
+        </Field>
+        <Field label="Purchase order">{po.id}</Field>
+        <Field label="Quantity">
+          {formatQuantity(shipment.quantity, po.unit)}
+        </Field>
+        <Field label={status === "delivered" ? "Received" : "Expected arrival"}>
+          <span className={cn(overdue && "font-medium text-danger")}>
+            {status === "delivered" && shipment.deliveredAt
+              ? formatDate(shipment.deliveredAt)
+              : status === "cancelled"
+                ? "—"
+                : formatDate(shipment.expectedArrivalDate)}
+          </span>
+          {overdue && (
+            <span className="block text-xs text-danger">Past due date</span>
+          )}
+        </Field>
       </div>
 
-      <ShipmentProgress
-        id={progressId}
-        completedSteps={shipment.completedSteps}
-      />
+      <ShipmentProgress view={view} />
     </article>
   );
 };

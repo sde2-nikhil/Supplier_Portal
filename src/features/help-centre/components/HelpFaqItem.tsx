@@ -1,5 +1,5 @@
 import AnimatedHeight from "@/components/common/AnimatedHeight";
-import { CloseIcon, PlusIcon } from "@/components/ui/icons";
+import { CloseIcon, PlusIcon } from "@/assets/icons/icons";
 import { type FC } from "react";
 
 interface HelpFaqItemProps {

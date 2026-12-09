@@ -16,7 +16,7 @@ import { shipmentsService } from "@/features/shipment/shipments.service";
 import { MAX_FILE_SIZE } from "@/constants/file";
 import { getTodayIsoDate, isValidIsoDate } from "@/utils/datePicker.utils";
 import { formatQuantity } from "@/utils/format.utils";
-import { CubeIcon } from "@/components/ui/icons";
+import { CubeIcon } from "@/assets/icons/icons";
 import {
   useEffect,
   useId,

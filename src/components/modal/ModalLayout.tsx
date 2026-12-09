@@ -1,6 +1,6 @@
 import { SIZE_CLASSES } from "@/components/modal/constants";
 import type { ModalLayoutProps } from "@/components/modal/types";
-import { CloseIcon } from "@/components/ui/icons";
+import { CloseIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import { useId, type FC } from "react";
 

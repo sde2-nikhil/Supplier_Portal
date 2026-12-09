@@ -1,4 +1,4 @@
-import { CloseIcon } from "@/components/ui/icons";
+import { CloseIcon } from "@/assets/icons/icons";
 import { useObjectUrl } from "@/hooks/useObjectUrl";
 import type { ImageValidation } from "@/types/file.utils.types";
 import { cn } from "@/utils/cn";

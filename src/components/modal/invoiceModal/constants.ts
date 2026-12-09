@@ -1,27 +1,4 @@
-import type {
-  InvoiceReturnStatus,
-  InvoiceSubmissionType,
-  SupplierInvoice,
-} from "@/features/invoice/types";
-
-export const SUBMISSION_OPTIONS = [
-  { value: "final", label: "Final invoice" },
-  { value: "proforma", label: "Proforma for advance" },
-  { value: "service", label: "Service invoice" },
-] as const satisfies readonly {
-  value: InvoiceSubmissionType;
-  label: string;
-}[];
-
-export const STATUS_PRESENTATION: Record<
-  SupplierInvoice["status"],
-  { label: string; tone: "danger" | "info" | "success" }
-> = {
-  correction_required: { label: "Correction required", tone: "danger" },
-  under_review: { label: "Under review", tone: "info" },
-  partially_paid: { label: "Partially paid", tone: "info" },
-  paid: { label: "Paid", tone: "success" },
-};
+import type { InvoiceReturnStatus } from "@/features/invoice/types";
 
 export const STATUS_INVOICE_RETURN_PRESENTATION = {
   awaiting_response: { label: "Awaiting response", tone: "danger" },

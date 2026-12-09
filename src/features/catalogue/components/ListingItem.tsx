@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import { CubeIcon } from "@/components/ui/icons";
+import { CubeIcon } from "@/assets/icons/icons";
 import CatalogueStatusBadge from "@/features/catalogue/components/CatalogueStatusBadge";
 import type { CatalogueItem } from "@/features/catalogue/types";
 import { cn } from "@/utils/cn";

@@ -15,7 +15,7 @@ import {
   DocumentIcon,
   LockIcon,
   SendIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import TextField from "@/components/ui/TextField";
 import { APP_ROUTES } from "@/constants/routes";

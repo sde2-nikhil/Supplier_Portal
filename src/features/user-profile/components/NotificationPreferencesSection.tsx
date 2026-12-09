@@ -1,6 +1,6 @@
 import PageNotice from "@/components/common/PageNotice";
 import Button from "@/components/ui/Button";
-import { MailIcon } from "@/components/ui/icons";
+import { MailIcon } from "@/assets/icons/icons";
 import Switch from "@/components/ui/Switch";
 import SettingsCard from "@/features/user-profile/components/SettingsCard";
 import {

@@ -3,7 +3,7 @@ import {
   DocumentIcon,
   TruckIcon,
   WalletIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import type { HelpArticle } from "@/features/help-centre/types";
 
 export const TOPICS = [

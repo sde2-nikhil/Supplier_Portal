@@ -63,13 +63,37 @@ const APP_PAGES: AppPage[] = [
     path: APP_ROUTES.shipments,
     load: () => import("@/features/shipment/Shipments"),
   },
-  // {
-  //   path: APP_ROUTES.serviceMilestones,
-  //   load: () => import("@/features/service-milestone/ServiceMilestones"),
-  // },
+  {
+    path: APP_ROUTES.shipmentCreate,
+    load: () => import("@/features/shipment/CreateShipment"),
+  },
+  {
+    path: APP_ROUTES.shipmentDetails,
+    load: () => import("@/features/shipment/ShipmentDetails"),
+  },
+  {
+    path: APP_ROUTES.shipmentAction,
+    load: () => import("@/features/shipment/ShipmentAction"),
+  },
+  {
+    path: APP_ROUTES.serviceMilestones,
+    load: () => import("@/features/service-milestone/ServiceMilestones"),
+  },
   {
     path: APP_ROUTES.invoices,
     load: () => import("@/features/invoice/Invoices"),
+  },
+  {
+    path: APP_ROUTES.invoiceCreate,
+    load: () => import("@/features/invoice/CreateInvoice"),
+  },
+  {
+    path: APP_ROUTES.invoiceDetails,
+    load: () => import("@/features/invoice/InvoiceDetails"),
+  },
+  {
+    path: APP_ROUTES.invoiceAction,
+    load: () => import("@/features/invoice/InvoiceAction"),
   },
   {
     path: APP_ROUTES.returns,

@@ -1,6 +1,6 @@
 import type { FilterOption } from "@/components/ui/FilterSelect";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { ChevronRightIcon } from "@/components/ui/icons";
+import { ChevronRightIcon } from "@/assets/icons/icons";
 
 interface PaginationProps {
   currentPage: number;

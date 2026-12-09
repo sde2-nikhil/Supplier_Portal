@@ -1,6 +1,6 @@
 import RecordSectionCard from "@/components/record/RecordSectionCard";
 import Button from "@/components/ui/Button";
-import { StarIcon } from "@/components/ui/icons";
+import { StarIcon } from "@/assets/icons/icons";
 import TextAreaField from "@/components/ui/TextAreaField";
 import type {
   PoFeedbackValues,

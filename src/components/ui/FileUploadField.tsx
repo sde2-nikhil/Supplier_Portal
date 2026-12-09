@@ -1,4 +1,4 @@
-import { UploadIcon } from "@/components/ui/icons";
+import { UploadIcon } from "@/assets/icons/icons";
 import { allowedExtensions, allowedMimeTypes } from "@/constants/file";
 import { cn } from "@/utils/cn";
 import { useId, useRef, useState, type ChangeEvent, type FC } from "react";

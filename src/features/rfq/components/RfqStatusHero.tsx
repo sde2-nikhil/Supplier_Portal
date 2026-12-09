@@ -2,13 +2,13 @@ import RecordHeroNote from "@/components/record/RecordHeroNote";
 import RecordStatusHero from "@/components/record/RecordStatusHero";
 import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
-import { ArrowRightIcon } from "@/components/ui/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import type { RfqItem, RfqPermissions } from "@/features/rfq/types";
 import { getLatestRevision, getStatusMeta } from "@/features/rfq/utils";
 import { formatDate } from "@/utils/format.utils";
 import { getPurchaseOrderDetailsPath, getRfqQuotePath } from "@/utils/routes";
 import { type FC } from "react";
+import Arrow from "@/components/icons/Arrow";
 
 interface RfqStatusHeroProps {
   rfq: RfqItem;
@@ -33,10 +33,6 @@ const RfqStatusHero: FC<RfqStatusHeroProps> = ({
     permissions.displayStatus === "awarded" ||
     permissions.displayStatus === "not_awarded";
 
-  const arrow = (
-    <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
-  );
-
   return (
     <RecordStatusHero
       tone={meta.tone}
@@ -59,7 +55,7 @@ const RfqStatusHero: FC<RfqStatusHeroProps> = ({
                 {rfq.status === "draft"
                   ? "Continue draft"
                   : "Prepare quotation"}
-                {arrow}
+                <Arrow />
               </ButtonLink>
             </>
           )}
@@ -77,7 +73,7 @@ const RfqStatusHero: FC<RfqStatusHeroProps> = ({
               )}
               <ButtonLink to={quotePath} viewTransition className="group">
                 Revise quotation
-                {arrow}
+                <Arrow />
               </ButtonLink>
             </>
           )}
@@ -92,7 +88,7 @@ const RfqStatusHero: FC<RfqStatusHeroProps> = ({
               }}
             >
               Respond to counter-offer
-              {arrow}
+              <Arrow />
             </Button>
           )}
 
@@ -107,7 +103,7 @@ const RfqStatusHero: FC<RfqStatusHeroProps> = ({
               className="group"
             >
               {poId ? `Open ${poId}` : "View purchase orders"}
-              {arrow}
+              <Arrow />
             </ButtonLink>
           )}
         </>

@@ -2,7 +2,6 @@ import type { RecordError } from "@/components/record/types";
 import {
   FULFILMENT_STATUSES,
   INVOICE_WINDOW_DAYS,
-  TRANSPORT_OPTIONS,
 } from "@/features/purchase-order/constants";
 import type {
   CreatePoValues,
@@ -26,8 +25,6 @@ import {
   formatChangeValue,
   getChangeCurrentValue,
   getPoPermissions,
-  getPoQuantities,
-  optionLabel,
   parseInteger,
   parseMoney,
   validateAcceptance,
@@ -38,10 +35,8 @@ import {
   validateShipment,
   withDerivedQuantities,
 } from "@/features/purchase-order/utils";
-import {
-  getNextShipmentId,
-  syncShipmentRecord,
-} from "@/features/shipment/shipments.service";
+import type { ShipmentLogistics } from "@/features/shipment/types";
+import { createShipmentEvent } from "@/features/shipment/utils";
 import { PURCHASE_ORDERS_MOCK } from "@/mock/purchase-orders.mock";
 import type { UploadFn } from "@/types/upload.types";
 import { isoDateFromToday } from "@/utils/deadline.utils";
@@ -125,34 +120,14 @@ const nextGrn = () =>
   `GRN-${new Date().getFullYear()}-${String(3300 + poRecords.length * 7 + Math.floor(Math.random() * 7)).padStart(4, "0")}`;
 
 const nextShipmentId = () => {
-  const candidate = getNextShipmentId();
-  const prefix = candidate.replace(/\d+$/, "");
-  const number = (id: string) => Number(id.match(/(\d+)$/)?.[1]) || 0;
   const highest = poRecords
-    .flatMap((po) => po.shipments.map((shipment) => number(shipment.id)))
-    .reduce((max, value) => Math.max(max, value), number(candidate) - 1);
-  return highest < number(candidate)
-    ? candidate
-    : `${prefix}${String(highest + 1).padStart(4, "0")}`;
+    .flatMap((po) => po.shipments)
+    .reduce((max, shipment) => {
+      const number = Number(shipment.id.match(/(\d+)$/)?.[1]);
+      return Number.isSafeInteger(number) ? Math.max(max, number) : max;
+    }, 0);
+  return `SHP-${new Date().getFullYear()}-${String(highest + 1).padStart(4, "0")}`;
 };
-
-const mirrorShipment = (po: PurchaseOrderItem, shipment: PoShipment) =>
-  syncShipmentRecord({
-    id: shipment.id,
-    description: `${po.product} · ${optionLabel(TRANSPORT_OPTIONS, shipment.transportMode)}`,
-    purchaseOrderId: po.id,
-    quantity: shipment.quantity,
-    unit: po.unit,
-    expectedArrival: shipment.expectedArrivalDate,
-    status: shipment.status,
-    completedSteps: shipment.status === "delivered" ? 5 : 3,
-    plannedDispatchDate: shipment.plannedDispatchDate,
-    transportMode: shipment.transportMode,
-    carrier: shipment.carrier,
-    trackingReference: shipment.trackingReference,
-    packageCount: shipment.packageCount,
-    packingDocumentName: shipment.documents[0]?.name,
-  });
 
 const buildOrder = (
   input: Omit<
@@ -368,6 +343,7 @@ export const purchaseOrdersService = {
     id: string,
     values: PoShipmentValues,
     expected: PoStatus,
+    logistics?: ShipmentLogistics,
   ): Promise<PurchaseOrderItem> {
     await mockResolve(undefined, 700);
     const po = find(id);
@@ -396,9 +372,10 @@ export const purchaseOrdersService = {
       status: "in_transit",
       createdAt: new Date().toISOString(),
       replacement: po.replacedQuantity > 0 && po.inspection === undefined,
+      logistics,
     };
 
-    const saved = save(id, (current) => ({
+    return save(id, (current) => ({
       ...current,
       shipments: [...current.shipments, shipment],
       activity: [
@@ -412,8 +389,6 @@ export const purchaseOrdersService = {
         ),
       ],
     }));
-    mirrorShipment(saved, shipment);
-    return saved;
   },
 
   async resolveRejection(
@@ -497,6 +472,7 @@ export const purchaseOrdersService = {
         documents: values.documents,
         submittedAt: new Date().toISOString(),
         status: "submitted",
+        note: values.note?.trim() || undefined,
       },
       activity: [
         ...current.activity,
@@ -504,6 +480,38 @@ export const purchaseOrdersService = {
           "supplier",
           "Invoice submitted",
           `${values.number.trim()} · ${formatCurrency(amount, current.currency)}`,
+        ),
+      ],
+    }));
+  },
+
+  async withdrawInvoice(
+    id: string,
+    expected: PoStatus,
+  ): Promise<PurchaseOrderItem> {
+    await mockResolve(undefined, 600);
+    const po = find(id);
+    assertFresh(po, expected);
+    if (po.status !== "invoiced" || po.invoice?.status !== "submitted")
+      fail(
+        "invalid_state",
+        "Only invoices still under review can be withdrawn.",
+      );
+
+    return save(id, (current) => ({
+      ...current,
+      status: "invoice_pending",
+      invoice: {
+        ...current.invoice!,
+        status: "withdrawn",
+        withdrawnAt: new Date().toISOString(),
+      },
+      activity: [
+        ...current.activity,
+        createPoActivity(
+          "supplier",
+          "Invoice withdrawn",
+          current.invoice!.number,
         ),
       ],
     }));
@@ -598,6 +606,7 @@ export const purchaseOrdersService = {
   async demoBuyerAction(
     id: string,
     action: PoDemoAction,
+    shipmentId?: string,
   ): Promise<PurchaseOrderItem> {
     await mockResolve(undefined, 500);
     const po = find(id);
@@ -614,7 +623,7 @@ export const purchaseOrdersService = {
     switch (action) {
       case "cancel":
         if (
-          po.shipments.length > 0 ||
+          po.shipments.some((item) => item.status !== "cancelled") ||
           !["awaiting_acceptance", "change_requested", "in_progress"].includes(
             po.status,
           )
@@ -705,41 +714,48 @@ export const purchaseOrdersService = {
 
       case "deliver": {
         const shipment = po.shipments.find(
-          (item) => item.status === "in_transit",
+          (item) =>
+            item.status === "in_transit" &&
+            (!shipmentId || item.id === shipmentId),
         );
-        if (!shipment) fail("invalid_state", "No shipment is in transit.");
-        const saved = save(id, (c) => {
+
+        if (!shipment) {
+          fail("invalid_state", "No shipment is in transit.");
+        }
+
+        return save(id, (c) => {
           const shipments = c.shipments.map((item) =>
             item.id === shipment!.id
               ? {
                   ...item,
                   status: "delivered" as const,
                   deliveredAt: new Date().toISOString(),
+                  logistics: item.logistics && {
+                    ...item.logistics,
+                    stage: "delivered" as const,
+                    customsQuery: item.logistics.customsQuery && {
+                      ...item.logistics.customsQuery,
+                      resolvedAt:
+                        item.logistics.customsQuery.resolvedAt ??
+                        new Date().toISOString(),
+                    },
+                    events: [
+                      ...item.logistics.events,
+                      createShipmentEvent("buyer", "Goods received", {
+                        location: c.deliveryDestination,
+                        stage: "delivered",
+                      }),
+                    ],
+                  },
                 }
               : item,
           );
-          const quantities = getPoQuantities({ ...c, shipments });
+
           return {
             ...c,
             shipments,
-            status:
-              quantities.goodReceived >= c.quantity
-                ? "received"
-                : "partially_received",
-            activity: [
-              ...c.activity,
-              log(
-                "Goods received",
-                `${shipment!.id} · ${formatQuantity(shipment!.quantity, c.unit)}`,
-              ),
-            ],
           };
         });
-        mirrorShipment(
-          saved,
-          saved.shipments.find((item) => item.id === shipment!.id)!,
-        );
-        return saved;
       }
 
       case "qc_pass":
@@ -885,3 +901,11 @@ export const toPoError = (caught: unknown): RecordError => ({
       : "Something went wrong. Please try again.",
   stale: caught instanceof PoServiceError && caught.code !== "validation",
 });
+
+export const poStore = {
+  all: (): PurchaseOrderItem[] => structuredClone(poRecords),
+  get: (id: string): PurchaseOrderItem => structuredClone(find(id)),
+  save,
+  wait: mockResolve,
+  fail,
+};

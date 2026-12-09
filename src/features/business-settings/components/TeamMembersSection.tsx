@@ -2,7 +2,7 @@ import type { ResponsiveColumn } from "@/components/common/ResponsiveDataTable";
 import ResponsiveDataTable from "@/components/common/ResponsiveDataTable";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import { PlusIcon } from "@/components/ui/icons";
+import { PlusIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import { NOT_PROVIDED } from "@/features/business-settings/constants";
 import type { TeamMember } from "@/features/business-settings/types";

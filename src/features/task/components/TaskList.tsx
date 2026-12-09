@@ -1,6 +1,6 @@
 import ActionListItem, { ActionList } from "@/components/common/ActionListItem";
 import EmptyState from "@/components/common/EmptyState";
-import { CheckCircleIcon, ClipboardIcon } from "@/components/ui/icons";
+import { CheckCircleIcon, ClipboardIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import { APP_ROUTES } from "@/constants/routes";
 import type { TaskItem } from "@/features/task/types";

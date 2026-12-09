@@ -1,10 +1,15 @@
 import type { AuthRouteHandle } from "@/app/types";
 import { APP_ROUTES } from "@/constants/routes";
+import type { InvoiceActionKey } from "@/features/invoice/types";
 import type { PoActionKey } from "@/features/purchase-order/types";
+import type { ShipmentActionKey } from "@/features/shipment/types";
 
 export function isAuthRouteHandle(value: unknown): value is AuthRouteHandle {
   return typeof value === "object" && value !== null;
 }
+
+export const withPo = (path: string, poId?: string) =>
+  poId ? `${path}?po=${encodeURIComponent(poId)}` : path;
 
 export const getRfqDetailsPath = (rfqId: string): string =>
   APP_ROUTES.rfqDetails.replace(":rfqId", encodeURIComponent(rfqId));
@@ -21,4 +26,38 @@ export const getPurchaseOrderActionPath = (
 ): string =>
   APP_ROUTES.purchaseOrderAction
     .replace(":poId", encodeURIComponent(poId))
+    .replace(":action", action);
+
+export const getShipmentCreatePath = (poId?: string): string =>
+  withPo(APP_ROUTES.shipmentCreate, poId);
+
+export const getShipmentDetailsPath = (shipmentId: string): string =>
+  APP_ROUTES.shipmentDetails.replace(
+    ":shipmentId",
+    encodeURIComponent(shipmentId),
+  );
+
+export const getShipmentActionPath = (
+  shipmentId: string,
+  action: ShipmentActionKey,
+): string =>
+  APP_ROUTES.shipmentAction
+    .replace(":shipmentId", encodeURIComponent(shipmentId))
+    .replace(":action", action);
+
+export const getInvoiceCreatePath = (poId?: string): string =>
+  withPo(APP_ROUTES.invoiceCreate, poId);
+
+export const getInvoiceDetailsPath = (invoiceId: string): string =>
+  APP_ROUTES.invoiceDetails.replace(
+    ":invoiceId",
+    encodeURIComponent(invoiceId),
+  );
+
+export const getInvoiceActionPath = (
+  invoiceId: string,
+  action: InvoiceActionKey,
+): string =>
+  APP_ROUTES.invoiceAction
+    .replace(":invoiceId", encodeURIComponent(invoiceId))
     .replace(":action", action);

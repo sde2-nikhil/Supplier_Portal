@@ -3,7 +3,7 @@ import {
   DocumentIcon,
   MailIcon,
   TruckIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import { ROUTES } from "@/constants/routes";
 import type {
   LandingLink,

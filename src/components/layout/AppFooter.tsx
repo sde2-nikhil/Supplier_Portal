@@ -1,5 +1,5 @@
 import { PAGE_GUTTER_MARGIN } from "@/components/layout/layout";
-import { ArrowUpRightIcon } from "@/components/ui/icons";
+import { ArrowUpRightIcon } from "@/assets/icons/icons";
 import { APP_COMPANY, PROTOTYPE_NOTE } from "@/constants/app";
 import { APP_ROUTES } from "@/constants/routes";
 import { type FC } from "react";

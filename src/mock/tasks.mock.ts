@@ -33,11 +33,11 @@ export const TASKS_MOCK: TaskItem[] = [
   {
     id: "t4",
     kind: "invoice",
-    title: "Update invoice document",
-    subtitle: "VE/26-27/118 · Final invoice required",
-    actionLabel: "Review invoice",
+    title: "Re-issue returned invoice",
+    subtitle: "VE/26-27/118 · PO number missing",
+    actionLabel: "Fix invoice",
     to: APP_ROUTES.invoices,
     urgent: true,
-    referenceId: "INV-2026-0118",
+    referenceId: "INV-2026-0812",
   },
 ];

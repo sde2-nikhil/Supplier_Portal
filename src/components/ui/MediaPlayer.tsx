@@ -1,4 +1,4 @@
-import { PlayIcon } from "@/components/ui/icons";
+import { PlayIcon } from "@/assets/icons/icons";
 import { RATIO } from "@/constants/media";
 import type { AspectRatio, VideoType } from "@/types/media.utils.types";
 import { cn } from "@/utils/cn";

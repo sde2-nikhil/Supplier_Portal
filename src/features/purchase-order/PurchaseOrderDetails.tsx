@@ -5,7 +5,7 @@ import RecordPage from "@/components/record/RecordPage";
 import RecordStateView from "@/components/record/RecordStateView";
 import type { RecordError } from "@/components/record/types";
 import ConfirmDialog from "@/components/modal/common/ConfirmDialog";
-import { BagIcon } from "@/components/ui/icons";
+import { BagIcon } from "@/assets/icons/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import PoChangeRequestsCard from "@/features/purchase-order/components/PoChangeRequestsCard";
 import PoDemoControls from "@/features/purchase-order/components/PoDemoControls";

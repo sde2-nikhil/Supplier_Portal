@@ -1,5 +1,5 @@
 import FilterSelect, { type FilterOption } from "@/components/ui/FilterSelect";
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/assets/icons/icons";
 import { SUPPLIER_ACCOUNTS } from "@/features/auth/supplierAccounts";
 import { APP_ROUTES } from "@/constants/routes";
 import { useAuth } from "@/hooks/useAuth";

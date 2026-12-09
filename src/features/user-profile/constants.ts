@@ -7,7 +7,7 @@ import {
   SettingsIcon,
   ShieldIcon,
   UserIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import type {
   DateFormat,
   DigestFrequency,

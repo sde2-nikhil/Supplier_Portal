@@ -2,7 +2,7 @@ import BrandMark from "@/components/common/BrandMark";
 import LanguageSelect from "@/components/common/LanguageSelect";
 import { ThemeIconButton } from "@/components/common/ThemeIconButton";
 import ButtonLink from "@/components/ui/ButtonLink";
-import { ArrowRightIcon, CloseIcon, MenuIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, CloseIcon, MenuIcon } from "@/assets/icons/icons";
 import { ROUTES } from "@/constants/routes";
 import { LANDING_NAV } from "@/features/landing/constants";
 import type { LandingLink } from "@/features/landing/types";

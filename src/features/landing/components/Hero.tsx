@@ -1,5 +1,5 @@
 import ButtonLink from "@/components/ui/ButtonLink";
-import { ArrowRightIcon, GlobeIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, GlobeIcon } from "@/assets/icons/icons";
 import { ROUTES } from "@/constants/routes";
 import Section from "@/features/landing/components/Section";
 import WorkspacePreview from "@/features/landing/components/WorkspacePreview";

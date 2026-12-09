@@ -9,7 +9,7 @@ import {
   PlusIcon,
   ShieldIcon,
   UploadIcon,
-} from "@/components/ui/icons";
+} from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import { catalogueService } from "@/features/catalogue/catalogue.service";
 import {

@@ -1,6 +1,6 @@
 import Avatar, { type AvatarSize } from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
-import { CameraIcon, SpinnerIcon, TrashIcon } from "@/components/ui/icons";
+import { CameraIcon, SpinnerIcon, TrashIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import {
   buildAccept,
