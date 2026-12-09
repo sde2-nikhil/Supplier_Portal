@@ -18,6 +18,7 @@ import SummaryStrip from "@/components/record/SummaryStrip";
 import type { SummaryItem } from "@/components/record/types";
 import ResponsiveTableSkeleton from "@/components/skeleton/ResponsiveTableSkeleton";
 import ButtonLink from "@/components/ui/ButtonLink";
+import IconButton from "@/components/ui/IconButton";
 import Panel from "@/components/ui/Panel";
 import { APP_ROUTES } from "@/constants/routes";
 import InvoiceStatusBadge from "@/features/invoice/components/InvoiceStatusBadge";
@@ -36,7 +37,7 @@ import { formatIstDateTime } from "@/utils/deadline.utils";
 import { formatCurrency, formatDate } from "@/utils/format.utils";
 import { getInvoiceCreatePath, getInvoiceDetailsPath } from "@/utils/routes";
 import { useMemo, type FC } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const ERROR_MESSAGE =
   "We couldn't load invoices. Check your connection and try again.";
@@ -104,6 +105,7 @@ const Invoices: FC = () => {
     invoicesService.getInvoicesPage,
     ERROR_MESSAGE,
   );
+  const navigate = useNavigate();
 
   const [params, setParams] = useSearchParams();
   const search = params.get("q") ?? "";
@@ -308,10 +310,11 @@ const Invoices: FC = () => {
                 getRowKey={(view) => view.id}
                 primaryLinkTo={(view) => getInvoiceDetailsPath(view.id)}
                 linkViewTransition
-                renderAction={() => (
-                  <ChevronRightIcon
-                    className="size-5 text-secondary-text"
-                    aria-hidden="true"
+                renderAction={(view) => (
+                  <IconButton
+                    icon={<ChevronRightIcon className="size-5" />}
+                    onClick={() => navigate(getInvoiceDetailsPath(view.id))}
+                    aria-label={`View invoice case ${view.id}`}
                   />
                 )}
               />
