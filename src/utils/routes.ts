@@ -2,6 +2,7 @@ import type { AuthRouteHandle } from "@/app/types";
 import { APP_ROUTES } from "@/constants/routes";
 import type { InvoiceActionKey } from "@/features/invoice/types";
 import type { PoActionKey } from "@/features/purchase-order/types";
+import type { ReturnActionKey } from "@/features/returns/types";
 import type { ShipmentActionKey } from "@/features/shipment/types";
 
 export function isAuthRouteHandle(value: unknown): value is AuthRouteHandle {
@@ -60,4 +61,18 @@ export const getInvoiceActionPath = (
 ): string =>
   APP_ROUTES.invoiceAction
     .replace(":invoiceId", encodeURIComponent(invoiceId))
+    .replace(":action", action);
+
+export const getReturnCreatePath = (poId?: string): string =>
+  withPo(APP_ROUTES.returnCreate, poId);
+
+export const getReturnDetailsPath = (returnId: string): string =>
+  APP_ROUTES.returnDetails.replace(":returnId", encodeURIComponent(returnId));
+
+export const getReturnActionPath = (
+  returnId: string,
+  action: ReturnActionKey,
+): string =>
+  APP_ROUTES.returnAction
+    .replace(":returnId", encodeURIComponent(returnId))
     .replace(":action", action);

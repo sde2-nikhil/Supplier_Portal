@@ -100,6 +100,18 @@ const APP_PAGES: AppPage[] = [
     load: () => import("@/features/returns/Returns"),
   },
   {
+    path: APP_ROUTES.returnCreate,
+    load: () => import("@/features/returns/CreateReturn"),
+  },
+  {
+    path: APP_ROUTES.returnDetails,
+    load: () => import("@/features/returns/ReturnDetails"),
+  },
+  {
+    path: APP_ROUTES.returnAction,
+    load: () => import("@/features/returns/ReturnAction"),
+  },
+  {
     path: APP_ROUTES.accountStatement,
     load: () => import("@/features/account-statement/AccountStatement"),
   },

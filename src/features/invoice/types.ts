@@ -59,25 +59,3 @@ export interface InvoiceActionFormProps {
   onCancel: () => void;
   onReload: () => void;
 }
-
-export type InvoiceReturnStatus =
-  "awaiting_response" | "under_review" | "resolved";
-
-export interface InvoiceReturn {
-  id: string;
-  itemSummary: string;
-  reason: string;
-  purchaseOrderId: string;
-  rejectedQuantity: number;
-  unit: string;
-  description: string;
-  status: InvoiceReturnStatus;
-  raisedDate?: string | null;
-  creditNoteNumber?: string;
-}
-
-export interface CreditNoteInput {
-  supplierCreditNoteNumber: string;
-  amount: number;
-  document: File;
-}

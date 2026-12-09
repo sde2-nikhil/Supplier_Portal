@@ -1,11 +1,8 @@
-import { MAX_FILE_SIZE } from "@/constants/file";
 import type {
   CreateInvoiceValues,
-  CreditNoteInput,
   InvoiceDemoAction,
   InvoiceFormValues,
   InvoiceOrderOption,
-  InvoiceReturn,
   InvoiceView,
 } from "@/features/invoice/types";
 import {
@@ -24,7 +21,6 @@ import type {
   PurchaseOrderItem,
 } from "@/features/purchase-order/types";
 import { getPoPermissions } from "@/features/purchase-order/utils";
-import { INVOICE_RETURNS_MOCK } from "@/mock/invoices.mock";
 
 const { fail } = poStore;
 
@@ -57,14 +53,6 @@ const submit = async (
     await purchaseOrdersService.submitInvoice(poId, values, expected),
   );
 };
-
-let returnRecords = INVOICE_RETURNS_MOCK.map((item) => ({ ...item }));
-
-function delay<T>(value: T, delayMs = 300): Promise<T> {
-  return new Promise((resolve) => {
-    window.setTimeout(() => resolve(value), delayMs);
-  });
-}
 
 export const invoicesService = {
   uploadDocument: purchaseOrdersService.uploadDocument,
@@ -162,71 +150,6 @@ export const invoicesService = {
   ): Promise<InvoiceView> {
     return toView(
       await purchaseOrdersService.demoBuyerAction(view.po.id, action),
-    );
-  },
-
-  /* ---------------------------------------------------------------- */
-  /* Returns & credit notes                                            */
-  /* ---------------------------------------------------------------- */
-
-  getReturns(signal?: AbortSignal): Promise<InvoiceReturn[]> {
-    return poStore.wait(
-      returnRecords.map((item) => ({ ...item })),
-      700,
-      signal,
-    );
-  },
-
-  async submitCreditNote(
-    returnId: string,
-    input: CreditNoteInput,
-  ): Promise<void> {
-    const cleanNumber = input.supplierCreditNoteNumber.trim();
-
-    if (!cleanNumber || cleanNumber.length > 60) {
-      throw new Error("Enter a valid supplier credit note number.");
-    }
-
-    if (
-      !Number.isFinite(input.amount) ||
-      input.amount <= 0 ||
-      !input.document ||
-      input.document.size > MAX_FILE_SIZE
-    ) {
-      throw new Error("Credit note details or document are invalid.");
-    }
-
-    const target = returnRecords.find((item) => item.id === returnId);
-    if (!target) {
-      throw new Error(
-        "This return case could not be found. Refresh and try again.",
-      );
-    }
-
-    if (target.status !== "awaiting_response") {
-      throw new Error("This return case is no longer accepting a credit note.");
-    }
-
-    const duplicate = returnRecords.some(
-      (item) =>
-        item.creditNoteNumber?.toLocaleLowerCase() ===
-        cleanNumber.toLocaleLowerCase(),
-    );
-
-    if (duplicate) {
-      throw new Error("This credit note number has already been submitted.");
-    }
-
-    await delay(undefined);
-
-    returnRecords = returnRecords.map((item) =>
-      item.id === returnId
-        ? {
-            ...item,
-            creditNoteNumber: cleanNumber,
-            status: "under_review" as const,
-          }
-        : item,
     );
   },
 };

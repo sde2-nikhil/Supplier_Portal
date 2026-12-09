@@ -42,6 +42,7 @@ import { useEffect, useState, type FC } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { usePurchaseOrderDetails } from "@/hooks/usePurchaseOrderDetails";
 import PoShipmentsCard from "@/features/purchase-order/components/PoShipmentsCard";
+import PoReturnsCard from "@/features/purchase-order/components/PoReturnsCard";
 
 const DIALOG_ACTIONS = [
   "withdraw_change",
@@ -162,6 +163,7 @@ const PurchaseOrderDetails: FC = () => {
             onChooseCreditNote={() => setDialog("credit_note")}
             delay={1}
           />
+          <PoReturnsCard po={record} delay={2} />
           <PoFeedbackCard
             po={record}
             permissions={permissions}

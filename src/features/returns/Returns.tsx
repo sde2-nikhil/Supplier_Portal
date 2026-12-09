@@ -1,3 +1,10 @@
+import {
+  AlertIcon,
+  ArrowRightIcon,
+  ChevronRightIcon,
+  PlusIcon,
+  ReturnIcon,
+} from "@/assets/icons/icons";
 import ActionBanner from "@/components/common/ActionBanner";
 import EmptyState from "@/components/common/EmptyState";
 import ErrorState from "@/components/common/ErrorState";
@@ -6,97 +13,53 @@ import type { ResponsiveColumn } from "@/components/common/ResponsiveDataTable";
 import ResponsiveDataTable from "@/components/common/ResponsiveDataTable";
 import SearchFilterToolbar from "@/components/common/SearchFilterToolbar";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
-import { STATUS_INVOICE_RETURN_PRESENTATION } from "@/components/modal/invoiceModal/constants";
+import SummaryStrip from "@/components/record/SummaryStrip";
+import type { SummaryItem } from "@/components/record/types";
 import ResponsiveTableSkeleton from "@/components/skeleton/ResponsiveTableSkeleton";
-import Badge from "@/components/ui/Badge";
 import ButtonLink from "@/components/ui/ButtonLink";
-import type { FilterOption } from "@/components/ui/FilterSelect";
 import IconButton from "@/components/ui/IconButton";
-import {
-  AlertIcon,
-  ArrowRightIcon,
-  CheckCircleIcon,
-  ChevronRightIcon,
-  ClockIcon,
-  CloseIcon,
-  ReturnIcon,
-} from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import { APP_ROUTES } from "@/constants/routes";
-import { invoicesService } from "@/features/invoice/invoices.service";
-import type {
-  InvoiceReturn,
-  InvoiceReturnStatus,
-} from "@/features/invoice/types";
+import ReturnStatusBadge from "@/features/returns/components/ReturnStatusBadge";
+import {
+  RETURN_FILTER_OPTIONS,
+  RETURN_LIST_ERROR,
+} from "@/features/returns/constants";
+import { returnsService } from "@/features/returns/returns.service";
+import type { ReturnCase, ReturnFilter } from "@/features/returns/types";
+import {
+  getClaimValue,
+  getReturnPermissions,
+  isReturnFilter,
+  matchesReturnFilter,
+  matchesReturnSearch,
+  reasonLabel,
+} from "@/features/returns/utils";
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { useReturnCaseModal } from "@/hooks/useReturnCaseModal";
 import { cn } from "@/utils/cn";
-import { formatDate } from "@/utils/format.utils";
+import { getTodayIsoDate } from "@/utils/datePicker.utils";
 import {
-  useMemo,
-  useState,
-  type ComponentType,
-  type FC,
-  type SVGProps,
-} from "react";
-
-type ReturnFilter = "all" | InvoiceReturnStatus;
-
-const ERROR_MESSAGE =
-  "We couldn't load return cases. Check your connection and try again.";
-
-const FILTER_OPTIONS = [
-  { value: "all", label: "All" },
-  { value: "awaiting_response", label: "Awaiting response" },
-  { value: "under_review", label: "Under review" },
-  { value: "resolved", label: "Resolved" },
-] as const satisfies readonly FilterOption<ReturnFilter>[];
-
-const SUMMARY_CARDS: readonly {
-  status: InvoiceReturnStatus;
-  label: string;
-  hint: string;
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
-  iconClassName: string;
-}[] = [
-  {
-    status: "awaiting_response",
-    label: "Awaiting your response",
-    hint: "Submit a credit note or raise a query",
-    icon: AlertIcon,
-    iconClassName: "bg-danger-surface text-danger-foreground",
-  },
-  {
-    status: "under_review",
-    label: "Under ARB review",
-    hint: "Credit note received by finance",
-    icon: ClockIcon,
-    iconClassName: "bg-info-surface text-info-foreground",
-  },
-  {
-    status: "resolved",
-    label: "Resolved",
-    hint: "Adjustment posted to your statement",
-    icon: CheckCircleIcon,
-    iconClassName: "bg-success-surface text-success-foreground",
-  },
-];
+  formatCurrency,
+  formatDate,
+  formatQuantity,
+} from "@/utils/format.utils";
+import { getReturnCreatePath, getReturnDetailsPath } from "@/utils/routes";
+import { useMemo, type FC } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const columns: readonly [
-  ResponsiveColumn<InvoiceReturn>,
-  ...ResponsiveColumn<InvoiceReturn>[],
+  ResponsiveColumn<ReturnCase>,
+  ...ResponsiveColumn<ReturnCase>[],
 ] = [
   {
     key: "return-case",
     header: "Return case",
-    render: (item) => (
+    render: (record) => (
       <div className="min-w-0">
-        <p className="font-medium text-foreground">
-          {item.id?.trim() || "Return case"}
-        </p>
-        <p className="mt-1 text-xs text-secondary-text">
-          {item.itemSummary?.trim() || "Item details unavailable"}
+        <p className="font-medium text-foreground">{record.id}</p>
+        <p className="mt-1 truncate text-xs text-secondary-text">
+          {record.product}
         </p>
       </div>
     ),
@@ -104,129 +67,177 @@ const columns: readonly [
   {
     key: "reason",
     header: "Reason",
-    render: (item) => item.reason?.trim() || "—",
+    render: (record) => reasonLabel(record.reason),
   },
   {
     key: "purchase-order",
     header: "Purchase order",
-    render: (item) => item.purchaseOrderId?.trim() || "—",
+    render: (record) => record.purchaseOrderId,
   },
   {
     key: "quantity",
-    header: "Rejected qty",
+    header: "Quantity",
     cellClassName: "tabular-nums",
-    render: (item) =>
-      Number.isFinite(item.rejectedQuantity)
-        ? `${item.rejectedQuantity} ${item.unit ?? ""}`.trim()
-        : "—",
+    render: (record) => formatQuantity(record.quantity, record.unit),
   },
   {
-    key: "raised",
-    header: "Raised on",
-    render: (item) => formatDate(item.raisedDate ?? null),
+    key: "value",
+    header: "Claim value",
+    cellClassName: "tabular-nums",
+    render: (record) => formatCurrency(getClaimValue(record), record.currency),
   },
   {
-    key: "credit-note",
-    header: "Credit note",
-    render: (item) => item.creditNoteNumber?.trim() || "—",
+    key: "due",
+    header: "Respond by",
+    render: (record) => {
+      const p = getReturnPermissions(record);
+      if (record.status !== "awaiting_response")
+        return <span className="text-secondary-text">—</span>;
+      return (
+        <span className={cn(p.responseOverdue && "font-medium text-danger")}>
+          {formatDate(record.respondBy)}
+        </span>
+      );
+    },
   },
   {
     key: "status",
     header: "Status",
-    render: (item) => {
-      const status = STATUS_INVOICE_RETURN_PRESENTATION[item.status] ?? {
-        label: "Unknown status",
-        tone: "neutral" as const,
-      };
-
-      return (
-        <Badge tone={status.tone} dot>
-          {status.label}
-        </Badge>
-      );
-    },
+    render: (record) => (
+      <ReturnStatusBadge
+        status={record.status}
+        overdue={getReturnPermissions(record).responseOverdue}
+      />
+    ),
   },
 ];
 
 const Returns: FC = () => {
+  const navigate = useNavigate();
   const { state, retry } = useAsyncData(
-    invoicesService.getReturns,
-    ERROR_MESSAGE,
+    returnsService.getReturns,
+    RETURN_LIST_ERROR,
   );
-  const { openReturnCase } = useReturnCaseModal();
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<ReturnFilter>("all");
-  const debouncedSearch = useDebouncedValue({ value: search, delayMs: 300 });
 
-  const returns = useMemo(
-    () => (state.status === "success" ? (state.data ?? []) : []),
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") ?? "";
+  const statusParam = params.get("status");
+  const status: ReturnFilter = isReturnFilter(statusParam)
+    ? statusParam
+    : "all";
+
+  const setParam = (key: string, value: string, fallback: string) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (!value || value === fallback) next.delete(key);
+        else next.set(key, value);
+        return next;
+      },
+      { replace: true },
+    );
+
+  const debouncedSearch = useDebouncedValue({ value: search, delayMs: 300 });
+  const query = debouncedSearch.trim().toLocaleLowerCase();
+  const today = getTodayIsoDate();
+
+  const records = useMemo(
+    () => (state.status === "success" ? state.data : []),
     [state],
   );
 
-  const counts = useMemo(() => {
-    const result: Record<InvoiceReturnStatus, number> = {
-      awaiting_response: 0,
-      under_review: 0,
-      resolved: 0,
-    };
-    for (const item of returns) {
-      if (item.status in result) result[item.status] += 1;
-    }
-    return result;
-  }, [returns]);
-
-  const firstAwaiting = returns.find(
-    (item) => item.status === "awaiting_response",
+  const filtered = useMemo(
+    () =>
+      records.filter(
+        (record) =>
+          matchesReturnSearch(record, query) &&
+          matchesReturnFilter(record, status, today),
+      ),
+    [records, query, status, today],
   );
 
-  const filteredReturns = useMemo(() => {
-    return returns.filter((item) => {
-      const searchableText = [
-        item.id,
-        item.itemSummary,
-        item.reason,
-        item.purchaseOrderId,
-        item.creditNoteNumber,
-      ]
-        .map((value) => String(value ?? "").toLocaleLowerCase())
-        .join(" ");
+  const { summary, actionable, overdue } = useMemo(() => {
+    const count = (filter: ReturnFilter) =>
+      records.filter((record) => matchesReturnFilter(record, filter, today))
+        .length;
+    const needing = records.filter(
+      (record) => getReturnPermissions(record, today).needsAction,
+    );
+    const items: SummaryItem<ReturnFilter>[] = [
+      {
+        id: "action",
+        label: "Needs your action",
+        value: needing.length,
+        filter: "action_needed",
+        highlight: true,
+      },
+      {
+        id: "buyer",
+        label: "With the buyer",
+        value: count("with_buyer"),
+        filter: "with_buyer",
+      },
+      {
+        id: "resolved",
+        label: "Resolved",
+        value: count("resolved"),
+        filter: "resolved",
+      },
+      {
+        id: "closed",
+        label: "Closed",
+        value: count("withdrawn"),
+        filter: "withdrawn",
+      },
+    ];
+    return {
+      summary: items,
+      actionable: needing,
+      overdue: needing.filter(
+        (record) => getReturnPermissions(record, today).responseOverdue,
+      ),
+    };
+  }, [records, today]);
 
-      const matchesSearch =
-        !debouncedSearch ||
-        searchableText.includes(debouncedSearch.toLocaleLowerCase());
-      const matchesStatus = status === "all" || item.status === status;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [returns, debouncedSearch, status]);
-
-  const hasFilters = search.trim().length > 0 || status !== "all";
-
-  const openCase = (item: InvoiceReturn) => openReturnCase(item, retry);
+  const first = overdue[0] ?? actionable[0];
+  const hasFilters = Boolean(search || status !== "all");
 
   return (
-    <div className={cn("mx-auto space-y-4", PAGE_MAX_WIDTH)}>
+    <div className={cn("mx-auto space-y-6", PAGE_MAX_WIDTH)}>
       <title>Returns · Supplier Portal</title>
 
       <PageHeader
         eyebrow="Finance"
         title="Returns"
-        description="Review quality rejections and delivery discrepancies, and submit credit notes for ARB finance review."
+        description="Settle quality rejections and delivery discrepancies with a credit note, a replacement, or a dispute."
+        actions={
+          <ButtonLink to={getReturnCreatePath()} viewTransition>
+            <PlusIcon className="size-4" />
+            Raise return case
+          </ButtonLink>
+        }
       />
 
-      {state.status === "success" && counts.awaiting_response > 0 && (
+      {state.status === "success" && first && (
         <ActionBanner
           tone="warning"
           icon={AlertIcon}
-          title={`${counts.awaiting_response} return case${
-            counts.awaiting_response === 1 ? "" : "s"
-          } ${counts.awaiting_response === 1 ? "needs" : "need"} your response.`}
-          description="Submit a credit note or raise a query with ARB."
+          title={
+            overdue.length > 0
+              ? `${overdue.length} return case${overdue.length === 1 ? " is" : "s are"} past the response deadline.`
+              : `${actionable.length} return case${actionable.length === 1 ? " needs" : "s need"} your action.`
+          }
+          description={
+            overdue.length > 0
+              ? "The buyer can debit the full claim. Respond now to settle on your terms."
+              : "Respond, fix a returned credit note, ship a replacement or send corrective action."
+          }
           action={{
-            label: "Respond",
-            onClick: () => {
-              if (firstAwaiting) openCase(firstAwaiting);
-            },
+            label: overdue.length > 0 ? "Respond now" : "Open first case",
+            onClick: () =>
+              navigate(getReturnDetailsPath(first.id), {
+                viewTransition: true,
+              }),
           }}
         />
       )}
@@ -246,89 +257,50 @@ const Returns: FC = () => {
 
       {state.status === "success" && (
         <>
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            {SUMMARY_CARDS.map((card) => {
-              const Icon = card.icon;
-              const active = status === card.status;
-
-              return (
-                <button
-                  key={card.status}
-                  type="button"
-                  aria-label={
-                    active
-                      ? `Clear ${card.label} filter`
-                      : `Filter by ${card.label}`
-                  }
-                  aria-pressed={active}
-                  onClick={() => setStatus(active ? "all" : card.status)}
-                  className={cn(
-                    "relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 rounded-xl border border-border p-2.5 text-left transition-colors hover:border-transparent sm:gap-x-3 sm:gap-y-0.5 sm:p-3 md:px-4",
-                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-                    active
-                      ? "inverted pr-7 sm:pr-9"
-                      : "bg-surface text-foreground hover-invert",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "flex size-7 shrink-0 items-center justify-center rounded-full sm:row-span-2 sm:size-9",
-                      active
-                        ? "bg-background/10 text-foreground"
-                        : card.iconClassName,
-                    )}
-                  >
-                    <Icon className="size-3.5 sm:size-4" />
-                  </span>
-                  <span className="text-lg font-semibold leading-none tabular-nums text-foreground sm:text-xl">
-                    {counts[card.status]}
-                  </span>
-                  <span className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2">
-                    <span className="block text-[11px] font-medium leading-tight text-foreground sm:truncate sm:text-sm">
-                      {card.label}
-                    </span>
-                    <span className="hidden truncate text-xs text-secondary-text lg:block">
-                      {card.hint}
-                    </span>
-                  </span>
-                  {active && (
-                    <CloseIcon className="absolute top-2.5 right-2.5 size-3.5 shrink-0 sm:top-1/2 sm:right-3 sm:size-4 sm:-translate-y-1/2" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          <SummaryStrip
+            items={summary}
+            activeFilter={status}
+            resetValue="all"
+            onSelect={(value) => setParam("status", value, "all")}
+          />
 
           <Panel className="overflow-visible!">
             <SearchFilterToolbar
               search={search}
-              onSearchChange={setSearch}
-              searchPlaceholder="Search return case, item, PO or credit note"
-              searchLabel="Search return cases by case ID, item, purchase order, or credit note number"
+              onSearchChange={(value) => setParam("q", value, "")}
+              searchPlaceholder="Search case, item, PO, GRN or credit note"
+              searchLabel="Search return cases by case ID, item, purchase order, GRN, credit note or tracking number"
               filterValue={status}
-              onFilterChange={setStatus}
-              filterOptions={FILTER_OPTIONS}
+              onFilterChange={(value) => setParam("status", value, "all")}
+              filterOptions={RETURN_FILTER_OPTIONS}
               filterLabel="Filter return cases by status"
-              resultCount={filteredReturns.length}
+              resultCount={filtered.length}
+              resultLabel={(count) =>
+                `${count} ${count === 1 ? "case" : "cases"}`
+              }
             />
 
-            {filteredReturns.length === 0 ? (
+            {records.length === 0 ? (
               <EmptyState
                 icon={ReturnIcon}
-                title={hasFilters ? "No return cases found" : "No return cases"}
-                description={
-                  hasFilters
-                    ? "Try another search or status filter."
-                    : "Return and credit adjustment cases raised by ARB will appear here."
-                }
+                title="No return cases"
+                description="Return and credit adjustment cases raised by ARB will appear here."
+                action={{
+                  label: "Raise return case",
+                  to: getReturnCreatePath(),
+                }}
+              />
+            ) : filtered.length === 0 ? (
+              <EmptyState
+                icon={ReturnIcon}
+                title="No return cases match"
+                description="Try another search or status."
                 action={
                   hasFilters
                     ? {
                         label: "Clear search and filter",
-                        onClick: () => {
-                          setSearch("");
-                          setStatus("all");
-                        },
+                        onClick: () =>
+                          setParams(new URLSearchParams(), { replace: true }),
                       }
                     : undefined
                 }
@@ -336,19 +308,24 @@ const Returns: FC = () => {
             ) : (
               <ResponsiveDataTable
                 ariaLabel="Return cases"
-                rows={filteredReturns}
+                rows={filtered}
                 columns={columns}
-                getRowKey={(item) => item.id}
-                initialPageSize={5}
+                getRowKey={(record) => record.id}
+                primaryLinkTo={(record) => getReturnDetailsPath(record.id)}
+                linkViewTransition
+                initialPageSize={10}
                 pageSizeOptions={[5, 10, 20, 50]}
-                renderAction={(item) => (
+                renderAction={(record) => (
                   <IconButton
                     icon={<ChevronRightIcon className="size-5" />}
-                    onClick={() => openCase(item)}
-                    aria-label={`View return case ${item.id}`}
+                    onClick={() =>
+                      navigate(getReturnDetailsPath(record.id), {
+                        viewTransition: true,
+                      })
+                    }
+                    aria-label={`Open return case ${record.id}`}
                   />
                 )}
-                onAction={openCase}
               />
             )}
           </Panel>
@@ -359,25 +336,19 @@ const Returns: FC = () => {
                 How returns work
               </h2>
               <ol className="mt-4 space-y-3 text-sm text-secondary-text">
-                <li className="flex gap-3">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border text-xs font-medium text-foreground">
-                    1
-                  </span>
-                  ARB records a rejection or discrepancy against your purchase
-                  order.
-                </li>
-                <li className="flex gap-3">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border text-xs font-medium text-foreground">
-                    2
-                  </span>
-                  You submit a credit note, or raise a query if you disagree.
-                </li>
-                <li className="flex gap-3">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border text-xs font-medium text-foreground">
-                    3
-                  </span>
-                  Finance reviews and posts the adjustment to your statement.
-                </li>
+                {[
+                  "ARB records a rejection or discrepancy against your purchase order.",
+                  "You respond: credit note, replacement, or dispute with evidence.",
+                  "Finance posts the adjustment, or stores receive the replacement.",
+                  "For quality issues, send root cause & corrective action to close the loop.",
+                ].map((step, index) => (
+                  <li key={step} className="flex gap-3">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border text-xs font-medium text-foreground">
+                      {index + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
               </ol>
             </Panel>
 
@@ -386,13 +357,14 @@ const Returns: FC = () => {
                 Track credit adjustments
               </h2>
               <p className="mt-2 text-sm text-secondary-text">
-                Approved credit notes are offset against your open invoices in
-                the account statement.
+                Approved credit notes and debit notes are offset against your
+                open invoices in the account statement.
               </p>
               <ButtonLink
                 to={APP_ROUTES.accountStatement}
                 variant="secondary"
                 className="mt-5"
+                viewTransition
               >
                 Open account statement
                 <ArrowRightIcon className="size-4" />
