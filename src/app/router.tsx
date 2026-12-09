@@ -116,6 +116,26 @@ const APP_PAGES: AppPage[] = [
     load: () => import("@/features/account-statement/AccountStatement"),
   },
   {
+    path: APP_ROUTES.accountTransactionDetails,
+    load: () => import("@/features/account-statement/TransactionDetails"),
+  },
+  {
+    path: APP_ROUTES.reconciliations,
+    load: () => import("@/features/account-statement/Reconciliations"),
+  },
+  {
+    path: APP_ROUTES.reconciliationCreate,
+    load: () => import("@/features/account-statement/CreateReconciliation"),
+  },
+  {
+    path: APP_ROUTES.reconciliationDetails,
+    load: () => import("@/features/account-statement/ReconciliationDetails"),
+  },
+  {
+    path: APP_ROUTES.reconciliationAction,
+    load: () => import("@/features/account-statement/ReconciliationAction"),
+  },
+  {
     path: APP_ROUTES.brandRegister,
     load: () => import("@/features/brands/BrandRegister"),
     brandOnly: true,

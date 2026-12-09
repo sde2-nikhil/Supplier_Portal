@@ -1,5 +1,6 @@
 import type { AuthRouteHandle } from "@/app/types";
 import { APP_ROUTES } from "@/constants/routes";
+import type { ReconActionKey } from "@/features/account-statement/types";
 import type { InvoiceActionKey } from "@/features/invoice/types";
 import type { PoActionKey } from "@/features/purchase-order/types";
 import type { ReturnActionKey } from "@/features/returns/types";
@@ -75,4 +76,43 @@ export const getReturnActionPath = (
 ): string =>
   APP_ROUTES.returnAction
     .replace(":returnId", encodeURIComponent(returnId))
+    .replace(":action", action);
+
+export const getAccountTransactionPath = (transactionId: string): string =>
+  APP_ROUTES.accountTransactionDetails.replace(
+    ":transactionId",
+    encodeURIComponent(transactionId),
+  );
+
+export interface ReconciliationPreset {
+  txn?: string;
+  company?: string;
+  from?: string;
+  to?: string;
+}
+
+export const getReconciliationCreatePath = (
+  preset: ReconciliationPreset = {},
+): string => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(preset))
+    if (value) params.set(key, value);
+  const query = params.toString();
+  return query
+    ? `${APP_ROUTES.reconciliationCreate}?${query}`
+    : APP_ROUTES.reconciliationCreate;
+};
+
+export const getReconciliationDetailsPath = (reconId: string): string =>
+  APP_ROUTES.reconciliationDetails.replace(
+    ":reconId",
+    encodeURIComponent(reconId),
+  );
+
+export const getReconciliationActionPath = (
+  reconId: string,
+  action: ReconActionKey,
+): string =>
+  APP_ROUTES.reconciliationAction
+    .replace(":reconId", encodeURIComponent(reconId))
     .replace(":action", action);

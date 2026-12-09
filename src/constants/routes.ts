@@ -33,6 +33,13 @@ export const APP_ROUTES = {
   returnDetails: "/app/returns/:returnId",
   returnAction: "/app/returns/:returnId/:action",
   accountStatement: "/app/account-statement",
+  accountTransactionDetails:
+    "/app/account-statement/transactions/:transactionId",
+  reconciliations: "/app/account-statement/reconciliations",
+  reconciliationCreate: "/app/account-statement/reconciliations/new",
+  reconciliationDetails: "/app/account-statement/reconciliations/:reconId",
+  reconciliationAction:
+    "/app/account-statement/reconciliations/:reconId/:action",
   brandRegister: "/app/brands/register",
   brandReports: "/app/brands/reports",
   brandCustomerSupport: "/app/brands/customer-support",

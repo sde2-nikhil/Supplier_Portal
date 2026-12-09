@@ -1,53 +1,80 @@
+import {
+  AlertIcon,
+  ChevronRightIcon,
+  ClockIcon,
+  DownloadIcon,
+  PlusIcon,
+} from "@/assets/icons/icons";
+import ActionBanner from "@/components/common/ActionBanner";
 import ErrorState from "@/components/common/ErrorState";
 import PageHeader from "@/components/common/PageHeader";
 import PageNotice from "@/components/common/PageNotice";
 import type { ResponsiveColumn } from "@/components/common/ResponsiveDataTable";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
 import Button from "@/components/ui/Button";
-import { ClockIcon, DownloadIcon } from "@/assets/icons/icons";
+import ButtonLink from "@/components/ui/ButtonLink";
+import IconButton from "@/components/ui/IconButton";
 import { accountStatementService } from "@/features/account-statement/accountStatement.service";
 import InvalidDateTransactionsNotice from "@/features/account-statement/components/InvalidDateTransactionsNotice";
 import LatestPaymentCard from "@/features/account-statement/components/LatestPaymentCard";
+import ReconciliationsPanel from "@/features/account-statement/components/ReconciliationsPanel";
 import AccountStatementSkeleton from "@/features/account-statement/components/skeleton/AccountStatementSkeleton";
 import StatementBalanceSummary from "@/features/account-statement/components/StatementBalanceSummary";
 import StatementFilters from "@/features/account-statement/components/StatementFilters";
 import TransactionHistoryPanel from "@/features/account-statement/components/TransactionHistoryPanel";
+import TransactionStatusBadge from "@/features/account-statement/components/TransactionStatusBadge";
+import { STATEMENT_ERROR } from "@/features/account-statement/constants";
 import type {
-  AccountTransactionType,
   StatementRow,
+  TransactionView,
 } from "@/features/account-statement/types";
-import { isValidIsoDate, safeAmount } from "@/features/account-statement/utils";
+import {
+  buildStatement,
+  downloadStatementCsv,
+  getDefaultPeriod,
+  getReconPermissions,
+  getTransactionView,
+  isValidIsoDate,
+  transactionLabel,
+} from "@/features/account-statement/utils";
 import { useAsyncData } from "@/hooks/useAsyncData";
-import { useSupportTicketModal } from "@/hooks/useSupportTicketModal";
 import { cn } from "@/utils/cn";
-import { downloadCsv } from "@/utils/download.utils";
 import { formatCurrency, formatDate } from "@/utils/format.utils";
-import { useMemo, useState, type FC } from "react";
+import {
+  getAccountTransactionPath,
+  getReconciliationCreatePath,
+  getReconciliationDetailsPath,
+} from "@/utils/routes";
+import { useMemo, type FC } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
-const ERROR_MESSAGE =
-  "We couldn't load the account statement. Check your connection and try again.";
-
-const DEFAULT_FROM_DATE = "2026-11-01";
-const DEFAULT_TO_DATE = "2026-11-09";
-
-const TRANSACTION_LABELS: Record<AccountTransactionType, string> = {
-  purchase_invoice: "Purchase invoice",
-  payment: "Payment",
-  debit_note: "Debit note",
-};
+const readDate = (raw: string | null, fallback: string) =>
+  raw === null ? fallback : raw === "" || isValidIsoDate(raw) ? raw : fallback;
 
 const AccountStatement: FC = () => {
+  const navigate = useNavigate();
   const { state, retry } = useAsyncData(
     accountStatementService.getStatement,
-    ERROR_MESSAGE,
+    STATEMENT_ERROR,
   );
 
-  const { openSupportTicket } = useSupportTicketModal();
+  const [params, setParams] = useSearchParams();
+  const defaults = useMemo(() => getDefaultPeriod(), []);
+  const companyId = params.get("company") ?? "";
+  const currency = params.get("currency") ?? "";
+  const fromDate = readDate(params.get("from"), defaults.from);
+  const toDate = readDate(params.get("to"), defaults.to);
 
-  const [companyId, setCompanyId] = useState("");
-  const [currency, setCurrency] = useState("");
-  const [fromDate, setFromDate] = useState(DEFAULT_FROM_DATE);
-  const [toDate, setToDate] = useState(DEFAULT_TO_DATE);
+  const setParam = (key: string, value: string, fallback: string) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value === fallback) next.delete(key);
+        else next.set(key, value);
+        return next;
+      },
+      { replace: true },
+    );
 
   const data = state.status === "success" ? state.data : undefined;
   const companies = data?.companies ?? [];
@@ -66,72 +93,57 @@ const AccountStatement: FC = () => {
 
   const hasInvalidDateRange = Boolean(fromDate && toDate && fromDate > toDate);
 
-  const companyTransactions =
-    data?.transactions.filter(
-      (transaction) => transaction.companyId === selectedCompany?.id,
-    ) ?? [];
-
-  const invalidDateCount = companyTransactions.filter(
-    (transaction) => !isValidIsoDate(transaction.date),
-  ).length;
-
-  const validTransactions = companyTransactions
-    .filter((transaction) => isValidIsoDate(transaction.date))
-    .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
-
-  const openingBalance =
-    selectedCompany && !hasInvalidDateRange
-      ? safeAmount(selectedCompany.openingBalance) +
-        validTransactions
-          .filter(
-            (transaction) => fromDate && (transaction.date ?? "") < fromDate,
-          )
-          .reduce(
-            (balance, transaction) =>
-              balance +
-              safeAmount(transaction.credit) -
-              safeAmount(transaction.debit),
-            0,
-          )
-      : null;
-
-  const filteredTransactions = hasInvalidDateRange
-    ? []
-    : validTransactions.filter(
-        (transaction) =>
-          (!fromDate || (transaction.date ?? "") >= fromDate) &&
-          (!toDate || (transaction.date ?? "") <= toDate),
-      );
-
-  let runningPayable = openingBalance ?? 0;
-
-  const statementRows: StatementRow[] =
-    openingBalance === null
-      ? []
-      : filteredTransactions.map((transaction) => {
-          runningPayable +=
-            safeAmount(transaction.credit) - safeAmount(transaction.debit);
-
-          return { ...transaction, runningPayable };
-        });
-
-  const periodCredits = statementRows.reduce(
-    (total, transaction) => total + safeAmount(transaction.credit),
-    0,
-  );
-  const periodDebits = statementRows.reduce(
-    (total, transaction) => total + safeAmount(transaction.debit),
-    0,
-  );
-  const closingBalance = openingBalance === null ? null : runningPayable;
-
-  const latestPayment = useMemo(
+  const result = useMemo(
     () =>
-      [...companyTransactions]
-        .filter((transaction) => transaction.type === "payment")
-        .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))[0],
-    [companyTransactions],
+      data ? buildStatement(data, selectedCompany?.id, fromDate, toDate) : null,
+    [data, selectedCompany?.id, fromDate, toDate],
   );
+
+  const views = useMemo(() => {
+    const map = new Map<string, TransactionView>();
+    if (!data || !result) return map;
+    for (const row of result.rows) {
+      const view = getTransactionView(data, row.id);
+      if (view) map.set(row.id, view);
+    }
+    return map;
+  }, [data, result]);
+
+  const latestPayment = useMemo(() => {
+    if (!data || !selectedCompany) return undefined;
+    const payment = data.transactions
+      .filter(
+        (transaction) =>
+          transaction.companyId === selectedCompany.id &&
+          transaction.type === "payment" &&
+          isValidIsoDate(transaction.date),
+      )
+      .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))[0];
+    return payment
+      ? (getTransactionView(data, payment.id) ?? undefined)
+      : undefined;
+  }, [data, selectedCompany]);
+
+  const companyRecons = useMemo(
+    () =>
+      data?.reconciliations.filter(
+        (record) => record.companyId === selectedCompany?.id,
+      ) ?? [],
+    [data, selectedCompany?.id],
+  );
+  const actionable = useMemo(
+    () =>
+      data?.reconciliations.filter(
+        (record) => getReconPermissions(record).needsAction,
+      ) ?? [],
+    [data],
+  );
+
+  const reconcilePath = getReconciliationCreatePath({
+    company: selectedCompany?.id,
+    from: fromDate || undefined,
+    to: toDate || undefined,
+  });
 
   const columns: readonly [
     ResponsiveColumn<StatementRow>,
@@ -142,9 +154,11 @@ const AccountStatement: FC = () => {
       header: "Date & reference",
       render: (transaction) => (
         <div className="min-w-0">
-          <p>{formatDate(transaction.date)}</p>
-          <p className="mt-1 text-xs text-secondary-text">
+          <p className="font-medium text-foreground">
             {transaction.reference || "Reference unavailable"}
+          </p>
+          <p className="mt-1 text-xs text-secondary-text">
+            {formatDate(transaction.date)}
           </p>
         </div>
       ),
@@ -154,12 +168,30 @@ const AccountStatement: FC = () => {
       header: "Transaction",
       render: (transaction) => (
         <div className="min-w-0">
-          <p>{TRANSACTION_LABELS[transaction.type] ?? "Other transaction"}</p>
+          <p>{transactionLabel(transaction.type)}</p>
           <p className="mt-1 wrap-break-word text-xs text-secondary-text">
             {transaction.description || "Description unavailable"}
           </p>
         </div>
       ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (transaction) => {
+        const view = views.get(transaction.id);
+        if (!view) return <span className="text-secondary-text">—</span>;
+        return (
+          <div className="min-w-0">
+            <TransactionStatusBadge status={view.status} />
+            {view.openQuery && (
+              <p className="mt-1 text-xs font-medium text-warning-muted">
+                Under query · {view.openQuery.id}
+              </p>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "debit",
@@ -184,47 +216,8 @@ const AccountStatement: FC = () => {
     },
   ];
 
-  const downloadStatement = () => {
-    if (
-      hasInvalidDateRange ||
-      openingBalance === null ||
-      closingBalance === null
-    ) {
-      return;
-    }
-
-    const rows: (string | number | null)[][] = [
-      [
-        "Date",
-        "Reference",
-        "Transaction",
-        "Details",
-        "Debit",
-        "Credit",
-        "Running payable",
-      ],
-      ...statementRows.map((transaction) => [
-        transaction.date,
-        transaction.reference,
-        TRANSACTION_LABELS[transaction.type] ?? "Other transaction",
-        transaction.description,
-        transaction.debit,
-        transaction.credit,
-        transaction.runningPayable,
-      ]),
-      [],
-      ["Opening balance", openingBalance],
-      ["Period credits", periodCredits],
-      ["Period debits", periodDebits],
-      ["Closing payable", closingBalance],
-      ["Currency", selectedCurrency],
-    ];
-
-    downloadCsv(
-      rows,
-      `account-statement-${fromDate || "start"}-${toDate || "end"}.csv`,
-    );
-  };
+  const canExport =
+    state.status === "success" && !!selectedCompany && !hasInvalidDateRange;
 
   return (
     <div className={cn("mx-auto space-y-6", PAGE_MAX_WIDTH)}>
@@ -233,22 +226,50 @@ const AccountStatement: FC = () => {
       <PageHeader
         eyebrow="Finance"
         title="Account statement"
-        description="Your transactions with ARB, in one clear view."
+        description="Your transactions with ARB, in one clear view. Open any entry to see its status."
         actions={
-          <Button
-            variant="secondary"
-            disabled={
-              state.status !== "success" ||
-              !selectedCompany ||
-              hasInvalidDateRange
-            }
-            onClick={downloadStatement}
-          >
-            <DownloadIcon className="size-4" />
-            Download statement
-          </Button>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              variant="secondary"
+              disabled={!canExport}
+              onClick={() =>
+                result &&
+                downloadStatementCsv(result, selectedCurrency, fromDate, toDate)
+              }
+            >
+              <DownloadIcon className="size-4" />
+              Download statement
+            </Button>
+            {canExport ? (
+              <ButtonLink to={reconcilePath} viewTransition>
+                <PlusIcon className="size-4" />
+                Reconcile balance
+              </ButtonLink>
+            ) : (
+              <Button disabled>
+                <PlusIcon className="size-4" />
+                Reconcile balance
+              </Button>
+            )}
+          </div>
         }
       />
+
+      {actionable.length > 0 && (
+        <ActionBanner
+          tone="warning"
+          icon={AlertIcon}
+          title={`${actionable.length} reconciliation${actionable.length === 1 ? " needs" : "s need"} your reply.`}
+          description="ARB finance asked a question or proposed an adjustment. Reply before the deadline to keep your terms."
+          action={{
+            label: "Open",
+            onClick: () =>
+              navigate(getReconciliationDetailsPath(actionable[0].id), {
+                viewTransition: true,
+              }),
+          }}
+        />
+      )}
 
       {state.status === "loading" && <AccountStatementSkeleton />}
 
@@ -256,63 +277,85 @@ const AccountStatement: FC = () => {
         <ErrorState message={state.message} onRetry={retry} />
       )}
 
-      {state.status === "success" && (
+      {state.status === "success" && result && (
         <>
           <StatementFilters
             companies={companies}
             selectedCompanyId={selectedCompany?.id ?? ""}
-            onCompanyChange={setCompanyId}
+            onCompanyChange={(value) =>
+              setParam("company", value, data?.defaultCompanyId ?? "")
+            }
             fromDate={fromDate}
             toDate={toDate}
-            onFromDateChange={setFromDate}
-            onToDateChange={setToDate}
+            onFromDateChange={(value) => setParam("from", value, defaults.from)}
+            onToDateChange={(value) => setParam("to", value, defaults.to)}
             currencies={currencies}
             selectedCurrency={selectedCurrency}
-            onCurrencyChange={setCurrency}
+            onCurrencyChange={(value) =>
+              setParam("currency", value, data?.defaultCurrency ?? "")
+            }
           />
 
-          <InvalidDateTransactionsNotice count={invalidDateCount} />
+          <InvalidDateTransactionsNotice count={result.invalidDateCount} />
 
           <StatementBalanceSummary
-            openingBalance={openingBalance}
-            periodCredits={periodCredits}
-            periodDebits={periodDebits}
-            closingBalance={closingBalance}
+            openingBalance={result.openingBalance}
+            periodCredits={result.credits}
+            periodDebits={result.debits}
+            closingBalance={result.closingBalance}
             currency={selectedCurrency}
             hasInvalidDateRange={hasInvalidDateRange}
           />
 
           <TransactionHistoryPanel
-            rows={statementRows}
+            rows={result.rows}
             columns={columns}
-            latestTransactionDate={
-              validTransactions[validTransactions.length - 1]?.date ?? null
-            }
+            latestTransactionDate={result.latestDate}
             hasInvalidDateRange={hasInvalidDateRange}
             hasCompany={Boolean(selectedCompany)}
-            closingBalance={closingBalance}
+            closingBalance={result.closingBalance}
             currency={selectedCurrency}
-          />
-
-          <PageNotice icon={ClockIcon}>
-            Credits increase what ARB owes you. Debits reduce it. This view
-            contains sample transactions only.
-          </PageNotice>
-
-          <LatestPaymentCard
-            payment={latestPayment}
-            currency={selectedCurrency}
-            onRaiseQuery={() =>
-              openSupportTicket({
-                eyebrow: "Supplier workspace",
-                title: "Account reconciliation query",
-                description:
-                  "Ask ARB finance to review a statement or payment discrepancy.",
-                initialSubject: "Account statement clarification",
-                initialCategory: "account_statement",
-              })
+            getRowLink={(row) => getAccountTransactionPath(row.id)}
+            onResetPeriod={() =>
+              setParams(
+                (current) => {
+                  const next = new URLSearchParams(current);
+                  next.delete("from");
+                  next.delete("to");
+                  return next;
+                },
+                { replace: true },
+              )
             }
+            renderAction={(row) => (
+              <IconButton
+                icon={<ChevronRightIcon className="size-5" />}
+                onClick={() =>
+                  navigate(getAccountTransactionPath(row.id), {
+                    viewTransition: true,
+                  })
+                }
+                aria-label={`Open ${row.reference || "transaction"}`}
+              />
+            )}
           />
+
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+            <ReconciliationsPanel
+              records={companyRecons}
+              createPath={reconcilePath}
+            />
+            <div className="space-y-6">
+              <LatestPaymentCard
+                view={latestPayment}
+                companyId={selectedCompany?.id}
+              />
+              <PageNotice icon={ClockIcon}>
+                Credits increase what ARB owes you. Debits reduce it. This view
+                contains sample transactions only.
+              </PageNotice>
+            </div>
+          </div>
         </>
       )}
     </div>

@@ -1,11 +1,11 @@
+import { WalletIcon } from "@/assets/icons/icons";
 import EmptyState from "@/components/common/EmptyState";
 import type { ResponsiveColumn } from "@/components/common/ResponsiveDataTable";
 import ResponsiveDataTable from "@/components/common/ResponsiveDataTable";
-import { WalletIcon } from "@/assets/icons/icons";
 import Panel from "@/components/ui/Panel";
 import type { StatementRow } from "@/features/account-statement/types";
 import { formatCurrency, formatDate } from "@/utils/format.utils";
-import { type FC } from "react";
+import { type FC, type ReactNode } from "react";
 
 interface TransactionHistoryPanelProps {
   rows: readonly StatementRow[];
@@ -18,6 +18,9 @@ interface TransactionHistoryPanelProps {
   hasCompany: boolean;
   closingBalance: number | null;
   currency: string;
+  getRowLink?: (row: StatementRow) => string;
+  renderAction?: (row: StatementRow) => ReactNode;
+  onResetPeriod?: () => void;
 }
 
 const TransactionHistoryPanel: FC<TransactionHistoryPanelProps> = ({
@@ -28,13 +31,21 @@ const TransactionHistoryPanel: FC<TransactionHistoryPanelProps> = ({
   hasCompany,
   closingBalance,
   currency,
+  getRowLink,
+  renderAction,
+  onResetPeriod,
 }) => {
   return (
     <Panel>
       <div className="flex flex-col gap-1 border-b border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="font-semibold text-foreground">Transaction history</h2>
+        <div>
+          <h2 className="font-semibold text-foreground">Transaction history</h2>
+          <p className="mt-0.5 text-xs text-secondary-text">
+            Select a row to see payment status, settlement and queries.
+          </p>
+        </div>
         <p className="text-xs text-secondary-text">
-          Sample ledger ·{" "}
+          Last entry ·{" "}
           {latestTransactionDate
             ? formatDate(latestTransactionDate)
             : "No transactions"}
@@ -58,6 +69,11 @@ const TransactionHistoryPanel: FC<TransactionHistoryPanelProps> = ({
           icon={WalletIcon}
           title="No transactions in this period"
           description="Try a different date range."
+          action={
+            onResetPeriod
+              ? { label: "Show the last 60 days", onClick: onResetPeriod }
+              : undefined
+          }
         />
       ) : (
         <ResponsiveDataTable
@@ -65,6 +81,11 @@ const TransactionHistoryPanel: FC<TransactionHistoryPanelProps> = ({
           rows={rows}
           columns={columns}
           getRowKey={(transaction) => transaction.id}
+          primaryLinkTo={getRowLink}
+          linkViewTransition
+          renderAction={renderAction}
+          initialPageSize={10}
+          pageSizeOptions={[10, 20, 50]}
         />
       )}
 
