@@ -16,6 +16,7 @@ import HelpFaqItem from "@/features/help-centre/components/HelpFaqItem";
 import HelpTicketsCard from "@/features/help-centre/components/HelpTicketsCard";
 import HelpTopicGrid from "@/features/help-centre/components/HelpTopicGrid";
 import {
+  HELP_CONTACT_ANCHOR,
   HELP_LIMITS,
   HELP_LIST_ERROR,
   HELP_SEARCH_SUGGESTIONS,
@@ -34,6 +35,7 @@ import {
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { useHelpActivity } from "@/hooks/useHelpActivity";
 import { useHelpRoutes } from "@/hooks/useHelpRoutes";
+import { useScrollToHash } from "@/hooks/useScrollToHash";
 import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -58,6 +60,7 @@ const HelpCentre: FC = () => {
     helpService.getArticles,
     HELP_LIST_ERROR,
   );
+  useScrollToHash(state.status === "success");
   const activity = useHelpActivity();
   const help = useHelpRoutes();
 
@@ -199,6 +202,7 @@ const HelpCentre: FC = () => {
       )}
       {!help.isGuest && <HelpTicketsCard delay={1} />}
       <HelpContactCard
+        id={HELP_CONTACT_ANCHOR}
         preset={getSearchSupportPreset(urlQuery)}
         description={
           searching

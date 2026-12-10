@@ -2,6 +2,7 @@ import { AlertIcon, ChatIcon, LockIcon, SendIcon } from "@/assets/icons/icons";
 import ButtonLink from "@/components/ui/ButtonLink";
 import TextLink from "@/components/ui/TextLink";
 import { ROUTES } from "@/constants/routes";
+import { SUPPORT_EMAIL } from "@/features/landing/constants";
 import { SUPPORT_TEAMS } from "@/features/support/constants";
 import { isSupportCategory } from "@/features/support/utils";
 import { useHelpRoutes } from "@/hooks/useHelpRoutes";
@@ -13,6 +14,7 @@ import { type FC } from "react";
 import { useLocation } from "react-router-dom";
 
 interface HelpContactCardProps {
+  id?: string;
   title?: string;
   description?: string;
   preset?: Omit<SupportTicketPreset, "from">;
@@ -21,6 +23,7 @@ interface HelpContactCardProps {
 }
 
 const HelpContactCard: FC<HelpContactCardProps> = ({
+  id,
   title = "Still need help?",
   description,
   preset = {},
@@ -28,7 +31,9 @@ const HelpContactCard: FC<HelpContactCardProps> = ({
   className,
 }) => {
   const online = useOnlineStatus();
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
+  const targeted = !!id && hash === `#${id}`;
+
   const help = useHelpRoutes();
   const createPath = getSupportCreatePath({
     ...preset,
@@ -42,9 +47,11 @@ const HelpContactCard: FC<HelpContactCardProps> = ({
 
   return (
     <section
+      id={id}
       aria-label={title}
       className={cn(
-        "animate-fade-up rounded-2xl border border-dashed border-border bg-surface p-5",
+        "animate-fade-up scroll-mt-24 rounded-2xl border border-dashed border-border bg-surface p-5 transition-[border-color,box-shadow] duration-500",
+        targeted && "border-solid border-foreground/40 shadow-lg",
         className,
       )}
     >
@@ -82,12 +89,25 @@ const HelpContactCard: FC<HelpContactCardProps> = ({
               : actionLabel}
           </ButtonLink>
           {help.isGuest && (
-            <p className="mt-3 text-center text-xs text-secondary-text">
-              New to ARB?{" "}
-              <TextLink to={ROUTES.signup} className="text-xs">
-                Register as a supplier
-              </TextLink>
-            </p>
+            <div className="mt-3 space-y-1 text-center text-xs text-secondary-text">
+              {SUPPORT_EMAIL && (
+                <p>
+                  Can't sign in?{" "}
+                  <a
+                    href={`mailto:${SUPPORT_EMAIL}`}
+                    className="font-medium text-foreground underline underline-offset-2"
+                  >
+                    Email {SUPPORT_EMAIL}
+                  </a>
+                </p>
+              )}
+              <p>
+                New to ARB?{" "}
+                <TextLink to={ROUTES.signup} className="text-xs">
+                  Register as a supplier
+                </TextLink>
+              </p>
+            </div>
           )}
         </>
       ) : (

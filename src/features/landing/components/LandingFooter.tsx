@@ -1,7 +1,9 @@
 import BrandMark from "@/components/common/BrandMark";
-import { FOOTER, SUPPORT_EMAIL } from "@/features/landing/constants";
-import { cn } from "@/utils/cn";
+import { ROUTES } from "@/constants/routes";
+import { HELP_CONTACT_ANCHOR } from "@/features/help-centre/constants";
+import { FOOTER } from "@/features/landing/constants";
 import { type FC } from "react";
+import { Link } from "react-router-dom";
 
 const LandingFooter: FC = () => {
   return (
@@ -14,23 +16,17 @@ const LandingFooter: FC = () => {
           <BrandMark />
         </div>
 
-        <p
-          className={cn(
-            "md:justify-self-center md:text-center",
-            SUPPORT_EMAIL && "hidden md:block",
-          )}
-        >
+        <p className="hidden md:block md:justify-self-center md:text-center">
           {FOOTER.company} · {FOOTER.tagline}
         </p>
 
-        {SUPPORT_EMAIL && (
-          <a
-            href={`mailto:${SUPPORT_EMAIL}`}
-            className="font-medium text-foreground underline-offset-2 hover:underline md:justify-self-end"
-          >
-            {FOOTER.contact}
-          </a>
-        )}
+        <Link
+          to={{ pathname: ROUTES.help, hash: HELP_CONTACT_ANCHOR }}
+          viewTransition
+          className="font-medium text-foreground underline-offset-2 hover:underline md:justify-self-end"
+        >
+          {FOOTER.contact}
+        </Link>
       </div>
     </footer>
   );

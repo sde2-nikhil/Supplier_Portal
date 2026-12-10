@@ -20,6 +20,8 @@ import type {
 
 const BUSINESS_PROFILE_URL = `${APP_ROUTES.settings}?tab=business-profile`;
 
+export const HELP_CONTACT_ANCHOR = "contact-support";
+
 export const HELP_LIST_ERROR =
   "We couldn't load help articles. Check your connection and try again.";
 
