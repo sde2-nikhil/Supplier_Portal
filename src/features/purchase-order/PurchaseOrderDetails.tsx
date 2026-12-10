@@ -67,7 +67,6 @@ const PurchaseOrderDetails: FC = () => {
     readNotice(location.state),
   );
 
-  // Show a notice handed over by an action page once, then drop it.
   useEffect(() => {
     if (readNotice(location.state))
       navigate(".", { replace: true, state: null });

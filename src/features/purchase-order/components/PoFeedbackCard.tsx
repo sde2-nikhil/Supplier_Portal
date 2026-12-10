@@ -29,21 +29,20 @@ const Stars: FC<{
   <div
     role={onChange ? "radiogroup" : "img"}
     aria-label={onChange ? "Rating" : `${value} out of 5`}
-    className="flex gap-1"
+    className="flex items-center gap-1"
   >
     {LABELS.map((label, index) => {
       const score = index + 1;
       const filled = score <= value;
       const star = (
-        <span
-          aria-hidden="true"
+        <StarIcon
           className={cn(
-            "text-2xl leading-none transition-transform",
-            filled ? "text-warning-muted" : "text-border",
+            "size-5 transition-colors",
+            filled
+              ? "fill-warning-muted text-warning-muted"
+              : "fill-transparent text-border",
           )}
-        >
-          <StarIcon />
-        </span>
+        />
       );
       return onChange ? (
         <button
