@@ -5,11 +5,6 @@ import type { ResponsiveColumn } from "@/components/common/ResponsiveDataTable";
 import ResponsiveDataTable from "@/components/common/ResponsiveDataTable";
 import SearchFilterToolbar from "@/components/common/SearchFilterToolbar";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
-import {
-  CATEGORY_OPTIONS,
-  SUPPORT_STATUS_PRESENTATION,
-} from "@/components/modal/supportModal/constants";
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import type { FilterOption } from "@/components/ui/FilterSelect";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -28,9 +23,13 @@ import type {
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { useBrandAccess } from "@/hooks/useBrandAccess";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { useSupportTicketModal } from "@/hooks/useSupportTicketModal";
 import { formatDate } from "@/utils/format.utils";
 import { useMemo, useState, type FC } from "react";
+import { categoryLabel, getSupportPermissions } from "@/features/support/utils";
+import SupportStatusBadge from "@/features/support/components/SupportStatusBadge";
+import { useNavigate } from "react-router-dom";
+import { getSupportCreatePath, getSupportTicketPath } from "@/utils/routes";
+import { APP_ROUTES } from "@/constants/routes";
 
 const ticketColumns: readonly [
   ResponsiveColumn<SupportTicket>,
@@ -56,9 +55,7 @@ const ticketColumns: readonly [
   {
     key: "category",
     header: "Category",
-    render: (ticket) =>
-      CATEGORY_OPTIONS.find((option) => option.value === ticket.category)
-        ?.label ?? "Other",
+    render: (ticket) => categoryLabel(ticket.category),
   },
   {
     key: "updated",
@@ -68,14 +65,12 @@ const ticketColumns: readonly [
   {
     key: "status",
     header: "Status",
-    render: (ticket) => {
-      const presentation = SUPPORT_STATUS_PRESENTATION[ticket.status];
-      return (
-        <Badge tone={presentation.tone} dot>
-          {presentation.label}
-        </Badge>
-      );
-    },
+    render: (ticket) => (
+      <SupportStatusBadge
+        status={ticket.status}
+        overdue={getSupportPermissions(ticket).responseOverdue}
+      />
+    ),
   },
 ];
 
@@ -84,8 +79,7 @@ const BrandCustomerSupport: FC = () => {
     supportTicketsService.getTickets,
     ERROR_MESSAGE_SUPPORT,
   );
-  const { openSupportTicket, openSupportConversation } =
-    useSupportTicketModal();
+  const navigate = useNavigate();
 
   const { approvedBrandNames: brands } = useBrandAccess();
   const brandFilterOptions: readonly FilterOption<string>[] = [
@@ -138,16 +132,15 @@ const BrandCustomerSupport: FC = () => {
   const openNewTicket = () => {
     if (!brandForNewTicket) return;
 
-    openSupportTicket({
-      eyebrow: "Brand customer support",
-      title: "Raise a brand support ticket",
-      description:
-        "Choose the existing support category that best matches your brand question. The selected brand is added as the related record.",
-      initialSubject: `Brand support: ${brandForNewTicket}`,
-      initialCategory: "catalogue",
-      initialRelatedDocument: brandForNewTicket,
-      onCreated: retry,
-    });
+    navigate(
+      getSupportCreatePath({
+        category: "catalogue",
+        ref: brandForNewTicket,
+        subject: `Brand support: ${brandForNewTicket}`,
+        from: APP_ROUTES.brandCustomerSupport,
+      }),
+      { viewTransition: true },
+    );
   };
 
   return (
@@ -245,14 +238,19 @@ const BrandCustomerSupport: FC = () => {
               rows={brandTickets}
               columns={ticketColumns}
               getRowKey={(ticket) => ticket.id}
+              primaryLinkTo={(ticket) => getSupportTicketPath(ticket.id)}
+              linkViewTransition
               renderAction={(ticket) => (
                 <IconButton
                   icon={<ChevronRightIcon className="size-5" />}
-                  onClick={() => openSupportConversation(ticket, retry)}
+                  onClick={() =>
+                    navigate(getSupportTicketPath(ticket.id), {
+                      viewTransition: true,
+                    })
+                  }
                   aria-label={`Open conversation for ${ticket.id}`}
                 />
               )}
-              onAction={(ticket) => openSupportConversation(ticket, retry)}
             />
           )}
         </Panel>

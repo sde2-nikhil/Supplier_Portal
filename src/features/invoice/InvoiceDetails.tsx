@@ -25,8 +25,9 @@ import {
 } from "@/features/invoice/utils";
 import { SHOW_PO_DEMO_CONTROLS } from "@/features/purchase-order/constants";
 import { toPoError } from "@/features/purchase-order/purchaseOrders.service";
+import SupportRelatedTickets from "@/features/support/components/SupportRelatedTickets";
 import { useInvoiceDetails } from "@/hooks/useInvoiceDetails";
-import { useSupportTicketModal } from "@/hooks/useSupportTicketModal";
+import { useSupportNavigation } from "@/hooks/useSupportNavigation";
 import { readNotice } from "@/utils/notice.utils";
 import { useEffect, useState, type FC } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -47,7 +48,7 @@ const InvoiceDetails: FC = () => {
   const { invoiceId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { openSupportTicket } = useSupportTicketModal();
+  const { raiseTicket } = useSupportNavigation();
   const { state, refresh, retry, apply } = useInvoiceDetails(invoiceId);
 
   const [busy, setBusy] = useState<BusyKey>(null);
@@ -118,12 +119,10 @@ const InvoiceDetails: FC = () => {
           <Button
             variant="secondary"
             onClick={() =>
-              openSupportTicket({
-                title: "Invoice query",
-                description: "Ask the buyer's finance team about this invoice.",
-                initialSubject: `Query about invoice ${record.invoice.number}`,
-                initialCategory: "invoice",
-                initialRelatedDocument: record.invoice.number,
+              raiseTicket({
+                category: "invoice",
+                ref: record.invoice.number,
+                subject: `Query about invoice ${record.invoice.number}`,
               })
             }
           >
@@ -197,6 +196,13 @@ const InvoiceDetails: FC = () => {
             actorLabels={INVOICE_ACTOR_LABELS}
             ariaLabel={`Activity for invoice ${record.invoice.number}`}
             delay={2}
+          />
+          <SupportRelatedTickets
+            reference={record.invoice.number}
+            category="invoice"
+            subject={`Query about invoice ${record.invoice.number}`}
+            noun="invoice"
+            delay={3}
           />
         </div>
       </div>

@@ -5,6 +5,10 @@ import type { InvoiceActionKey } from "@/features/invoice/types";
 import type { PoActionKey } from "@/features/purchase-order/types";
 import type { ReturnActionKey } from "@/features/returns/types";
 import type { ShipmentActionKey } from "@/features/shipment/types";
+import type {
+  SupportActionKey,
+  SupportTicketPreset,
+} from "@/features/support/types";
 
 export function isAuthRouteHandle(value: unknown): value is AuthRouteHandle {
   return typeof value === "object" && value !== null;
@@ -115,4 +119,27 @@ export const getReconciliationActionPath = (
 ): string =>
   APP_ROUTES.reconciliationAction
     .replace(":reconId", encodeURIComponent(reconId))
+    .replace(":action", action);
+
+export const getSupportCreatePath = (
+  preset: SupportTicketPreset = {},
+): string => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(preset))
+    if (value) params.set(key, value);
+  const query = params.toString();
+  return query
+    ? `${APP_ROUTES.supportCreate}?${query}`
+    : APP_ROUTES.supportCreate;
+};
+
+export const getSupportTicketPath = (ticketId: string): string =>
+  APP_ROUTES.supportDetails.replace(":ticketId", encodeURIComponent(ticketId));
+
+export const getSupportActionPath = (
+  ticketId: string,
+  action: SupportActionKey,
+): string =>
+  APP_ROUTES.supportAction
+    .replace(":ticketId", encodeURIComponent(ticketId))
     .replace(":action", action);

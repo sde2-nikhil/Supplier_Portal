@@ -160,6 +160,18 @@ const APP_PAGES: AppPage[] = [
     load: () => import("@/features/support/SupportTickets"),
   },
   {
+    path: APP_ROUTES.supportCreate,
+    load: () => import("@/features/support/CreateSupportTicket"),
+  },
+  {
+    path: APP_ROUTES.supportDetails,
+    load: () => import("@/features/support/SupportTicketDetails"),
+  },
+  {
+    path: APP_ROUTES.supportAction,
+    load: () => import("@/features/support/SupportTicketAction"),
+  },
+  {
     path: APP_ROUTES.help,
     load: () => import("@/features/help-centre/HelpCentre"),
   },

@@ -8,11 +8,11 @@ import SearchField from "@/components/ui/SearchField";
 import HelpFaqItem from "@/features/help-centre/components/HelpFaqItem";
 import { ARTICLES, TOPICS } from "@/features/help-centre/constants";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { useSupportTicketModal } from "@/hooks/useSupportTicketModal";
 import { useMemo, useState, type FC } from "react";
+import { getSupportCreatePath } from "@/utils/routes";
+import { APP_ROUTES } from "@/constants/routes";
 
 const HelpCentre: FC = () => {
-  const { openSupportTicket } = useSupportTicketModal();
   const [search, setSearch] = useState("");
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [expandedArticle, setExpandedArticle] = useState<string | null>(null);
@@ -142,15 +142,10 @@ const HelpCentre: FC = () => {
         title="Still need a hand?"
         description="Our supplier support team can help."
         actionLabel="Contact support"
-        onAction={() =>
-          openSupportTicket({
-            eyebrow: "We're here to help",
-            title: "Raise a support ticket",
-            description: "Tell us what you need help with.",
-            initialCategory: "order",
-            // onCreated: retry,
-          })
-        }
+        to={getSupportCreatePath({
+          category: "portal_issue",
+          from: APP_ROUTES.help,
+        })}
       />
     </div>
   );

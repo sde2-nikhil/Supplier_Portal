@@ -40,9 +40,10 @@ export const ERROR_MESSAGE_SUPPORT =
 
 export const STATUS_OPTIONS_SUPPORT = [
   { value: "all", label: "All statuses" },
-  { value: "awaiting_reply", label: "Awaiting your reply" },
-  { value: "open", label: "Open" },
+  { value: "awaiting_reply", label: "Needs your reply" },
+  { value: "open", label: "With support" },
   { value: "resolved", label: "Resolved" },
+  { value: "closed", label: "Closed" },
 ] as const satisfies readonly FilterOption<SupportTicketFilter>[];
 
 export const INITIAL_FIELDS: BrandWebsiteFields = {

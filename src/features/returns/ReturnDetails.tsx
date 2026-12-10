@@ -34,8 +34,9 @@ import {
   getReturnProgress,
   validateCancelReason,
 } from "@/features/returns/utils";
+import SupportRelatedTickets from "@/features/support/components/SupportRelatedTickets";
 import { useReturnDetails } from "@/hooks/useReturnDetails";
-import { useSupportTicketModal } from "@/hooks/useSupportTicketModal";
+import { useSupportNavigation } from "@/hooks/useSupportNavigation";
 import { readNotice } from "@/utils/notice.utils";
 import { useEffect, useState, type FC } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -59,7 +60,7 @@ const ReturnDetails: FC = () => {
   const { returnId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { openSupportTicket } = useSupportTicketModal();
+  const { raiseTicket } = useSupportNavigation();
   const { state, refresh, retry, apply } = useReturnDetails(returnId);
 
   const [busy, setBusy] = useState<ReturnBusyKey>(null);
@@ -132,13 +133,10 @@ const ReturnDetails: FC = () => {
           <Button
             variant="secondary"
             onClick={() =>
-              openSupportTicket({
-                title: "Return case query",
-                description:
-                  "Ask ARB about this return or quality discrepancy.",
-                initialSubject: `Query about ${record.id}`,
-                initialCategory: "return",
-                initialRelatedDocument: record.id,
+              raiseTicket({
+                category: "return",
+                ref: record.id,
+                subject: `Query about ${record.id}`,
               })
             }
           >
@@ -203,6 +201,13 @@ const ReturnDetails: FC = () => {
             actorLabels={RETURN_ACTOR_LABELS}
             ariaLabel={`Activity for ${record.id}`}
             delay={2}
+          />
+          <SupportRelatedTickets
+            reference={record.id}
+            category="return"
+            subject={`Query about ${record.id}`}
+            noun="return case"
+            delay={3}
           />
         </div>
       </div>

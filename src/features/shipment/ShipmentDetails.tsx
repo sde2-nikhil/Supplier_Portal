@@ -33,8 +33,9 @@ import {
   getShipmentPermissions,
   getShipmentProgress,
 } from "@/features/shipment/utils";
+import SupportRelatedTickets from "@/features/support/components/SupportRelatedTickets";
 import { useShipmentDetails } from "@/hooks/useShipmentDetails";
-import { useSupportTicketModal } from "@/hooks/useSupportTicketModal";
+import { useSupportNavigation } from "@/hooks/useSupportNavigation";
 import { readNotice } from "@/utils/notice.utils";
 import { useEffect, useMemo, useState, type FC } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -43,7 +44,7 @@ const ShipmentDetails: FC = () => {
   const { shipmentId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { openSupportTicket } = useSupportTicketModal();
+  const { raiseTicket } = useSupportNavigation();
   const { state, refresh, retry, apply } = useShipmentDetails(shipmentId);
 
   const [busy, setBusy] = useState<BusyKey>(null);
@@ -136,13 +137,10 @@ const ShipmentDetails: FC = () => {
           <Button
             variant="secondary"
             onClick={() =>
-              openSupportTicket({
-                title: "Shipment query",
-                description:
-                  "Ask the buyer's logistics team about this shipment.",
-                initialSubject: `Query about shipment ${record.id}`,
-                initialCategory: "shipment",
-                initialRelatedDocument: record.id,
+              raiseTicket({
+                category: "shipment",
+                ref: record.id,
+                subject: `Query about shipment ${record.id}`,
               })
             }
           >
@@ -205,6 +203,13 @@ const ShipmentDetails: FC = () => {
             actorLabels={SHIPMENT_ACTOR_LABELS}
             ariaLabel={`Tracking history for ${record.id}`}
             delay={2}
+          />
+          <SupportRelatedTickets
+            reference={record.id}
+            category="shipment"
+            subject={`Query about shipment ${record.id}`}
+            noun="shipment"
+            delay={3}
           />
         </div>
       </div>
