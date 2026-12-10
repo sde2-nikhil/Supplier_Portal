@@ -60,10 +60,12 @@ const ShipmentCard: FC<ShipmentCardProps> = ({ view, index = 0 }) => {
 
           <div className="flex flex-wrap items-center gap-2 self-start">
             <ShipmentStatusBadge status={status} />
-            <ArrowRightIcon
-              aria-hidden="true"
-              className="hidden size-4 text-secondary-text transition-transform group-hover:translate-x-0.5 sm:block"
-            />
+            <Link to={getShipmentDetailsPath(view.id)} viewTransition>
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="hidden size-4 text-secondary-text transition-transform group-hover:translate-x-0.5 sm:block"
+              />
+            </Link>
           </div>
         </div>
       </div>
