@@ -8,7 +8,8 @@ import { LANDING_NAV } from "@/features/landing/constants";
 import type { LandingLink } from "@/features/landing/types";
 import { cn } from "@/utils/cn";
 import { useEffect, useId, useRef, useState, type FC } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { scrollToElement } from "@/utils/scroll.utils";
 
 const LandingHeader: FC = () => {
   const [open, setOpen] = useState(false);
@@ -147,12 +148,31 @@ interface NavItemProps {
 }
 
 const NavItem: FC<NavItemProps> = ({ item, className, onClick }) => {
-  return item.kind === "anchor" ? (
-    <a href={item.href} className={className} onClick={onClick}>
-      {item.label}
-    </a>
-  ) : (
-    <Link to={item.to} className={className} onClick={onClick}>
+  const { pathname } = useLocation();
+
+  if (item.kind === "route") {
+    return (
+      <Link to={item.to} className={className} onClick={onClick}>
+        {item.label}
+      </Link>
+    );
+  }
+
+  const id = item.href.replace(/^#/, "");
+
+  return (
+    <Link
+      to={{ pathname: ROUTES.root, hash: id }}
+      className={className}
+      onClick={(event) => {
+        onClick?.();
+        if (pathname !== ROUTES.root) return;
+        const target = document.getElementById(id);
+        if (!target) return;
+        event.preventDefault();
+        scrollToElement(target);
+      }}
+    >
       {item.label}
     </Link>
   );
