@@ -1,153 +1,441 @@
-import EmptyState from "@/components/common/EmptyState";
-import HelpBanner from "@/components/common/HelpBanner";
+import { ChatIcon, LockIcon, SearchIcon } from "@/assets/icons/icons";
+import ErrorState from "@/components/common/ErrorState";
 import PageHeader from "@/components/common/PageHeader";
-import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
-import { ArrowUpRightIcon, BookIcon, CloseIcon } from "@/assets/icons/icons";
-import Panel from "@/components/ui/Panel";
+import RecordFeedback from "@/components/record/RecordFeedback";
+import RecordPage from "@/components/record/RecordPage";
+import RecordSectionCard from "@/components/record/RecordSectionCard";
+import Button from "@/components/ui/Button";
+import ButtonLink from "@/components/ui/ButtonLink";
 import SearchField from "@/components/ui/SearchField";
-import HelpFaqItem from "@/features/help-centre/components/HelpFaqItem";
-import { ARTICLES, TOPICS } from "@/features/help-centre/constants";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { useMemo, useState, type FC } from "react";
-import { getSupportCreatePath } from "@/utils/routes";
 import { APP_ROUTES } from "@/constants/routes";
+import HelpArticleList from "@/features/help-centre/components/HelpArticleList";
+import HelpCentreSkeleton from "@/features/help-centre/components/HelpCentreSkeleton";
+import HelpContactCard from "@/features/help-centre/components/HelpContactCard";
+import HelpDemoControls from "@/features/help-centre/components/HelpDemoControls";
+import HelpFaqItem from "@/features/help-centre/components/HelpFaqItem";
+import HelpTicketsCard from "@/features/help-centre/components/HelpTicketsCard";
+import HelpTopicGrid from "@/features/help-centre/components/HelpTopicGrid";
+import {
+  HELP_LIMITS,
+  HELP_LIST_ERROR,
+  HELP_SEARCH_SUGGESTIONS,
+  HELP_TOPICS,
+} from "@/features/help-centre/constants";
+import { helpService } from "@/features/help-centre/help.service";
+import type { HelpArticle, HelpDemoAction } from "@/features/help-centre/types";
+import {
+  cleanQuery,
+  countByTopic,
+  getSearchSupportPreset,
+  searchHelpArticles,
+  tokenize,
+  topicOf,
+} from "@/features/help-centre/utils";
+import { useAsyncData } from "@/hooks/useAsyncData";
+import { useHelpActivity } from "@/hooks/useHelpActivity";
+import { useHelpRoutes } from "@/hooks/useHelpRoutes";
+import { useEffect, useMemo, useRef, useState, type FC } from "react";
+import { useSearchParams } from "react-router-dom";
+
+const SEARCH_DELAY_MS = 300;
+
+const isTypingTarget = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable ||
+    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
 const HelpCentre: FC = () => {
-  const [search, setSearch] = useState("");
-  const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
-  const [expandedArticle, setExpandedArticle] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const urlQuery = cleanQuery(params.get("q"));
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  const debouncedSearch = useDebouncedValue({ value: search, delayMs: 300 });
+  const [search, setSearch] = useState(urlQuery);
+  const [syncedQuery, setSyncedQuery] = useState(urlQuery);
+  const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const filteredArticles = useMemo(() => {
-    return ARTICLES.filter((article) => {
-      const matchesTopic = !selectedTopic || article.category === selectedTopic;
+  const { state, retry } = useAsyncData(
+    helpService.getArticles,
+    HELP_LIST_ERROR,
+  );
+  const activity = useHelpActivity();
+  const help = useHelpRoutes();
 
-      if (!matchesTopic) return false;
+  if (urlQuery !== syncedQuery) {
+    setSyncedQuery(urlQuery);
+    if (urlQuery !== cleanQuery(search)) setSearch(urlQuery);
+  }
 
-      if (!debouncedSearch) return true;
+  useEffect(() => {
+    const next = cleanQuery(search);
+    if (next === urlQuery) return;
+    const timer = window.setTimeout(
+      () =>
+        setParams(
+          (current) => {
+            const updated = new URLSearchParams(current);
+            if (next) updated.set("q", next);
+            else updated.delete("q");
+            return updated;
+          },
+          { replace: true, preventScrollReset: true },
+        ),
+      next ? SEARCH_DELAY_MS : 0,
+    );
+    return () => window.clearTimeout(timer);
+  }, [search, urlQuery, setParams]);
 
-      const searchableText =
-        `${article.category} ${article.question} ${article.answer}`.toLowerCase();
+  useEffect(() => {
+    const controller = new AbortController();
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        if (
+          event.key !== "/" ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          isTypingTarget(event.target)
+        )
+          return;
+        event.preventDefault();
+        searchRef.current?.focus();
+      },
+      { signal: controller.signal },
+    );
+    return () => controller.abort();
+  }, []);
 
-      return searchableText.includes(debouncedSearch);
-    });
-  }, [debouncedSearch, selectedTopic]);
+  const articles = useMemo<readonly HelpArticle[]>(
+    () => (state.status === "success" ? state.data : []),
+    [state],
+  );
+  const searching = urlQuery !== "";
+  const tokens = useMemo(() => tokenize(urlQuery), [urlQuery]);
+  const tooShort = searching && tokens.length === 0;
 
-  const handleTopicClick = (topic: string) => {
-    setSelectedTopic((currentTopic) => (currentTopic === topic ? null : topic));
-    setExpandedArticle(null);
-  };
+  const results = useMemo(
+    () =>
+      searchHelpArticles(urlQuery, articles).map((result) => result.article),
+    [urlQuery, articles],
+  );
+  const counts = useMemo(() => countByTopic(articles), [articles]);
+  const popular = useMemo(
+    () => articles.filter((article) => article.popular),
+    [articles],
+  );
+  const faqs = useMemo(
+    () => articles.filter((article) => article.faq),
+    [articles],
+  );
+  const recent = useMemo(
+    () =>
+      activity.recentIds
+        .map((id) => articles.find((article) => article.id === id))
+        .filter((article): article is HelpArticle => !!article),
+    [activity.recentIds, articles],
+  );
 
-  const handleArticleToggle = (articleId: string) => {
-    setExpandedArticle((currentArticle) =>
-      currentArticle === articleId ? null : articleId,
+  const runSearch = (term: string) => {
+    setSearch(term);
+    setParams(
+      (current) => {
+        const updated = new URLSearchParams(current);
+        const next = cleanQuery(term);
+        if (next) updated.set("q", next);
+        else updated.delete("q");
+        return updated;
+      },
+      { replace: true, preventScrollReset: true },
     );
   };
 
-  const clearFilters = () => {
+  const clearSearch = () => {
     setSearch("");
-    setSelectedTopic(null);
-    setExpandedArticle(null);
+    searchRef.current?.focus();
   };
 
+  const handleDemo = (action: HelpDemoAction) => {
+    if (action === "fail_next") {
+      helpService.failNextLoad();
+      setNotice(null);
+      retry();
+      return;
+    }
+    if (action === "clear_recent") {
+      activity.clearRecent();
+      setNotice("Viewing history cleared.");
+      return;
+    }
+    activity.clearFeedback();
+    setNotice("Your feedback on guides has been reset.");
+  };
+
+  const sidebar = (
+    <aside aria-label="Your help activity" className="space-y-6">
+      {recent.length > 0 && (
+        <RecordSectionCard
+          title="Recently viewed"
+          actions={
+            <Button
+              variant="ghost"
+              className="h-8 px-2 text-xs"
+              onClick={() => {
+                activity.clearRecent();
+                setNotice("Viewing history cleared.");
+              }}
+            >
+              Clear
+            </Button>
+          }
+          bodyClassName="px-5 py-3"
+        >
+          <HelpArticleList
+            articles={recent}
+            ariaLabel="Recently viewed guides"
+            compact
+          />
+        </RecordSectionCard>
+      )}
+      {!help.isGuest && <HelpTicketsCard delay={1} />}
+      <HelpContactCard
+        preset={getSearchSupportPreset(urlQuery)}
+        description={
+          searching
+            ? "Didn't find it? We'll pass your search on to the support team."
+            : undefined
+        }
+      />
+    </aside>
+  );
+
   return (
-    <div className={`mx-auto space-y-6 ${PAGE_MAX_WIDTH}`}>
-      <title>Help centre · Supplier Portal</title>
+    <RecordPage>
+      <title>
+        {searching
+          ? `“${urlQuery}” · Help centre · Supplier Portal`
+          : "Help centre · Supplier Portal"}
+      </title>
 
       <PageHeader
         eyebrow="Help centre"
         title="How can we help?"
-        description="Practical guides for working with ARB."
-      />
-
-      <SearchField
-        aria-label="Search help articles"
-        className="h-14 px-5"
-        onChange={setSearch}
-        placeholder="Search quotations, orders, invoices and more..."
-        value={search}
-      />
-
-      <nav
-        aria-label="Help topics"
-        className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4"
-      >
-        {TOPICS.map(({ label, icon: Icon }) => {
-          const selected = selectedTopic === label;
-
-          return (
-            <button
-              key={label}
-              type="button"
-              aria-label={
-                selected ? `Clear ${label} topic filter` : `Filter by ${label}`
-              }
-              aria-pressed={selected}
-              onClick={() => handleTopicClick(label)}
-              className={`flex min-h-16 min-w-0 items-center gap-2 rounded-lg border px-2.5 py-3 text-left transition-colors sm:gap-3 sm:px-4 ${
-                selected
-                  ? "border-primary inverted hover-invert"
-                  : "border-border bg-surface text-secondary-text hover-invert"
-              }`}
+        description="Step-by-step guides for working with ARB."
+        actions={
+          help.isGuest ? (
+            <ButtonLink
+              to={help.signIn()}
+              variant="secondary"
+              viewTransition
+              className="w-full sm:w-auto"
             >
-              <Icon className="size-5 shrink-0 sm:size-6" />
-              <span className="min-w-0 flex-1 text-xs font-medium leading-4 text-foreground sm:text-sm">
-                {label}
-              </span>
-
-              {selected ? (
-                <CloseIcon className="size-4 shrink-0" />
-              ) : (
-                <ArrowUpRightIcon className="hidden size-4 shrink-0 lg:block" />
-              )}
-            </button>
-          );
-        })}
-      </nav>
-
-      <Panel className="p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-foreground">
-          Frequently asked questions
-        </h2>
-
-        {filteredArticles.length > 0 ? (
-          <div className="mt-5">
-            {filteredArticles.map((article) => (
-              <HelpFaqItem
-                key={article.id}
-                id={article.id}
-                category={article.category}
-                question={article.question}
-                answer={article.answer}
-                expanded={expandedArticle === article.id}
-                onToggle={handleArticleToggle}
-              />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon={BookIcon}
-            title="No help articles found"
-            description="Try a different search or clear the selected topic."
-            action={{
-              label: "Clear search and topic",
-              onClick: clearFilters,
-            }}
-          />
-        )}
-      </Panel>
-
-      <HelpBanner
-        title="Still need a hand?"
-        description="Our supplier support team can help."
-        actionLabel="Contact support"
-        to={getSupportCreatePath({
-          category: "portal_issue",
-          from: APP_ROUTES.help,
-        })}
+              <LockIcon aria-hidden="true" className="size-4" />
+              Sign in for support
+            </ButtonLink>
+          ) : (
+            <ButtonLink
+              to={APP_ROUTES.support}
+              variant="secondary"
+              viewTransition
+              className="w-full sm:w-auto"
+            >
+              <ChatIcon aria-hidden="true" className="size-4" />
+              My support tickets
+            </ButtonLink>
+          )
+        }
       />
-    </div>
+
+      <div className="space-y-3">
+        <SearchField
+          ref={searchRef}
+          aria-label="Search help guides"
+          aria-keyshortcuts="/"
+          className="h-14 px-5"
+          maxLength={HELP_LIMITS.maxQuery}
+          onChange={setSearch}
+          onSubmit={(value) => runSearch(value)}
+          placeholder="Search quotations, orders, invoices and more…"
+          value={search}
+          autoComplete="off"
+        />
+        <div className="flex flex-wrap items-center gap-2 text-xs text-secondary-text">
+          <span>Popular:</span>
+          {HELP_SEARCH_SUGGESTIONS.map((term) => (
+            <button
+              key={term}
+              type="button"
+              onClick={() => runSearch(term)}
+              aria-pressed={urlQuery === term}
+              className="rounded-full border border-border bg-surface px-3 py-1 text-foreground transition-colors hover-invert aria-pressed:border-primary"
+            >
+              {term}
+            </button>
+          ))}
+          <span className="ml-auto hidden lg:inline">
+            Press{" "}
+            <kbd className="rounded border border-border bg-hover px-1.5 font-sans">
+              /
+            </kbd>{" "}
+            to search
+          </span>
+        </div>
+      </div>
+
+      <RecordFeedback notice={notice} error={null} onReload={retry} />
+
+      {state.status === "loading" && <HelpCentreSkeleton />}
+
+      {state.status === "error" && (
+        <ErrorState message={state.message} onRetry={retry} />
+      )}
+
+      {state.status === "success" && (
+        <>
+          <p role="status" aria-live="polite" className="sr-only">
+            {searching
+              ? `${results.length} ${results.length === 1 ? "guide" : "guides"} found for ${urlQuery}`
+              : ""}
+          </p>
+
+          {!searching && (
+            <section aria-labelledby="help-topics-title" className="space-y-3">
+              <h2
+                id="help-topics-title"
+                className="text-sm font-semibold uppercase tracking-[0.15em] text-secondary-text"
+              >
+                Browse by topic
+              </h2>
+              <HelpTopicGrid topics={HELP_TOPICS} counts={counts} />
+            </section>
+          )}
+
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div
+              key={searching ? "search" : "browse"}
+              className="min-w-0 space-y-6"
+            >
+              {searching ? (
+                <RecordSectionCard
+                  title={
+                    tooShort
+                      ? "Keep typing…"
+                      : results.length > 0
+                        ? `${results.length} ${results.length === 1 ? "guide" : "guides"} for “${urlQuery}”`
+                        : `No guides for “${urlQuery}”`
+                  }
+                  actions={
+                    <Button
+                      variant="ghost"
+                      className="h-8 px-2 text-xs"
+                      onClick={clearSearch}
+                    >
+                      Clear search
+                    </Button>
+                  }
+                >
+                  {tooShort ? (
+                    <p className="py-6 text-center text-sm text-secondary-text">
+                      Type at least {HELP_LIMITS.minWord} letters to search.
+                    </p>
+                  ) : results.length > 0 ? (
+                    <HelpArticleList
+                      articles={results}
+                      ariaLabel="Search results"
+                      tokens={tokens}
+                      showTopic
+                      showSummary
+                      viewedIds={activity.recentIds}
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
+                      <SearchIcon
+                        aria-hidden="true"
+                        className="size-8 text-secondary-text"
+                      />
+                      <p className="font-medium text-foreground">
+                        We couldn't find a guide for that
+                      </p>
+                      <p className="max-w-sm text-sm text-secondary-text">
+                        Check the spelling, try fewer words, or pick one of
+                        these:
+                      </p>
+                      <div className="mt-2 flex flex-wrap justify-center gap-2">
+                        {HELP_SEARCH_SUGGESTIONS.slice(
+                          0,
+                          HELP_LIMITS.searchSuggestions,
+                        ).map((term) => (
+                          <button
+                            key={term}
+                            type="button"
+                            onClick={() => runSearch(term)}
+                            className="rounded-full border border-border px-3 py-1 text-sm text-foreground transition-colors hover-invert"
+                          >
+                            {term}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </RecordSectionCard>
+              ) : (
+                <>
+                  <RecordSectionCard
+                    title="Popular guides"
+                    description="What other suppliers read most this month"
+                  >
+                    {popular.length > 0 ? (
+                      <HelpArticleList
+                        articles={popular}
+                        ariaLabel="Popular guides"
+                        showTopic
+                        viewedIds={activity.recentIds}
+                      />
+                    ) : (
+                      <p className="text-sm text-secondary-text">
+                        No popular guides yet.
+                      </p>
+                    )}
+                  </RecordSectionCard>
+
+                  {faqs.length > 0 && (
+                    <RecordSectionCard
+                      title="Frequently asked questions"
+                      delay={1}
+                      bodyClassName="px-5 pb-1 pt-0 [&>article:first-child]:border-t-0"
+                    >
+                      {faqs.map((article) => (
+                        <HelpFaqItem
+                          key={article.id}
+                          id={article.id}
+                          category={topicOf(article).label}
+                          question={article.question}
+                          answer={article.summary}
+                          expanded={expandedFaq === article.id}
+                          onToggle={(id) =>
+                            setExpandedFaq((current) =>
+                              current === id ? null : id,
+                            )
+                          }
+                        />
+                      ))}
+                    </RecordSectionCard>
+                  )}
+                </>
+              )}
+            </div>
+
+            {sidebar}
+          </div>
+        </>
+      )}
+
+      <HelpDemoControls
+        recentCount={activity.recentIds.length}
+        feedbackCount={Object.keys(activity.feedback).length}
+        onAction={handleDemo}
+      />
+    </RecordPage>
   );
 };
 

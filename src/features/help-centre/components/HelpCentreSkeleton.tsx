@@ -1,6 +1,5 @@
 import Skeleton from "@/components/skeleton/Skeleton";
-import Panel from "@/components/ui/Panel";
-import type { FC } from "react";
+import { type FC } from "react";
 
 const HelpCentreSkeleton: FC = () => {
   return (
@@ -10,49 +9,39 @@ const HelpCentreSkeleton: FC = () => {
       aria-label="Loading help centre"
       className="space-y-6"
     >
-      <Skeleton className="h-14 w-full rounded-lg" />
-
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, index) => (
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+        {Array.from({ length: 10 }, (_, index) => (
           <div
             key={index}
-            className="flex min-h-16 items-center gap-2 rounded-lg border border-border px-2.5 py-3 sm:gap-3 sm:px-4"
+            className="flex flex-col gap-3 rounded-xl border border-border p-3 sm:p-4"
           >
-            <Skeleton className="size-5 shrink-0 rounded sm:size-6" />
-            <Skeleton className="h-4 min-w-0 flex-1" />
-            <Skeleton className="hidden size-4 shrink-0 lg:block" />
+            <Skeleton className="size-9 rounded-lg" />
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/3" />
           </div>
         ))}
       </div>
 
-      <Panel className="p-5 sm:p-6">
-        <Skeleton className="h-6 w-56 max-w-full" />
-
-        <div className="mt-5 divide-y divide-border border-t border-border">
-          {Array.from({ length: 8 }, (_, index) => (
-            <div
-              key={index}
-              className="flex min-h-18 items-center justify-between gap-4 py-4"
-            >
-              <div className="min-w-0 flex-1 space-y-2">
-                <Skeleton className="h-3 w-24" />
-                <Skeleton className="h-4 w-72 max-w-full" />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="rounded-2xl border border-border p-5">
+          <Skeleton className="h-5 w-40" />
+          <div className="mt-5 space-y-5">
+            {Array.from({ length: 5 }, (_, index) => (
+              <div key={index} className="flex items-start gap-3">
+                <Skeleton className="size-9 shrink-0 rounded-lg" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-3 w-24" />
+                  <Skeleton className="h-4 w-4/5" />
+                  <Skeleton className="h-3 w-28" />
+                </div>
               </div>
-              <Skeleton className="size-4 shrink-0" />
-            </div>
-          ))}
-        </div>
-      </Panel>
-
-      <div className="flex flex-col gap-4 rounded-xl border border-dashed border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="flex items-center gap-4">
-          <Skeleton className="size-6 shrink-0" />
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-36" />
-            <Skeleton className="h-4 w-52 max-w-full" />
+            ))}
           </div>
         </div>
-        <Skeleton className="h-10 w-36" />
+        <div className="space-y-6">
+          <Skeleton className="h-44 w-full rounded-2xl" />
+          <Skeleton className="h-36 w-full rounded-2xl" />
+        </div>
       </div>
 
       <span className="sr-only">Loading help centre…</span>

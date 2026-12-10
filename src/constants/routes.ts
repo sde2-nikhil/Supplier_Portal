@@ -4,6 +4,8 @@ export const ROUTES = {
   verifyOtp: "/verify-otp",
   signup: "/signup",
   help: "/help",
+  helpTopic: "/help/topics/:topicId",
+  helpArticle: "/help/articles/:articleId",
   app: "/app",
 } as const;
 
@@ -49,6 +51,8 @@ export const APP_ROUTES = {
   supportDetails: "/app/support/:ticketId",
   supportAction: "/app/support/:ticketId/:action",
   help: "/app/help",
+  helpTopic: "/app/help/topics/:topicId",
+  helpArticle: "/app/help/articles/:articleId",
   settings: "/app/settings",
   newBusinessProfile: "/app/settings/new-business",
   profile: "/app/profile",

@@ -23,10 +23,10 @@ import type {
   SupportTicket,
   SupportTicketCategory,
   SupportTicketFilter,
-  SupportTicketPreset,
   SupportTicketPriority,
   SupportTicketStatus,
 } from "@/features/support/types";
+import type { SupportTicketPreset } from "@/types/routes.utils.types";
 import type { UploadedFile } from "@/types/upload.types";
 import { DURATION, formatIstDateTime } from "@/utils/deadline.utils";
 import { downloadFile, downloadTextFile } from "@/utils/download.utils";
@@ -325,10 +325,15 @@ export const getSupportOrigin = (
       eyebrow: "Follow-up ticket",
       relatedPath: null,
     };
-  if (pathname === APP_ROUTES.help)
+  if (
+    pathname === APP_ROUTES.help ||
+    pathname.startsWith(`${APP_ROUTES.help}/`)
+  )
     return {
       backTo: path,
-      backLabel: "Back to help centre",
+      backLabel: pathname.startsWith(`${APP_ROUTES.help}/articles/`)
+        ? "Back to the guide"
+        : "Back to help centre",
       eyebrow: "We're here to help",
       relatedPath: null,
     };

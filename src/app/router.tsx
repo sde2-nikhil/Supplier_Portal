@@ -1,4 +1,9 @@
-import { BrandAccessRoute, GuestRoute, ProtectedRoute } from "@/app/guards";
+import {
+  BrandAccessRoute,
+  GuestRoute,
+  ProtectedRoute,
+  PublicHelpRoute,
+} from "@/app/guards";
 import type { AuthRouteHandle } from "@/app/types";
 import PageLoader from "@/components/common/PageLoader";
 import AuthLayout from "@/components/layout/AuthLayout";
@@ -23,6 +28,8 @@ const child = (path: string) => {
   }
   return path.slice(prefix.length);
 };
+
+const helpChild = (path: string) => path.slice(`${ROUTES.help}/`.length);
 
 const APP_PAGES: AppPage[] = [
   { path: APP_ROUTES.tasks, load: () => import("@/features/task/Tasks") },
@@ -176,6 +183,14 @@ const APP_PAGES: AppPage[] = [
     load: () => import("@/features/help-centre/HelpCentre"),
   },
   {
+    path: APP_ROUTES.helpTopic,
+    load: () => import("@/features/help-centre/HelpTopicDetails"),
+  },
+  {
+    path: APP_ROUTES.helpArticle,
+    load: () => import("@/features/help-centre/HelpArticleDetails"),
+  },
+  {
     path: APP_ROUTES.settings,
     load: () => import("@/features/business-settings/BusinessSettings"),
   },
@@ -282,6 +297,33 @@ const routes: RouteObject[] = [
           {
             path: "*",
             ...lazyRoute(() => import("@/features/extra/NotFound")),
+          },
+        ],
+      },
+      {
+        element: <LandingLayout />,
+        children: [
+          {
+            path: ROUTES.help,
+            element: <PublicHelpRoute />,
+            children: [
+              {
+                index: true,
+                ...lazyRoute(() => import("@/features/help-centre/HelpCentre")),
+              },
+              {
+                path: helpChild(ROUTES.helpTopic),
+                ...lazyRoute(
+                  () => import("@/features/help-centre/HelpTopicDetails"),
+                ),
+              },
+              {
+                path: helpChild(ROUTES.helpArticle),
+                ...lazyRoute(
+                  () => import("@/features/help-centre/HelpArticleDetails"),
+                ),
+              },
+            ],
           },
         ],
       },

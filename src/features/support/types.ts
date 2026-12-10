@@ -115,10 +115,3 @@ export interface SupportActionFormProps {
   onCancel: () => void;
   onReload: () => void;
 }
-
-export interface SupportTicketPreset {
-  category?: string;
-  ref?: string;
-  subject?: string;
-  from?: string;
-}

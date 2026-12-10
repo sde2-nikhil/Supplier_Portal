@@ -1,14 +1,16 @@
 import type { AuthRouteHandle } from "@/app/types";
-import { APP_ROUTES } from "@/constants/routes";
+import { APP_ROUTES, ROUTES } from "@/constants/routes";
 import type { ReconActionKey } from "@/features/account-statement/types";
 import type { InvoiceActionKey } from "@/features/invoice/types";
 import type { PoActionKey } from "@/features/purchase-order/types";
 import type { ReturnActionKey } from "@/features/returns/types";
 import type { ShipmentActionKey } from "@/features/shipment/types";
+import type { SupportActionKey } from "@/features/support/types";
 import type {
-  SupportActionKey,
+  HelpScope,
+  ReconciliationPreset,
   SupportTicketPreset,
-} from "@/features/support/types";
+} from "@/types/routes.utils.types";
 
 export function isAuthRouteHandle(value: unknown): value is AuthRouteHandle {
   return typeof value === "object" && value !== null;
@@ -88,13 +90,6 @@ export const getAccountTransactionPath = (transactionId: string): string =>
     encodeURIComponent(transactionId),
   );
 
-export interface ReconciliationPreset {
-  txn?: string;
-  company?: string;
-  from?: string;
-  to?: string;
-}
-
 export const getReconciliationCreatePath = (
   preset: ReconciliationPreset = {},
 ): string => {
@@ -143,3 +138,44 @@ export const getSupportActionPath = (
   APP_ROUTES.supportAction
     .replace(":ticketId", encodeURIComponent(ticketId))
     .replace(":action", action);
+
+export const isPublicHelpPath = (pathname: string): boolean =>
+  pathname === ROUTES.help || pathname.startsWith(`${ROUTES.help}/`);
+
+export const toAppHelpPath = (pathname: string): string =>
+  isPublicHelpPath(pathname)
+    ? `${APP_ROUTES.help}${pathname.slice(ROUTES.help.length)}`
+    : pathname;
+
+export const getHelpHomePath = (scope: HelpScope = "app"): string =>
+  scope === "public" ? ROUTES.help : APP_ROUTES.help;
+
+export const getHelpTopicPath = (
+  topicId: string,
+  scope: HelpScope = "app",
+): string =>
+  (scope === "public" ? ROUTES.helpTopic : APP_ROUTES.helpTopic).replace(
+    ":topicId",
+    encodeURIComponent(topicId),
+  );
+
+export const getHelpArticlePath = (
+  articleId: string,
+  scope: HelpScope = "app",
+): string =>
+  (scope === "public" ? ROUTES.helpArticle : APP_ROUTES.helpArticle).replace(
+    ":articleId",
+    encodeURIComponent(articleId),
+  );
+
+export const getHelpSearchPath = (
+  query: string,
+  scope: HelpScope = "app",
+): string => {
+  const home = getHelpHomePath(scope);
+  const q = query.trim();
+  return q ? `${home}?q=${encodeURIComponent(q)}` : home;
+};
+
+export const getSignInPath = (target: string): string =>
+  `${ROUTES.login}?redirect=${encodeURIComponent(target)}`;

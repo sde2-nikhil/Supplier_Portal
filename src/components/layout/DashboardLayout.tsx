@@ -1,5 +1,6 @@
 import AppFooter from "@/components/layout/AppFooter";
 import ContextBar from "@/components/layout/ContextBar";
+import ContextHelp from "@/components/layout/ContextHelp";
 import { PAGE_GUTTER } from "@/components/layout/layout";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import MobileDrawer from "@/components/layout/MobileDrawer";
@@ -48,6 +49,7 @@ const DashboardLayout: FC = () => {
           className={`flex-1 py-6 outline-none lg:py-8 ${PAGE_GUTTER}`}
         >
           <Outlet />
+          <ContextHelp />
         </main>
         <AppFooter />
       </div>

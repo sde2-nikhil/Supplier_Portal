@@ -33,6 +33,10 @@ const CreateSupportTicket: FC = () => {
   const subject = (params.get("subject") ?? "")
     .trim()
     .slice(0, SUPPORT_LIMITS.maxSubject);
+  const message = (params.get("message") ?? "").slice(
+    0,
+    SUPPORT_LIMITS.maxMessage,
+  );
   const categoryParam = params.get("category");
   const origin = getSupportOrigin(params.get("from"), ref);
 
@@ -44,10 +48,10 @@ const CreateSupportTicket: FC = () => {
         : (guessCategoryFromReference(ref) ?? "order"),
       priority: "normal",
       relatedDocument: ref,
-      message: "",
+      message,
       documents: [],
     }),
-    [subject, categoryParam, ref],
+    [subject, message, categoryParam, ref],
   );
 
   return (

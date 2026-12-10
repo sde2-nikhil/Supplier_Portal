@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useBrandAccess } from "@/hooks/useBrandAccess";
 import { clearUserLogout, isUserLogout } from "@/utils/logoutIntent.utils";
 import { getSafeRedirect } from "@/utils/navigation";
+import { toAppHelpPath } from "@/utils/routes";
 import { useEffect, type ReactNode } from "react";
 import {
   Navigate,
@@ -71,4 +72,25 @@ export const GuestRoute = ({ children }: GuardProps) => {
   }
 
   return <>{children ?? <Outlet />}</>;
+};
+
+export const PublicHelpRoute = () => {
+  const { session } = useAuth();
+  const { pathname, search, hash } = useLocation();
+
+  useEffect(() => {
+    if (!session) clearUserLogout();
+  }, [session]);
+
+  if (session) {
+    return (
+      <Navigate to={`${toAppHelpPath(pathname)}${search}${hash}`} replace />
+    );
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 lg:py-12 desk:px-10">
+      <Outlet />
+    </div>
+  );
 };

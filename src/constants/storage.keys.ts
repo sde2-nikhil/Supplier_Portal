@@ -10,6 +10,8 @@ export const STORAGE_KEYS = {
   sp_language: "supplier-portal.language",
   brandWebsiteProfiles: "brand-website-profiles",
   brandPortal: "brand-portal",
+  helpRecent: "help-recent",
+  helpFeedback: "help-feedback",
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
@@ -24,3 +26,9 @@ export const IMAGE_STORAGE_KEYS = {
 } as const;
 
 export const userProfileKey = (mobile: string) => `profile:${keyPart(mobile)}`;
+
+export const helpRecentKey = (mobile: string) =>
+  `${STORAGE_PREFIX}${STORAGE_KEYS.helpRecent}:${keyPart(mobile)}`;
+
+export const helpFeedbackKey = (mobile: string) =>
+  `${STORAGE_PREFIX}${STORAGE_KEYS.helpFeedback}:${keyPart(mobile)}`;

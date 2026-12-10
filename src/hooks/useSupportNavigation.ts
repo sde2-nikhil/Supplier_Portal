@@ -1,4 +1,4 @@
-import type { SupportTicketPreset } from "@/features/support/types";
+import type { SupportTicketPreset } from "@/types/routes.utils.types";
 import { getSupportCreatePath, getSupportTicketPath } from "@/utils/routes";
 import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";

@@ -1,6 +1,9 @@
 import AnimatedHeight from "@/components/common/AnimatedHeight";
-import { CloseIcon, PlusIcon } from "@/assets/icons/icons";
+import { ArrowRightIcon, CloseIcon, PlusIcon } from "@/assets/icons/icons";
+import HelpHighlight from "@/features/help-centre/components/HelpHighlight";
 import { type FC } from "react";
+import { Link } from "react-router-dom";
+import { useHelpRoutes } from "@/hooks/useHelpRoutes";
 
 interface HelpFaqItemProps {
   id: string;
@@ -9,6 +12,8 @@ interface HelpFaqItemProps {
   answer: string;
   expanded: boolean;
   onToggle: (id: string) => void;
+  showGuideLink?: boolean;
+  tokens?: readonly string[];
 }
 
 const HelpFaqItem: FC<HelpFaqItemProps> = ({
@@ -18,7 +23,10 @@ const HelpFaqItem: FC<HelpFaqItemProps> = ({
   answer,
   expanded,
   onToggle,
+  showGuideLink = true,
+  tokens,
 }) => {
+  const help = useHelpRoutes();
   const questionId = `help-question-${id}`;
   const answerId = `help-answer-${id}`;
 
@@ -41,15 +49,24 @@ const HelpFaqItem: FC<HelpFaqItemProps> = ({
             {category}
           </span>
           <span className="mt-1 block wrap-break-word text-sm font-medium text-foreground group-hover:underline sm:text-base">
-            {question}
+            <HelpHighlight text={question} tokens={tokens} />
           </span>
         </span>
 
-        {expanded ? (
-          <CloseIcon className="size-4 shrink-0 text-foreground transition-colors" />
-        ) : (
-          <PlusIcon className="size-4 shrink-0 text-secondary-text transition-colors group-hover:text-foreground" />
-        )}
+        <span
+          aria-hidden="true"
+          className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-300 ${
+            expanded
+              ? "rotate-90 bg-primary text-primary-foreground"
+              : "text-secondary-text group-hover:bg-hover group-hover:text-foreground"
+          }`}
+        >
+          {expanded ? (
+            <CloseIcon className="size-4" />
+          ) : (
+            <PlusIcon className="size-4" />
+          )}
+        </span>
       </button>
 
       <AnimatedHeight open={expanded}>
@@ -59,7 +76,22 @@ const HelpFaqItem: FC<HelpFaqItemProps> = ({
           aria-labelledby={questionId}
           className="pb-5 text-sm leading-6 text-secondary-text"
         >
-          {answer}
+          <p>
+            <HelpHighlight text={answer} tokens={tokens} />
+          </p>
+          {showGuideLink && (
+            <Link
+              to={help.article(id)}
+              viewTransition
+              className="group/link mt-3 inline-flex items-center gap-1.5 font-medium text-foreground hover:underline"
+            >
+              Read the full guide
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="size-4 transition-transform duration-200 group-hover/link:translate-x-0.5"
+              />
+            </Link>
+          )}
         </div>
       </AnimatedHeight>
     </article>

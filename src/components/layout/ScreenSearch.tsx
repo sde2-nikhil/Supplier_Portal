@@ -1,8 +1,12 @@
+import { BookIcon, SearchIcon } from "@/assets/icons/icons";
 import NavIcon from "@/components/ui/NavIcon";
 import SearchField from "@/components/ui/SearchField";
+import { cleanQuery, searchHelpArticles } from "@/features/help-centre/utils";
 import { useBrandAccess } from "@/hooks/useBrandAccess";
+import type { NavIconKey } from "@/types/navigation.types";
 import { cn } from "@/utils/cn";
-import { searchNav } from "@/utils/navigation.utils";
+import { fromLocation, searchNav } from "@/utils/navigation.utils";
+import { getHelpArticlePath, getHelpSearchPath } from "@/utils/routes";
 import {
   useEffect,
   useId,
@@ -12,10 +16,30 @@ import {
   type FC,
   type KeyboardEvent,
 } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+
+const MAX_GUIDES = 3;
+
+type SearchOption =
+  | {
+      kind: "screen";
+      id: string;
+      label: string;
+      hint: string;
+      path: string;
+      icon: NavIconKey;
+    }
+  | {
+      kind: "guide" | "help-search";
+      id: string;
+      label: string;
+      hint: string;
+      path: string;
+    };
 
 const ScreenSearch: FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -24,10 +48,40 @@ const ScreenSearch: FC = () => {
   const [open, setOpen] = useState(false);
   const { hasAccess } = useBrandAccess();
 
-  const results = useMemo(
-    () => searchNav(query, { brandAccess: hasAccess }),
-    [query, hasAccess],
-  );
+  const results = useMemo<SearchOption[]>(() => {
+    const q = cleanQuery(query);
+    if (!q) return [];
+    const screens: SearchOption[] = searchNav(q, {
+      brandAccess: hasAccess,
+    }).map((item) => ({
+      kind: "screen",
+      id: `screen-${item.id}`,
+      label: item.label,
+      hint: item.groupTitle,
+      path: item.path,
+      icon: item.icon,
+    }));
+    const guides: SearchOption[] = searchHelpArticles(q)
+      .slice(0, MAX_GUIDES)
+      .map(({ article }) => ({
+        kind: "guide",
+        id: `guide-${article.id}`,
+        label: article.question,
+        hint: "Guide",
+        path: getHelpArticlePath(article.id),
+      }));
+    return [
+      ...screens,
+      ...guides,
+      {
+        kind: "help-search",
+        id: "help-search",
+        label: `Search help for “${q}”`,
+        hint: "Help centre",
+        path: getHelpSearchPath(q),
+      },
+    ];
+  }, [query, hasAccess]);
   const showList = open && query.trim() !== "";
 
   useEffect(() => {
@@ -43,8 +97,11 @@ const ScreenSearch: FC = () => {
     return () => controller.abort();
   }, [open]);
 
-  const go = (path: string) => {
-    navigate(path);
+  const go = (option: SearchOption) => {
+    navigate(option.path, {
+      state: option.kind === "screen" ? undefined : fromLocation(location),
+      viewTransition: option.kind !== "screen",
+    });
     setQuery("");
     setOpen(false);
     inputRef.current?.blur();
@@ -61,7 +118,7 @@ const ScreenSearch: FC = () => {
       const target = results[active];
       if (target) {
         event.preventDefault();
-        go(target.path);
+        go(target);
       }
     } else if (event.key === "Escape") {
       setQuery("");
@@ -75,14 +132,14 @@ const ScreenSearch: FC = () => {
         ref={inputRef}
         className="w-56 lg:w-72"
         role="combobox"
-        aria-label="Find a screen"
+        aria-label="Find a screen or guide"
         aria-expanded={showList}
         aria-controls={listId}
         aria-activedescendant={
           showList && results[active] ? `${listId}-${active}` : undefined
         }
         aria-autocomplete="list"
-        placeholder="Find a screen…"
+        placeholder="Find a screen or guide…"
         autoComplete="off"
         spellCheck={false}
         value={query}
@@ -99,39 +156,42 @@ const ScreenSearch: FC = () => {
         <ul
           id={listId}
           role="listbox"
-          className="absolute right-0 top-full z-40 mt-2 max-h-72 w-72 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-lg"
+          className="animate-fade-in absolute right-0 top-full z-40 mt-2 max-h-80 w-80 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-lg"
         >
-          {results.length === 0 ? (
-            <li className="px-3 py-3 text-sm text-secondary-text">
-              No screens match “{query.trim()}”.
-            </li>
-          ) : (
-            results.map((item, index) => (
-              <li
-                key={item.id}
-                id={`${listId}-${index}`}
-                role="option"
-                aria-selected={index === active}
-                onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") setActive(index);
-                }}
-                onClick={() => go(item.path)}
-                className={cn(
-                  "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground",
-                  index === active && "inverted",
-                )}
-              >
+          {results.map((item, index) => (
+            <li
+              key={item.id}
+              id={`${listId}-${index}`}
+              role="option"
+              aria-selected={index === active}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") setActive(index);
+              }}
+              onClick={() => go(item)}
+              className={cn(
+                "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground",
+                item.kind === "help-search" &&
+                  index > 0 &&
+                  "mt-1 border-t border-border",
+                index === active && "inverted",
+              )}
+            >
+              {item.kind === "screen" ? (
                 <NavIcon
                   name={item.icon}
                   className="size-4 shrink-0 text-secondary-text"
                 />
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                <span className="truncate text-xs text-secondary-text">
-                  {item.groupTitle}
-                </span>
-              </li>
-            ))
-          )}
+              ) : item.kind === "guide" ? (
+                <BookIcon className="size-4 shrink-0 text-secondary-text" />
+              ) : (
+                <SearchIcon className="size-4 shrink-0 text-secondary-text" />
+              )}
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              <span className="shrink-0 text-xs text-secondary-text">
+                {item.hint}
+              </span>
+            </li>
+          ))}
         </ul>
       )}
     </div>
