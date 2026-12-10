@@ -60,7 +60,6 @@ const ERROR_MESSAGE =
 const Rfqs: FC = () => {
   const { state, retry } = useAsyncData(rfqService.getRfqs, ERROR_MESSAGE);
   const now = useNow(60_000);
-  // const { openRfq } = useRfqModal();
 
   const [params, setParams] = useSearchParams();
   const search = params.get("q") ?? "";
