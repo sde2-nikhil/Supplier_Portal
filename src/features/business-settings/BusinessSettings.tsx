@@ -14,6 +14,7 @@ import ErrorState from "@/components/common/ErrorState";
 import PageHeader from "@/components/common/PageHeader";
 import PageNotice from "@/components/common/PageNotice";
 import StatusTabs from "@/components/common/StatusTabs";
+import StickyBar from "@/components/common/StickyBar";
 import RecordCallout from "@/components/record/RecordCallout";
 import RecordFeedback from "@/components/record/RecordFeedback";
 import RecordPage from "@/components/record/RecordPage";
@@ -371,12 +372,14 @@ const BusinessSettings: FC = () => {
         </RecordCallout>
       )}
 
-      <StatusTabs
-        label="Business settings sections"
-        tabs={tabs}
-        value={activeTab}
-        onChange={handleTabChange}
-      />
+      <StickyBar resetKey={activeTab} className="py-0 my-0">
+        <StatusTabs
+          label="Business settings sections"
+          tabs={tabs}
+          value={activeTab}
+          onChange={handleTabChange}
+        />
+      </StickyBar>
 
       <div
         key={activeTab}

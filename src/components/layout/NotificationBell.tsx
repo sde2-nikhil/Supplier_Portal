@@ -1,9 +1,10 @@
+import StatusTabs from "@/components/common/StatusTabs";
 import NotificationList from "@/features/notifications/components/NotificationList";
-import NotificationTabs from "@/features/notifications/components/NotificationTabs";
 import {
   countNotifications,
   EMPTY_MESSAGES,
   filterNotifications,
+  getNotificationTabs,
   type NotificationFilter,
 } from "@/features/notifications/notification-filters";
 import { BellIcon } from "@/assets/icons/icons";
@@ -24,8 +25,8 @@ const NotificationBell: FC = () => {
   const { notifications, unreadCount, markRead, markAllRead } =
     useNotifications();
 
-  const counts = useMemo(
-    () => countNotifications(notifications),
+  const tabs = useMemo(
+    () => getNotificationTabs(countNotifications(notifications)),
     [notifications],
   );
   const filtered = useMemo(
@@ -104,35 +105,33 @@ const NotificationBell: FC = () => {
         <section
           role="dialog"
           aria-label="Notifications"
-          className="absolute right-3 top-full z-50 mt-2 w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-xl border border-border bg-surface shadow-xl"
+          className="absolute right-3 top-full z-50 mt-2 w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-xl border border-border bg-surface shadow-xl motion-safe:animate-fade-in"
         >
-          <header className="space-y-3 border-b border-border px-4 pb-3 pt-4">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-base font-semibold text-foreground">
-                Notifications
-              </h2>
-              <button
-                type="button"
-                disabled={unreadCount === 0}
-                onClick={markAllRead}
-                className="-mr-2 shrink-0 rounded-md px-2 py-1 text-xs font-medium text-secondary-text transition-colors hover-invert disabled:pointer-events-none disabled:opacity-50"
-              >
-                Mark all as read
-              </button>
-            </div>
-
-            <NotificationTabs
-              size="sm"
-              value={filter}
-              counts={counts}
-              onChange={setFilter}
-            />
+          <header className="flex items-center justify-between gap-3 px-4 pb-1 pt-4">
+            <h2 className="text-base font-semibold text-foreground">
+              Notifications
+            </h2>
+            <button
+              type="button"
+              disabled={unreadCount === 0}
+              onClick={markAllRead}
+              className="-mr-2 shrink-0 rounded-md px-2 py-1 text-xs font-medium text-secondary-text transition-colors hover-invert disabled:pointer-events-none disabled:opacity-50"
+            >
+              Mark all as read
+            </button>
           </header>
 
+          <StatusTabs
+            label="Filter notifications"
+            tabs={tabs}
+            value={filter}
+            onChange={setFilter}
+            className="px-4"
+          />
+
           <div
-            role="tabpanel"
-            aria-label={`${filter} notifications`}
-            className="max-h-[min(60vh,24rem)] overflow-y-auto overscroll-contain"
+            key={filter}
+            className="max-h-[min(60vh,24rem)] overflow-y-auto overscroll-contain motion-safe:animate-fade-in"
           >
             <NotificationList
               compact

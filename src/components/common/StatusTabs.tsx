@@ -13,6 +13,7 @@ interface StatusTabsProps<T extends string> {
   tabs: readonly StatusTab<T>[];
   value: T;
   onChange: (value: T) => void;
+  className?: string;
 }
 
 const StatusTabs = <T extends string>({
@@ -20,6 +21,7 @@ const StatusTabs = <T extends string>({
   tabs,
   value,
   onChange,
+  className,
 }: StatusTabsProps<T>) => {
   const tabsRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -99,7 +101,10 @@ const StatusTabs = <T extends string>({
   return (
     <div
       ref={tabsRef}
-      className="status-tabs-scroll overflow-x-auto overflow-y-hidden border-b border-border"
+      className={cn(
+        "status-tabs-scroll overflow-x-auto overflow-y-hidden border-b border-border",
+        className,
+      )}
       role="group"
       aria-label={label}
     >

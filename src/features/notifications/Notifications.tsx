@@ -1,4 +1,6 @@
 import PageHeader from "@/components/common/PageHeader";
+import StatusTabs from "@/components/common/StatusTabs";
+import StickyBar from "@/components/common/StickyBar";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/common/EmptyState";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
@@ -12,11 +14,11 @@ import { cn } from "@/utils/cn";
 import { useMemo, type FC } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import NotificationList from "@/features/notifications/components/NotificationList";
-import NotificationTabs from "@/features/notifications/components/NotificationTabs";
 import {
   countNotifications,
   EMPTY_MESSAGES,
   filterNotifications,
+  getNotificationTabs,
   isNotificationFilter,
   type NotificationFilter,
 } from "@/features/notifications/notification-filters";
@@ -32,8 +34,8 @@ const Notifications: FC = () => {
     ? tabParam
     : "all";
 
-  const counts = useMemo(
-    () => countNotifications(notifications),
+  const tabs = useMemo(
+    () => getNotificationTabs(countNotifications(notifications)),
     [notifications],
   );
   const filtered = useMemo(
@@ -42,6 +44,7 @@ const Notifications: FC = () => {
   );
 
   const changeFilter = (next: NotificationFilter) => {
+    if (next === filter) return;
     setSearchParams(next === "all" ? {} : { tab: next }, { replace: true });
   };
 
@@ -80,14 +83,17 @@ const Notifications: FC = () => {
         </Panel>
       ) : (
         <>
-          <NotificationTabs
-            value={filter}
-            counts={counts}
-            onChange={changeFilter}
-          />
+          <StickyBar resetKey={filter} className="py-0 my-0">
+            <StatusTabs
+              label="Filter notifications"
+              tabs={tabs}
+              value={filter}
+              onChange={changeFilter}
+            />
+          </StickyBar>
 
           <Panel className="overflow-hidden">
-            <div role="tabpanel" aria-label={`${filter} notifications`}>
+            <div key={filter} className="motion-safe:animate-fade-up">
               <NotificationList
                 items={filtered}
                 emptyMessage={EMPTY_MESSAGES[filter]}

@@ -1,3 +1,4 @@
+import type { StatusTab } from "@/components/common/StatusTabs";
 import type { ActivityItem } from "@/features/dashboard/types";
 
 export type NotificationFilter = "all" | "unread" | "read";
@@ -31,6 +32,11 @@ export const countNotifications = (
   const unread = items.filter((item) => item.unread).length;
   return { all: items.length, unread, read: items.length - unread };
 };
+
+export const getNotificationTabs = (
+  counts: Record<NotificationFilter, number>,
+): StatusTab<NotificationFilter>[] =>
+  NOTIFICATION_FILTERS.map((tab) => ({ ...tab, count: counts[tab.value] }));
 
 export const EMPTY_MESSAGES: Record<NotificationFilter, string> = {
   all: "No notifications yet. Updates will appear here.",
