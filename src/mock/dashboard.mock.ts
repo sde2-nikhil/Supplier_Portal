@@ -74,6 +74,7 @@ export const DASHBOARD_MOCK: DashboardData = {
       description: "Your consignment is in transit.",
       when: "10:30 AM",
       unread: false,
+      referenceId: "SHP-2026-0128",
     },
     {
       id: "r4",

@@ -30,7 +30,7 @@ const Topbar: FC<TopbarProps> = ({ onMenu }) => {
 
   return (
     <header
-      className="relative border-b border-border bg-surface/90 backdrop-blur"
+      className="relative z-40 border-b border-border bg-surface/90 backdrop-blur"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
       <div className={`flex h-16 items-center gap-3 ${PAGE_GUTTER}`}>

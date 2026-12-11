@@ -2,18 +2,24 @@ import type { ActivityItem } from "@/features/dashboard/types";
 import { ChevronRightIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import type { FC } from "react";
-import IconButton from "@/components/ui/IconButton";
 
 interface NotificationListProps {
   items: ActivityItem[];
   onSelect: (item: ActivityItem) => void;
+  emptyMessage?: string;
+  compact?: boolean;
 }
 
-const NotificationList: FC<NotificationListProps> = ({ items, onSelect }) => {
+const NotificationList: FC<NotificationListProps> = ({
+  items,
+  onSelect,
+  emptyMessage = "You're all caught up. No notifications to show.",
+  compact = false,
+}) => {
   if (items.length === 0) {
     return (
       <p className="px-4 py-8 text-center text-sm text-secondary-text">
-        You're all caught up. No notifications to show.
+        {emptyMessage}
       </p>
     );
   }
@@ -25,12 +31,17 @@ const NotificationList: FC<NotificationListProps> = ({ items, onSelect }) => {
           <button
             type="button"
             onClick={() => onSelect(item)}
-            className="flex w-full items-start gap-3 px-4 py-3 text-left text-foreground transition-colors hover-invert focus-visible:-outline-offset-2"
+            aria-label={`${item.unread ? "Unread: " : ""}${item.title}. ${item.description}. ${item.when}`}
+            className={cn(
+              "group flex w-full items-center gap-3 text-left text-foreground transition-colors hover-invert focus-visible:-outline-offset-2",
+              compact ? "px-4 py-3" : "px-5 py-4",
+            )}
           >
             <span
               aria-hidden="true"
               className={cn(
-                "mt-1.5 size-2 shrink-0 rounded-full",
+                "size-2 shrink-0 self-start rounded-full",
+                compact ? "mt-1.5" : "mt-2",
                 item.unread ? "bg-notification-dot" : "bg-transparent",
               )}
             />
@@ -50,10 +61,9 @@ const NotificationList: FC<NotificationListProps> = ({ items, onSelect }) => {
                 {item.when}
               </span>
             </span>
-            <IconButton
-              icon={<ChevronRightIcon className="size-5" />}
-              onClick={() => onSelect(item)}
-              aria-label={`Open ${item.id}`}
+            <ChevronRightIcon
+              aria-hidden="true"
+              className="size-5 shrink-0 text-secondary-text transition-transform group-hover:translate-x-0.5"
             />
           </button>
         </li>

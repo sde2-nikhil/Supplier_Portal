@@ -1,17 +1,37 @@
 import NotificationList from "@/features/notifications/components/NotificationList";
+import NotificationTabs from "@/features/notifications/components/NotificationTabs";
+import {
+  countNotifications,
+  EMPTY_MESSAGES,
+  filterNotifications,
+  type NotificationFilter,
+} from "@/features/notifications/notification-filters";
 import { BellIcon } from "@/assets/icons/icons";
 import { APP_ROUTES } from "@/constants/routes";
 import { getActivityRoute } from "@/features/dashboard/utils";
 import { useNotifications } from "@/hooks/useNotifications";
-import { useEffect, useRef, useState, type FC } from "react";
+import type { ActivityItem } from "@/features/dashboard/types";
+import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
+const PREVIEW_LIMIT = 5;
 
 const NotificationBell: FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState<NotificationFilter>("all");
   const navigate = useNavigate();
   const { notifications, unreadCount, markRead, markAllRead } =
     useNotifications();
+
+  const counts = useMemo(
+    () => countNotifications(notifications),
+    [notifications],
+  );
+  const filtered = useMemo(
+    () => filterNotifications(notifications, filter),
+    [notifications, filter],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -42,7 +62,14 @@ const NotificationBell: FC = () => {
     return () => controller.abort();
   }, [open]);
 
-  const selectNotification = (item: (typeof notifications)[number]) => {
+  const toggle = () => {
+    setOpen((value) => {
+      if (!value) setFilter("all");
+      return !value;
+    });
+  };
+
+  const selectNotification = (item: ActivityItem) => {
     markRead(item.id);
     setOpen(false);
     navigate(getActivityRoute(item) ?? APP_ROUTES.tasks);
@@ -59,7 +86,7 @@ const NotificationBell: FC = () => {
         }
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
+        onClick={toggle}
         className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-foreground hover-invert"
       >
         <BellIcon />
@@ -77,30 +104,50 @@ const NotificationBell: FC = () => {
         <section
           role="dialog"
           aria-label="Notifications"
-          className="absolute right-3 top-full z-50 mt-1 w-[calc(100%-1.5rem)] max-w-sm overflow-hidden rounded-xl border border-border bg-surface shadow-xl"
+          className="absolute right-3 top-full z-50 mt-2 w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-xl border border-border bg-surface shadow-xl"
         >
-          <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-            <h2 className="text-sm font-semibold text-foreground">
-              Notifications
-            </h2>
-            <button
-              type="button"
-              disabled={unreadCount === 0}
-              onClick={markAllRead}
-              className="-mr-2 shrink-0 rounded-md px-2 py-1 text-xs font-medium text-secondary-text transition-colors hover-invert disabled:pointer-events-none disabled:opacity-50"
-            >
-              Mark read
-            </button>
+          <header className="space-y-3 border-b border-border px-4 pb-3 pt-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-base font-semibold text-foreground">
+                Notifications
+              </h2>
+              <button
+                type="button"
+                disabled={unreadCount === 0}
+                onClick={markAllRead}
+                className="-mr-2 shrink-0 rounded-md px-2 py-1 text-xs font-medium text-secondary-text transition-colors hover-invert disabled:pointer-events-none disabled:opacity-50"
+              >
+                Mark all as read
+              </button>
+            </div>
+
+            <NotificationTabs
+              size="sm"
+              value={filter}
+              counts={counts}
+              onChange={setFilter}
+            />
           </header>
 
-          <div className="max-h-[min(60vh,24rem)] overflow-y-auto overscroll-contain">
+          <div
+            role="tabpanel"
+            aria-label={`${filter} notifications`}
+            className="max-h-[min(60vh,24rem)] overflow-y-auto overscroll-contain"
+          >
             <NotificationList
-              items={notifications.slice(0, 3)}
+              compact
+              items={filtered.slice(0, PREVIEW_LIMIT)}
+              emptyMessage={EMPTY_MESSAGES[filter]}
               onSelect={selectNotification}
             />
           </div>
 
-          <footer className="border-t border-border px-4 py-2 text-right">
+          <footer className="flex items-center justify-between gap-3 border-t border-border px-4 py-2">
+            <span className="text-xs text-muted-text">
+              {filtered.length > PREVIEW_LIMIT
+                ? `Showing ${PREVIEW_LIMIT} of ${filtered.length}`
+                : `${filtered.length} ${filtered.length === 1 ? "notification" : "notifications"}`}
+            </span>
             <Link
               to={APP_ROUTES.notifications}
               onClick={() => setOpen(false)}
