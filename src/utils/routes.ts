@@ -1,6 +1,11 @@
 import type { AuthRouteHandle } from "@/app/types";
 import { APP_ROUTES, ROUTES } from "@/constants/routes";
 import type { ReconActionKey } from "@/features/account-statement/types";
+import type {
+  BusinessRequestActionKey,
+  BusinessRequestKind,
+  SettingsTab,
+} from "@/features/business-settings/types";
 import type { InvoiceActionKey } from "@/features/invoice/types";
 import type { PoActionKey } from "@/features/purchase-order/types";
 import type { ReturnActionKey } from "@/features/returns/types";
@@ -138,6 +143,42 @@ export const getSupportActionPath = (
   APP_ROUTES.supportAction
     .replace(":ticketId", encodeURIComponent(ticketId))
     .replace(":action", action);
+
+export const getSettingsTabPath = (tab: SettingsTab): string =>
+  `${APP_ROUTES.settings}?tab=${tab}`;
+
+export const getBusinessRequestCreatePath = (
+  kind?: BusinessRequestKind,
+  addressId?: string,
+): string => {
+  const params = new URLSearchParams();
+  if (kind) params.set("kind", kind);
+  if (kind === "address" && addressId) params.set("address", addressId);
+  const query = params.toString();
+  return query
+    ? `${APP_ROUTES.settingsRequestCreate}?${query}`
+    : APP_ROUTES.settingsRequestCreate;
+};
+
+export const getBusinessRequestPath = (requestId: string): string =>
+  APP_ROUTES.settingsRequestDetails.replace(
+    ":requestId",
+    encodeURIComponent(requestId),
+  );
+
+export const getBusinessRequestActionPath = (
+  requestId: string,
+  action: BusinessRequestActionKey,
+): string =>
+  APP_ROUTES.settingsRequestAction
+    .replace(":requestId", encodeURIComponent(requestId))
+    .replace(":action", action);
+
+export const getTeamMemberPath = (memberId: string): string =>
+  APP_ROUTES.teamMemberDetails.replace(
+    ":memberId",
+    encodeURIComponent(memberId),
+  );
 
 export const isPublicHelpPath = (pathname: string): boolean =>
   pathname === ROUTES.help || pathname.startsWith(`${ROUTES.help}/`);

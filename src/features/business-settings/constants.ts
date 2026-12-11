@@ -16,6 +16,7 @@ export const SETTINGS_TABS: readonly StatusTab<SettingsTab>[] = [
   { value: "addresses", label: "Addresses" },
   { value: "bank-accounts", label: "Bank accounts" },
   { value: "team-members", label: "Team members" },
+  { value: "requests", label: "Change requests" },
   { value: "categories", label: "Categories & brands" },
 ];
 
@@ -24,6 +25,7 @@ export const TAB_LABELS: Record<SettingsTab, string> = {
   addresses: "addresses",
   "bank-accounts": "bank accounts",
   "team-members": "team members",
+  requests: "change requests",
   categories: "categories and brands",
 };
 

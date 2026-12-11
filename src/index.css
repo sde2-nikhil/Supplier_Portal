@@ -685,3 +685,70 @@ html:not(.theme-vt)::view-transition-group(record-title) {
     transform: translateY(12px);
   }
 }
+
+.settings-panel {
+  view-transition-name: settings-panel;
+}
+
+html[data-tab-slide]::view-transition-group(record-page),
+html[data-tab-slide]::view-transition-old(record-page),
+html[data-tab-slide]::view-transition-new(record-page) {
+  animation: none;
+}
+
+html[data-tab-slide]::view-transition-group(settings-panel) {
+  animation: none;
+  overflow: clip;
+}
+
+html[data-tab-slide="forward"]::view-transition-old(settings-panel) {
+  animation: tab-out-left 0.12s ease-in both;
+}
+
+html[data-tab-slide="forward"]::view-transition-new(settings-panel) {
+  animation: tab-in-right 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+html[data-tab-slide="back"]::view-transition-old(settings-panel) {
+  animation: tab-out-right 0.12s ease-in both;
+}
+
+html[data-tab-slide="back"]::view-transition-new(settings-panel) {
+  animation: tab-in-left 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+@keyframes tab-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes tab-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes tab-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+@keyframes tab-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-tab-slide]::view-transition-old(settings-panel),
+  html[data-tab-slide]::view-transition-new(settings-panel),
+  html[data-tab-slide]::view-transition-group(settings-panel) {
+    animation: none;
+  }
+}

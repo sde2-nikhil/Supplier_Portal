@@ -22,6 +22,8 @@ const StatusTabs = <T extends string>({
   onChange,
 }: StatusTabsProps<T>) => {
   const tabsRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
     const container = tabsRef.current;
@@ -62,6 +64,38 @@ const StatusTabs = <T extends string>({
     });
   }, [value]);
 
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const bar = indicatorRef.current;
+
+    if (!list || !bar) return;
+
+    const place = () => {
+      const selected = list.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!selected) {
+        bar.style.opacity = "0";
+        return;
+      }
+      bar.style.opacity = "1";
+      bar.style.width = `${selected.offsetWidth}px`;
+      bar.style.transform = `translateX(${selected.offsetLeft}px)`;
+    };
+
+    place();
+    const frame = window.requestAnimationFrame(() => {
+      bar.dataset.ready = "true";
+    });
+
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    observer?.observe(list);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  }, [value, tabs]);
+
   return (
     <div
       ref={tabsRef}
@@ -69,7 +103,7 @@ const StatusTabs = <T extends string>({
       role="group"
       aria-label={label}
     >
-      <div className="flex min-w-max gap-6">
+      <div ref={listRef} className="relative flex min-w-max gap-6">
         {tabs.map((tab) => {
           const selected = tab.value === value;
 
@@ -81,21 +115,29 @@ const StatusTabs = <T extends string>({
               disabled={tab.disabled}
               onClick={() => onChange(tab.value)}
               className={cn(
-                "inline-flex min-h-11 items-center gap-2 border-b-2 px-1 text-sm transition-colors disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+                "inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-1 text-sm transition-colors duration-200 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
                 selected
-                  ? "border-primary text-foreground"
-                  : "border-transparent text-secondary-text hover:text-foreground",
+                  ? "text-foreground"
+                  : "text-secondary-text hover:text-foreground",
               )}
             >
               {tab.label}
               {tab.count !== undefined && (
-                <span className="inverted rounded-md px-1.5 py-0.5 text-xs font-medium">
+                <span
+                  key={tab.count}
+                  className="inverted rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums motion-safe:animate-fade-in"
+                >
                   {tab.count}
                 </span>
               )}
             </button>
           );
         })}
+        <span
+          ref={indicatorRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-0 rounded-full bg-primary opacity-0 data-[ready=true]:transition-[transform,width] data-[ready=true]:duration-300 data-[ready=true]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none!"
+        />
       </div>
     </div>
   );

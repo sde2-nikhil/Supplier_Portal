@@ -1,7 +1,6 @@
 import PageHeader from "@/components/common/PageHeader";
 import PageNotice from "@/components/common/PageNotice";
 import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
-import { BRAND_RELATIONSHIP_OPTIONS } from "@/components/modal/businessSettingsModal/constants";
 import Alert from "@/components/ui/Alert";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -15,7 +14,10 @@ import TextField from "@/components/ui/TextField";
 import { MAX_FILE_SIZE } from "@/constants/file";
 import { brandService } from "@/features/brands/brand.service";
 import BrandRegistrationSection from "@/features/brands/components/BrandRegistrationSection";
-import { INITIAL_VALUES } from "@/features/brands/constants";
+import {
+  BRAND_RELATIONSHIP_OPTIONS,
+  INITIAL_VALUES,
+} from "@/features/brands/constants";
 import type { BrandRegistrationInput } from "@/features/brands/types";
 import { statusLabel, statusTone } from "@/features/brands/utils";
 import { useBrandAccess } from "@/hooks/useBrandAccess";

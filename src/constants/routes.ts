@@ -55,6 +55,10 @@ export const APP_ROUTES = {
   helpArticle: "/app/help/articles/:articleId",
   settings: "/app/settings",
   newBusinessProfile: "/app/settings/new-business",
+  settingsRequestCreate: "/app/settings/requests/new",
+  settingsRequestDetails: "/app/settings/requests/:requestId",
+  settingsRequestAction: "/app/settings/requests/:requestId/:action",
+  teamMemberDetails: "/app/settings/team/:memberId",
   profile: "/app/profile",
   notifications: "/app/notifications",
 };

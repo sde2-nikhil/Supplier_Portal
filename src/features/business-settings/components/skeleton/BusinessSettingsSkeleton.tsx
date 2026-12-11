@@ -27,6 +27,7 @@ const BusinessSettingsSkeleton: FC<BusinessSettingsSkeletonProps> = ({
       section = <BankAccountsSkeleton />;
       break;
     case "team-members":
+    case "requests":
       section = <TeamMembersSkeleton />;
       break;
     case "categories":

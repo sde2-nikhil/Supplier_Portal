@@ -1,7 +1,3 @@
-import PageHeader from "@/components/common/PageHeader";
-import PageNotice from "@/components/common/PageNotice";
-import StatusTabs from "@/components/common/StatusTabs";
-import { PAGE_MAX_WIDTH } from "@/components/layout/layout";
 import {
   BuildingIcon,
   ChatIcon,
@@ -14,20 +10,30 @@ import {
   ShieldIcon,
   WalletIcon,
 } from "@/assets/icons/icons";
+import ErrorState from "@/components/common/ErrorState";
+import PageHeader from "@/components/common/PageHeader";
+import PageNotice from "@/components/common/PageNotice";
+import StatusTabs from "@/components/common/StatusTabs";
+import RecordCallout from "@/components/record/RecordCallout";
+import RecordFeedback from "@/components/record/RecordFeedback";
+import RecordPage from "@/components/record/RecordPage";
 import { IMAGE_STORAGE_KEYS } from "@/constants/storage.keys";
 import { isBrandAccessDeniedState } from "@/features/brands/brand.service";
-import { businessSerivce } from "@/features/business-settings/business.service";
 import AddressesSection from "@/features/business-settings/components/AddressesSection";
 import BankAccountsSection from "@/features/business-settings/components/BankAccountsSection";
 import BusinessProfilesManager from "@/features/business-settings/components/BusinessProfilesManager";
 import CategoriesSection from "@/features/business-settings/components/CategoriesSection";
 import ProfileSection from "@/features/business-settings/components/ProfileSection";
+import OpenRequestNotice from "@/features/business-settings/components/requests/OpenRequestNotice";
+import RequestsSection from "@/features/business-settings/components/requests/RequestsSection";
+import BusinessSettingsSkeleton from "@/features/business-settings/components/skeleton/BusinessSettingsSkeleton";
 import TeamMembersSection from "@/features/business-settings/components/TeamMembersSection";
-import {
-  NOT_PROVIDED,
-  SETTINGS_TABS,
-} from "@/features/business-settings/constants";
+import { SETTINGS_TABS } from "@/features/business-settings/constants";
+import { REQUEST_FILTER_OPTIONS } from "@/features/business-settings/requestConstants";
+import { isOpenRequest } from "@/features/business-settings/requestUtils";
 import type {
+  BusinessRequestFilter,
+  BusinessWorkspace,
   ProfileCompleteness,
   ProfileFieldGroup,
   SettingsTab,
@@ -35,61 +41,83 @@ import type {
 import {
   isBusinessCreatedLocationState,
   isProvided,
-  isSameBusiness,
   isSettingsTab,
 } from "@/features/business-settings/utils";
-import { useAuth } from "@/hooks/useAuth";
-import { useBusinessSettingsModal } from "@/hooks/useBusinessSettingsModal";
+import { useBusinessContext } from "@/hooks/useBusinessContext";
+import { useBusinessWorkspace } from "@/hooks/useBusinessWorkspace";
+import { cn } from "@/utils/cn";
 import { CURRENCIES } from "@/utils/currency.utils";
 import { formatDate } from "@/utils/format.utils";
-import { type FC } from "react";
+import { readNotice } from "@/utils/notice.utils";
+import {
+  getBusinessRequestCreatePath,
+  getBusinessRequestPath,
+} from "@/utils/routes";
+import {
+  markTabDirection,
+  SUPPORTS_VIEW_TRANSITIONS,
+} from "@/utils/tabTransition";
+import { useEffect, useState, type FC } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
+const isRequestFilter = (
+  value: string | null,
+): value is BusinessRequestFilter =>
+  REQUEST_FILTER_OPTIONS.some((option) => option.value === value);
+
 const BusinessSettings: FC = () => {
-  const { session, switchSupplier } = useAuth();
-  const { openBusinessSettingsModal } = useBusinessSettingsModal();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const { state, retry } = useBusinessWorkspace();
+  const workspace: BusinessWorkspace | null =
+    state.status === "success" ? state.record : null;
+  const business = useBusinessContext(workspace?.profileDetails);
+
+  const [notice, setNotice] = useState<string | null>(() =>
+    readNotice(location.state),
+  );
+  useEffect(() => {
+    if (readNotice(location.state))
+      navigate(".", { replace: true, state: null });
+  }, [location.state, navigate]);
 
   const tabParam = searchParams.get("tab");
   const activeTab: SettingsTab = isSettingsTab(tabParam)
     ? tabParam
     : "business-profile";
+  const filterParam = searchParams.get("filter");
+  const requestFilter: BusinessRequestFilter = isRequestFilter(filterParam)
+    ? filterParam
+    : "all";
+
   const brandAccessDenied = isBrandAccessDeniedState(location.state);
   const createdBusiness = isBusinessCreatedLocationState(location.state)
     ? location.state.createdBusiness
     : null;
 
-  if (!session) return null;
+  if (!business) return null;
+  const { session, activeSupplier, profiles, savedBusiness, context } =
+    business;
 
-  const activeSupplier = {
-    ...session.supplier,
-    id: `${session.supplier.name}:${session.supplier.country}`,
-  };
+  const needsReply =
+    workspace?.requests.filter(
+      (request) => request.status === "info_requested",
+    ) ?? [];
+  const openRequests = workspace?.requests.filter(isOpenRequest) ?? [];
+  const openOf = (kind: "profile" | "bank") =>
+    openRequests.find((request) => request.kind === kind);
 
-  const businessProfiles = businessSerivce.getProfiles(
-    session.user.mobile,
-    activeSupplier,
+  const tabs = SETTINGS_TABS.map((tab) =>
+    tab.value === "requests" && openRequests.length > 0
+      ? { ...tab, count: openRequests.length }
+      : tab,
   );
 
-  const activeBusiness = businessProfiles.find((profile) =>
-    isSameBusiness(profile, session.supplier),
-  );
-
-  const savedBusiness = activeBusiness?.createdAt ? activeBusiness : undefined;
-
-  const companyName = session.supplier.name.trim() || "Your business";
-  const country = session.supplier.country.trim() || NOT_PROVIDED;
-  const contactName = session.user.name.trim() || NOT_PROVIDED;
-  const roleLabel = session.user.roleLabel.trim() || "Supplier administrator";
-  const isVerified = session.supplier.verified;
-
-  const currencyLabel = savedBusiness
-    ? (CURRENCIES.find((c) => c.value === savedBusiness.currency)?.label ??
-      savedBusiness.currency)
-    : undefined;
-  const contactEmail = savedBusiness?.contactEmail;
+  const currencyLabel =
+    CURRENCIES.find((c) => c.value === context.details.currency)?.label ??
+    context.details.currency;
+  const contactEmail = context.details.contactEmail || undefined;
 
   const profileGroups: ProfileFieldGroup[] = [
     {
@@ -99,23 +127,27 @@ const BusinessSettings: FC = () => {
       fields: [
         {
           label: "Legal business name",
-          value: companyName,
+          value: context.companyName,
           icon: BuildingIcon,
         },
-        { label: "Country of registration", value: country, icon: GlobeIcon },
+        {
+          label: "Country of registration",
+          value: context.country,
+          icon: GlobeIcon,
+        },
         {
           label: "Registration identifier",
-          value: savedBusiness?.registrationIdentifier,
+          value: context.details.registrationIdentifier || undefined,
           icon: DocumentIcon,
         },
         {
           label: "Profile status",
-          value: isVerified ? "Approved by ARB" : "Under review",
+          value: context.isVerified ? "Approved by ARB" : "Under review",
           icon: ShieldIcon,
         },
         {
           label: "What you supply",
-          value: savedBusiness?.capability,
+          value: context.details.capability || undefined,
           icon: CubeIcon,
           wide: true,
         },
@@ -128,7 +160,7 @@ const BusinessSettings: FC = () => {
       fields: [
         {
           label: "Primary contact",
-          value: savedBusiness?.contactName || contactName,
+          value: context.details.contactName,
           icon: ChatIcon,
         },
         {
@@ -148,7 +180,6 @@ const BusinessSettings: FC = () => {
   ];
 
   const allFields = profileGroups.flatMap((group) => group.fields);
-
   const completeness: ProfileCompleteness = {
     done: allFields.filter((field) => isProvided(field.value)).length,
     total: allFields.length,
@@ -163,110 +194,116 @@ const BusinessSettings: FC = () => {
       { replace: true, state: null },
     );
 
-  const renderActiveSection = () => {
+  const handleTabChange = (
+    tab: SettingsTab,
+    filter: BusinessRequestFilter = "all",
+  ) => {
+    if (tab === activeTab) return;
+    const index = (value: SettingsTab) =>
+      SETTINGS_TABS.findIndex((item) => item.value === value);
+    markTabDirection(index(activeTab), index(tab));
+    setNotice(null);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", tab);
+        if (filter === "all") next.delete("filter");
+        else next.set("filter", filter);
+        return next;
+      },
+      { replace: true, viewTransition: true },
+    );
+  };
+
+  const handleFilterChange = (filter: BusinessRequestFilter) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (filter === "all") next.delete("filter");
+        else next.set("filter", filter);
+        return next;
+      },
+      { replace: true },
+    );
+
+  const renderWorkspaceSection = (data: BusinessWorkspace) => {
     switch (activeTab) {
-      case "business-profile":
+      case "business-profile": {
+        const openProfile = openOf("profile");
         return (
           <>
             <BusinessProfilesManager
               activeSupplier={activeSupplier}
-              profiles={businessProfiles}
-              onSelect={switchSupplier}
+              profiles={profiles}
+              onSelect={business.switchSupplier}
             />
+            {openProfile && <OpenRequestNotice request={openProfile} />}
             <ProfileSection
               key={activeSupplier.id}
               logoKey={IMAGE_STORAGE_KEYS.businessLogo(
                 session.user.mobile,
                 session.supplier,
               )}
-              companyName={companyName}
-              country={country}
-              currency={savedBusiness?.currency}
+              companyName={context.companyName}
+              country={context.country}
+              currency={
+                savedBusiness || data.profileDetails.currency
+                  ? context.details.currency
+                  : undefined
+              }
               memberSince={
                 savedBusiness ? formatDate(savedBusiness.createdAt) : undefined
               }
               groups={profileGroups}
               completeness={completeness}
-              isVerified={isVerified}
+              isVerified={context.isVerified}
               onRequestUpdate={() =>
-                openBusinessSettingsModal({
-                  type: "profile",
-                  companyName,
-                })
+                navigate(
+                  openProfile
+                    ? getBusinessRequestPath(openProfile.id)
+                    : getBusinessRequestCreatePath("profile"),
+                  { viewTransition: true },
+                )
               }
             />
           </>
         );
-
+      }
       case "addresses":
-        return (
-          <AddressesSection
-            country={country}
-            onAdd={() =>
-              openBusinessSettingsModal({
-                type: "address",
-                action: "add",
-                country,
-              })
-            }
-            onEdit={(address) =>
-              openBusinessSettingsModal({
-                type: "address",
-                action: "edit",
-                country,
-                address,
-              })
-            }
-          />
-        );
-
+        return <AddressesSection workspace={data} />;
       case "bank-accounts":
-        return (
-          <BankAccountsSection
-            companyName={companyName}
-            onRequestChange={() =>
-              openBusinessSettingsModal({
-                type: "bank",
-                companyName,
-              })
-            }
-          />
-        );
-
+        return <BankAccountsSection workspace={data} />;
       case "team-members":
         return (
           <TeamMembersSection
-            companyName={companyName}
-            contactName={contactName}
-            roleLabel={roleLabel}
-            onInvite={() => openBusinessSettingsModal({ type: "invite" })}
-            onManage={(member) =>
-              openBusinessSettingsModal({ type: "manage", member })
-            }
+            workspace={data}
+            companyName={context.companyName}
           />
         );
-
-      case "categories":
-        return <CategoriesSection accessDenied={brandAccessDenied} />;
-
+      case "requests":
+        return (
+          <RequestsSection
+            requests={data.requests}
+            filter={requestFilter}
+            onFilterChange={handleFilterChange}
+          />
+        );
       default:
         return null;
     }
   };
 
-  const handleTabChange = (tab: SettingsTab) => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        next.set("tab", tab);
-        return next;
-      },
-      { replace: true },
-    );
+  const renderActiveSection = () => {
+    if (activeTab === "categories")
+      return <CategoriesSection accessDenied={brandAccessDenied} />;
+    if (state.status === "error")
+      return <ErrorState message={state.message} onRetry={retry} />;
+    if (!workspace) return <BusinessSettingsSkeleton activeTab={activeTab} />;
+    return renderWorkspaceSection(workspace);
   };
 
   return (
-    <div className={`mx-auto space-y-6 ${PAGE_MAX_WIDTH}`}>
+    <RecordPage>
       <title>Business settings · Supplier Portal</title>
 
       <PageHeader
@@ -296,17 +333,54 @@ const BusinessSettings: FC = () => {
         </div>
       )}
 
+      <RecordFeedback notice={notice} error={null} onReload={retry} />
+
+      {needsReply.length > 0 && (
+        <RecordCallout
+          tone="danger"
+          title={
+            needsReply.length === 1
+              ? `ARB is waiting for your reply on ${needsReply[0]?.id}`
+              : `ARB is waiting for your reply on ${needsReply.length} requests`
+          }
+        >
+          <button
+            type="button"
+            className="font-medium underline-offset-2 hover:underline focus-visible:underline"
+            onClick={() =>
+              needsReply.length === 1 && needsReply[0]
+                ? navigate(getBusinessRequestPath(needsReply[0].id), {
+                    viewTransition: true,
+                  })
+                : activeTab === "requests"
+                  ? handleFilterChange("needs_action")
+                  : handleTabChange("requests", "needs_action")
+            }
+          >
+            {needsReply.length === 1
+              ? "Open the request"
+              : "Show requests that need a reply"}
+          </button>
+        </RecordCallout>
+      )}
+
       <StatusTabs
         label="Business settings sections"
-        tabs={SETTINGS_TABS}
+        tabs={tabs}
         value={activeTab}
         onChange={handleTabChange}
       />
 
-      <div key={activeTab} className="space-y-6 motion-safe:animate-fade-up">
+      <div
+        key={activeTab}
+        className={cn(
+          "settings-panel space-y-6",
+          !SUPPORTS_VIEW_TRANSITIONS && "motion-safe:animate-fade-up",
+        )}
+      >
         {renderActiveSection()}
       </div>
-    </div>
+    </RecordPage>
   );
 };
 

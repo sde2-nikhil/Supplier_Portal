@@ -94,3 +94,9 @@ export const EMPTY_BRAND_STATE: SupplierBrandState = {
   demoApproved: false,
   registrations: [],
 };
+
+export const BRAND_RELATIONSHIP_OPTIONS: readonly FilterOption<BrandRelationship>[] =
+  RELATIONSHIPS.map((relationship) => ({
+    value: relationship,
+    label: relationship,
+  }));

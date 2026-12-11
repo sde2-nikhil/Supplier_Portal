@@ -82,10 +82,10 @@ const APP_PAGES: AppPage[] = [
     path: APP_ROUTES.shipmentAction,
     load: () => import("@/features/shipment/ShipmentAction"),
   },
-  {
-    path: APP_ROUTES.serviceMilestones,
-    load: () => import("@/features/service-milestone/ServiceMilestones"),
-  },
+  // {
+  //   path: APP_ROUTES.serviceMilestones,
+  //   load: () => import("@/features/service-milestone/ServiceMilestones"),
+  // },
   {
     path: APP_ROUTES.invoices,
     load: () => import("@/features/invoice/Invoices"),
@@ -197,6 +197,22 @@ const APP_PAGES: AppPage[] = [
   {
     path: APP_ROUTES.newBusinessProfile,
     load: () => import("@/features/business-settings/NewBusinessProfile"),
+  },
+  {
+    path: APP_ROUTES.settingsRequestCreate,
+    load: () => import("@/features/business-settings/CreateBusinessRequest"),
+  },
+  {
+    path: APP_ROUTES.settingsRequestDetails,
+    load: () => import("@/features/business-settings/BusinessRequestDetails"),
+  },
+  {
+    path: APP_ROUTES.settingsRequestAction,
+    load: () => import("@/features/business-settings/BusinessRequestAction"),
+  },
+  {
+    path: APP_ROUTES.teamMemberDetails,
+    load: () => import("@/features/business-settings/TeamMemberDetails"),
   },
   {
     path: APP_ROUTES.profile,
