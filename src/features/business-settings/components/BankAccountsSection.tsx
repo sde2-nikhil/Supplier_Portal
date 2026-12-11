@@ -1,26 +1,49 @@
 import { BankIcon, PlusIcon, ShieldIcon } from "@/assets/icons/icons";
 import PageNotice from "@/components/common/PageNotice";
+import ConfirmDialog from "@/components/modal/common/ConfirmDialog";
+import RecordFeedback from "@/components/record/RecordFeedback";
+import type { RecordError } from "@/components/record/types";
 import Badge from "@/components/ui/Badge";
+import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
 import Panel from "@/components/ui/Panel";
+import { businessRequestsService } from "@/features/business-settings/businessRequests.service";
 import OpenRequestNotice from "@/features/business-settings/components/requests/OpenRequestNotice";
 import { BUSINESS_LIMITS } from "@/features/business-settings/requestConstants";
 import {
   getCreateAvailability,
   isOpenRequest,
 } from "@/features/business-settings/requestUtils";
-import type { BusinessWorkspace } from "@/features/business-settings/types";
+import type {
+  BankAccount,
+  BusinessWorkspace,
+} from "@/features/business-settings/types";
+import { toPoError } from "@/features/purchase-order/purchaseOrders.service";
 import { cn } from "@/utils/cn";
 import { formatDate } from "@/utils/format.utils";
 import {
   getBusinessRequestCreatePath,
   getBusinessRequestPath,
 } from "@/utils/routes";
-import { type FC } from "react";
+import { useState, type FC } from "react";
 
-const BankAccountsSection: FC<{ workspace: BusinessWorkspace }> = ({
+interface BankAccountsSectionProps {
+  workspace: BusinessWorkspace;
+  /** Called with the updated workspace after switching the primary account. */
+  onUpdated: (workspace: BusinessWorkspace, notice: string) => void;
+  onReload: () => void;
+}
+
+const BankAccountsSection: FC<BankAccountsSectionProps> = ({
   workspace,
+  onUpdated,
+  onReload,
 }) => {
+  const [switchTo, setSwitchTo] = useState<BankAccount | null>(null);
+  const [switching, setSwitching] = useState(false);
+  const [error, setError] = useState<RecordError | null>(null);
+
+  // Primary first, then newest.
   const active = workspace.bankAccounts
     .filter((account) => account.status === "active")
     .sort(
@@ -38,9 +61,34 @@ const BankAccountsSection: FC<{ workspace: BusinessWorkspace }> = ({
     (request) => request.kind === "bank" && request.data.action === "add",
   );
   const addAvailability = getCreateAvailability("bank", workspace);
+  const primary = active.find((account) => account.isPrimary) ?? null;
+
+  const confirmSwitch = async () => {
+    if (!switchTo || switching) return;
+    setSwitching(true);
+    setError(null);
+    try {
+      const next = await businessRequestsService.setPrimaryAccount(
+        switchTo.id,
+        primary?.id ?? null,
+      );
+      onUpdated(
+        next,
+        `Payments now go to ${switchTo.bankName} ···· ${switchTo.accountLast4}. Payments already scheduled are not moved.`,
+      );
+      setSwitchTo(null);
+    } catch (caught) {
+      setError(toPoError(caught));
+      setSwitchTo(null);
+    } finally {
+      setSwitching(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
+      <RecordFeedback notice={null} error={error} onReload={onReload} />
+
       {pendingAdds.length > 0 && (
         <div className="space-y-3">
           {pendingAdds.map((request) => (
@@ -135,7 +183,24 @@ const BankAccountsSection: FC<{ workspace: BusinessWorkspace }> = ({
                       {formatDate(account.verifiedAt)}
                     </p>
                   </div>
-                  <div className="col-start-2 sm:col-start-3 sm:row-start-1">
+                  <div className="col-start-2 flex flex-wrap gap-2 sm:col-start-3 sm:row-start-1 sm:justify-end">
+                    {!account.isPrimary && (
+                      <Button
+                        variant="secondary"
+                        disabled={Boolean(pending) || switching}
+                        title={
+                          pending
+                            ? "This account is being replaced, so it can't become primary yet."
+                            : undefined
+                        }
+                        onClick={() => {
+                          setError(null);
+                          setSwitchTo(account);
+                        }}
+                      >
+                        Make primary
+                      </Button>
+                    )}
                     {pending ? (
                       <ButtonLink
                         to={getBusinessRequestPath(pending.id)}
@@ -190,6 +255,37 @@ const BankAccountsSection: FC<{ workspace: BusinessWorkspace }> = ({
           </ul>
         </Panel>
       )}
+
+      <ConfirmDialog
+        open={switchTo !== null}
+        title={
+          switchTo
+            ? `Switch payments to ${switchTo.bankName} ···· ${switchTo.accountLast4}?`
+            : ""
+        }
+        description={
+          switchTo
+            ? [
+                `New invoices will be paid into this ${switchTo.currency} account.`,
+                primary
+                  ? `Payments already scheduled stay with ${primary.bankName} ···· ${primary.accountLast4}, which stays active.`
+                  : "",
+                primary && primary.currency !== switchTo.currency
+                  ? `Heads up: your current primary account is in ${primary.currency}.`
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(" ")
+            : undefined
+        }
+        confirmLabel="Make primary"
+        cancelLabel="Keep current"
+        loading={switching}
+        onCancel={() => {
+          if (!switching) setSwitchTo(null);
+        }}
+        onConfirm={() => void confirmSwitch()}
+      />
     </div>
   );
 };

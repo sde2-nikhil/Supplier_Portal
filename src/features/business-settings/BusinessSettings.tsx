@@ -69,7 +69,7 @@ const BusinessSettings: FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { state, retry } = useBusinessWorkspace();
+  const { state, retry, apply } = useBusinessWorkspace();
   const workspace: BusinessWorkspace | null =
     state.status === "success" ? state.record : null;
   const business = useBusinessContext(workspace?.profileDetails);
@@ -272,7 +272,16 @@ const BusinessSettings: FC = () => {
       case "addresses":
         return <AddressesSection workspace={data} />;
       case "bank-accounts":
-        return <BankAccountsSection workspace={data} />;
+        return (
+          <BankAccountsSection
+            workspace={data}
+            onUpdated={(next, message) => {
+              apply(next);
+              setNotice(message);
+            }}
+            onReload={retry}
+          />
+        );
       case "team-members":
         return (
           <TeamMembersSection

@@ -635,15 +635,58 @@ const DEMO_QUESTIONS: Record<BusinessRequest["kind"], string> = {
   invite: "",
 };
 
+const snapshot = (): BusinessWorkspace => {
+  const copy = structuredClone(read());
+  copy.requests.sort((a, b) => b.lastUpdated.localeCompare(a.lastUpdated));
+  return copy;
+};
+
 export const businessRequestsService = {
-  getWorkspace(signal?: AbortSignal): Promise<BusinessWorkspace> {
-    return poStore.wait(undefined, 450, signal).then(() => {
-      const snapshot = structuredClone(read());
-      snapshot.requests.sort((a, b) =>
-        b.lastUpdated.localeCompare(a.lastUpdated),
+  async getWorkspace(signal?: AbortSignal): Promise<BusinessWorkspace> {
+    return poStore.wait(undefined, 450, signal).then(snapshot);
+  },
+
+  async setPrimaryAccount(
+    accountId: string,
+    expectedPrimaryId: string | null,
+  ): Promise<BusinessWorkspace> {
+    await poStore.wait(undefined, 450);
+    const workspace = read();
+    const target =
+      workspace.bankAccounts.find(
+        (account) => account.id === accountId && account.status === "active",
+      ) ??
+      fail("stale", "This bank account is no longer active on your profile.");
+    const primary = workspace.bankAccounts.find(
+      (account) => account.status === "active" && account.isPrimary,
+    );
+    if ((primary?.id ?? null) !== expectedPrimaryId)
+      fail(
+        "stale",
+        "Your primary account changed since you opened this page. Reload to see the latest.",
       );
-      return snapshot;
+    if (target.isPrimary)
+      fail("invalid_state", "This is already your primary account.");
+    const replacing = workspace.requests.find(
+      (request) =>
+        request.kind === "bank" &&
+        isOpenRequest(request) &&
+        request.data.accountId === accountId,
+    );
+    if (replacing)
+      fail(
+        "invalid_state",
+        `This account is being replaced (${replacing.id}). Finish or withdraw that request first.`,
+      );
+    write({
+      ...workspace,
+      bankAccounts: workspace.bankAccounts.map((account) =>
+        account.status === "active"
+          ? { ...account, isPrimary: account.id === accountId }
+          : account,
+      ),
     });
+    return snapshot();
   },
 
   async getRequest(id: string, signal?: AbortSignal): Promise<BusinessRequest> {
