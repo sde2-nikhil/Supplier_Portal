@@ -12,6 +12,7 @@ import {
 } from "@/features/business-settings/requestConstants";
 import type {
   AddressRequestValues,
+  BankAccount,
   BankRequestValues,
   BusinessAddress,
   BusinessAvailability,
@@ -229,7 +230,9 @@ export const validateAddressRequest = (
 
 export const validateBankRequest = (
   values: BankRequestValues,
-  current: { accountLast4: string; routingReference: string } | null,
+  accounts: readonly BankAccount[],
+  replacing: BankAccount | null,
+  openRequests: readonly BusinessRequest[] = [],
 ): FieldErrors<BankRequestValues> => {
   const errors: FieldErrors<BankRequestValues> = {};
   errors.beneficiaryName = textError(
@@ -263,14 +266,32 @@ export const validateBankRequest = (
   else if (!ROUTING.test(routing))
     errors.routingReference = "Use 4–20 letters or numbers, no spaces.";
 
-  if (
-    current &&
-    !errors.accountReference &&
-    !errors.routingReference &&
-    reference.slice(-4) === current.accountLast4 &&
-    routing === current.routingReference.toUpperCase()
-  )
-    errors.accountReference = "This is already your active payment account.";
+  if (!errors.accountReference && !errors.routingReference) {
+    const sameAccount = (last4: string, routingReference: string) =>
+      last4 === reference.slice(-4) &&
+      routingReference.toUpperCase() === routing;
+
+    const existing = accounts.find(
+      (account) =>
+        account.status === "active" &&
+        sameAccount(account.accountLast4, account.routingReference),
+    );
+
+    const pending = openRequests.find(
+      (request) =>
+        request.kind === "bank" &&
+        isOpenRequest(request) &&
+        sameAccount(request.data.accountLast4, request.data.routingReference),
+    );
+
+    if (existing)
+      errors.accountReference =
+        existing.id === replacing?.id
+          ? "This is the account you're replacing. Enter the new account's details."
+          : "This account is already on your profile.";
+    else if (pending)
+      errors.accountReference = `A request for this account is already in progress (${pending.id}).`;
+  }
 
   if (!CURRENCIES.some((currency) => currency.value === values.currency))
     errors.currency = "Choose a supported currency.";
@@ -442,25 +463,56 @@ export const getRequestActionAvailability = (
 export const getCreateAvailability = (
   kind: BusinessRequestKind,
   workspace: BusinessWorkspace,
-  addressId: string | null = null,
+  targetId: string | null = null,
 ): BusinessAvailability => {
   const open = workspace.requests.filter(isOpenRequest);
 
-  if (kind === "profile" || kind === "bank") {
-    const existing = open.find((request) => request.kind === kind);
+  if (kind === "profile") {
+    const existing = open.find((request) => request.kind === "profile");
     if (existing)
       return {
         allowed: false,
-        reason:
-          kind === "bank"
-            ? `You already have a bank change in progress (${existing.id}). Finish or withdraw it before starting another — this stops payments going to the wrong account.`
-            : `You already have a profile update in progress (${existing.id}). Add to it by replying, or withdraw it first.`,
+        reason: `You already have a profile update in progress (${existing.id}). Add to it by replying, or withdraw it first.`,
         openRequestId: existing.id,
       };
     return { allowed: true };
   }
 
+  if (kind === "bank") {
+    const active = workspace.bankAccounts.filter(
+      (account) => account.status === "active",
+    );
+    if (targetId) {
+      if (!active.some((account) => account.id === targetId))
+        return {
+          allowed: false,
+          reason: "This bank account is no longer active on your profile.",
+        };
+      const existing = open.find(
+        (request) =>
+          request.kind === "bank" && request.data.accountId === targetId,
+      );
+      if (existing)
+        return {
+          allowed: false,
+          reason: `A change to this account is already in progress (${existing.id}). Finish or withdraw it first — this stops payments going to the wrong account.`,
+          openRequestId: existing.id,
+        };
+      return { allowed: true };
+    }
+    const pendingAdds = open.filter(
+      (request) => request.kind === "bank" && request.data.action === "add",
+    ).length;
+    if (active.length + pendingAdds >= BUSINESS_LIMITS.maxBankAccounts)
+      return {
+        allowed: false,
+        reason: `You can keep up to ${BUSINESS_LIMITS.maxBankAccounts} payment accounts, including ones waiting for verification. Replace an existing account instead.`,
+      };
+    return { allowed: true };
+  }
+
   if (kind === "address") {
+    const addressId = targetId;
     if (addressId) {
       if (!workspace.addresses.some((address) => address.id === addressId))
         return {
@@ -665,7 +717,7 @@ export const getRequestSummary = (request: BusinessRequest): string => {
     case "address":
       return `${request.data.action === "add" ? "New" : "Edit"} · ${ADDRESS_USAGE_LABELS[request.data.proposed.usage]} · ${request.data.proposed.city}`;
     case "bank":
-      return `${request.data.bankName} ···· ${request.data.accountLast4}`;
+      return `${request.data.action === "add" ? "New" : "Replace"} · ${request.data.bankName} ···· ${request.data.accountLast4}`;
     case "invite":
       return `${request.data.email} · ${request.data.role}`;
   }

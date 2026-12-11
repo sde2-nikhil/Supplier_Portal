@@ -19,6 +19,7 @@ import { validateBankRequest } from "@/features/business-settings/requestUtils";
 import type {
   BankAccount,
   BankRequestValues,
+  BusinessRequest,
   BusinessRequestFormProps,
 } from "@/features/business-settings/types";
 import { normalized } from "@/features/business-settings/utils";
@@ -30,14 +31,25 @@ import { type FC } from "react";
 const ID = "bank-request";
 
 interface BankRequestFormProps extends BusinessRequestFormProps<BankRequestValues> {
-  active: BankAccount | null;
+  /** All accounts, to stop the same account being added twice. */
+  accounts: readonly BankAccount[];
+  openRequests: readonly BusinessRequest[];
+  /** The account being replaced; null = adding a new account. */
+  replacing: BankAccount | null;
+  primary: BankAccount | null;
   companyName: string;
+  /** Resubmitting a replacement whose account is no longer active. */
+  replacedGone?: boolean;
 }
 
 const BankRequestForm: FC<BankRequestFormProps> = ({
   initialValues,
-  active,
+  accounts,
+  openRequests,
+  replacing,
+  primary,
   companyName,
+  replacedGone = false,
   submitLabel,
   onSubmit,
   onDone,
@@ -50,7 +62,17 @@ const BankRequestForm: FC<BankRequestFormProps> = ({
     values.beneficiaryName.trim().length > 1 &&
     normalized(values.beneficiaryName) !== normalized(companyName);
   const currencyChanged =
-    active !== null && values.currency !== active.currency;
+    replacing !== null && values.currency !== replacing.currency;
+  const sameCurrency = accounts.find(
+    (account) =>
+      account.status === "active" &&
+      account.id !== replacing?.id &&
+      account.currency === values.currency,
+  );
+  const hasActive = accounts.some((account) => account.status === "active");
+  // The first account, or one replacing the primary, is primary anyway.
+  const primaryLocked = !hasActive || Boolean(replacing?.isPrimary);
+  const keepsPaying = replacing ?? primary;
 
   return (
     <RecordFormShell
@@ -63,11 +85,13 @@ const BankRequestForm: FC<BankRequestFormProps> = ({
       submitLabel={submitLabel}
       submitIcon={<ShieldIcon className="size-4" />}
       footerNote="Verified by ARB finance · up to 5 working days"
-      leaveTitle="Discard this bank change?"
+      leaveTitle={
+        replacing ? "Discard this bank change?" : "Discard this bank account?"
+      }
       onSubmit={(allowNavigation) =>
         submitRequestForm(
           form,
-          (v) => validateBankRequest(v, active),
+          (v) => validateBankRequest(v, accounts, replacing, openRequests),
           onSubmit,
           onDone,
           allowNavigation,
@@ -84,12 +108,21 @@ const BankRequestForm: FC<BankRequestFormProps> = ({
         number.
       </RecordCallout>
 
-      {active && (
+      {replacedGone && (
+        <RecordCallout tone="warning" title="The account it replaced is gone">
+          That account is no longer active, so this will be added as a new
+          account instead of a replacement.
+        </RecordCallout>
+      )}
+
+      {keepsPaying && (
         <RecordCallout
           tone="neutral"
-          title={`Payments go to ${active.bankName} ···· ${active.accountLast4} until this is approved`}
+          title={`Payments go to ${keepsPaying.bankName} ···· ${keepsPaying.accountLast4} until this is approved`}
         >
-          Payments already scheduled are not moved to the new account.
+          {replacing
+            ? "Once approved, this account replaces it and the old one moves to Previous accounts. Payments already scheduled are not moved."
+            : "The new account is added next to your current ones. Payments already scheduled are not moved."}
         </RecordCallout>
       )}
 
@@ -194,8 +227,10 @@ const BankRequestForm: FC<BankRequestFormProps> = ({
             error={errors.currency}
             hint={
               currencyChanged
-                ? `Your current account is in ${active?.currency}. Invoices will be paid in the new currency.`
-                : undefined
+                ? `The account you're replacing is in ${replacing?.currency}. Invoices will be paid in the new currency.`
+                : sameCurrency
+                  ? `You already have a ${values.currency} account (${sameCurrency.bankName} ···· ${sameCurrency.accountLast4}). ARB pays the primary one unless an invoice says otherwise.`
+                  : undefined
             }
           >
             <SelectField
@@ -211,7 +246,30 @@ const BankRequestForm: FC<BankRequestFormProps> = ({
         </div>
       </RecordSectionCard>
 
-      <RecordSectionCard title="Reason and proof" delay={3}>
+      <RecordSectionCard
+        title="Default account"
+        description="ARB pays invoices into your primary account unless an invoice names another one."
+        delay={3}
+      >
+        {primaryLocked ? (
+          <p className="text-sm text-secondary-text">
+            {hasActive
+              ? "This replaces your primary account, so it becomes the new primary account."
+              : "This is your first payment account, so it becomes your primary account."}
+          </p>
+        ) : (
+          <RecordField id={`${ID}-makePrimary`}>
+            <Checkbox
+              label={`Make this my primary account${primary ? ` (instead of ${primary.bankName} ···· ${primary.accountLast4})` : ""}`}
+              checked={values.makePrimary}
+              disabled={form.busy}
+              onChange={(event) => update("makePrimary", event.target.checked)}
+            />
+          </RecordField>
+        )}
+      </RecordSectionCard>
+
+      <RecordSectionCard title="Reason and proof" delay={4}>
         <div className="space-y-4">
           <RecordField id={`${ID}-reason`} error={errors.reason}>
             <TextAreaField
@@ -221,7 +279,11 @@ const BankRequestForm: FC<BankRequestFormProps> = ({
               showCount
               value={values.reason}
               disabled={form.busy}
-              placeholder="e.g. We moved our operating account to a new bank."
+              placeholder={
+                replacing
+                  ? "e.g. We moved our operating account to a new bank."
+                  : "e.g. We want EUR invoices paid into our EUR account."
+              }
               onChange={(event) => update("reason", event.target.value)}
             />
           </RecordField>
@@ -243,7 +305,11 @@ const BankRequestForm: FC<BankRequestFormProps> = ({
           </RecordField>
           <RecordField id={`${ID}-acknowledged`} error={errors.acknowledged}>
             <Checkbox
-              label="I understand payments keep going to the current account until ARB finance verifies and approves the new one."
+              label={
+                replacing
+                  ? "I understand payments keep going to the current account until ARB finance verifies and approves the new one."
+                  : "I understand ARB won't pay into this account until ARB finance verifies and approves it."
+              }
               checked={values.acknowledged}
               disabled={form.busy}
               onChange={(event) => update("acknowledged", event.target.checked)}

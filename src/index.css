@@ -691,9 +691,12 @@ html:not(.theme-vt)::view-transition-group(record-title) {
 }
 
 html[data-tab-slide]::view-transition-group(record-page),
-html[data-tab-slide]::view-transition-old(record-page),
 html[data-tab-slide]::view-transition-new(record-page) {
   animation: none;
+}
+
+html[data-tab-slide]::view-transition-old(record-page) {
+  display: none;
 }
 
 html[data-tab-slide]::view-transition-group(settings-panel) {

@@ -34,7 +34,7 @@ const ResubmitRequestForm: FC<BusinessRequestActionFormProps> = ({
         kind={record.kind}
         workspace={workspace}
         context={business.context}
-        addressId={null}
+        targetId={null}
         resubmit={record}
         submitLabel="Resubmit"
         send={(input, current) =>

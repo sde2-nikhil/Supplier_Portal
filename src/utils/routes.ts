@@ -149,11 +149,12 @@ export const getSettingsTabPath = (tab: SettingsTab): string =>
 
 export const getBusinessRequestCreatePath = (
   kind?: BusinessRequestKind,
-  addressId?: string,
+  targetId?: string,
 ): string => {
   const params = new URLSearchParams();
   if (kind) params.set("kind", kind);
-  if (kind === "address" && addressId) params.set("address", addressId);
+  if (kind === "address" && targetId) params.set("address", targetId);
+  if (kind === "bank" && targetId) params.set("account", targetId);
   const query = params.toString();
   return query
     ? `${APP_ROUTES.settingsRequestCreate}?${query}`

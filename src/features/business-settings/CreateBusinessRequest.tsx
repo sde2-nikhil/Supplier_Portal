@@ -35,7 +35,7 @@ const isKind = (value: string | null): value is BusinessRequestKind =>
 const TITLES: Record<BusinessRequestKind, { add: string; edit?: string }> = {
   profile: { add: "Update business details" },
   address: { add: "Add an address", edit: "Change an address" },
-  bank: { add: "Change payment bank account" },
+  bank: { add: "Add a bank account", edit: "Replace a bank account" },
   invite: { add: "Invite a team member" },
 };
 
@@ -53,12 +53,17 @@ const CreateBusinessRequest: FC = () => {
 
   const kindParam = searchParams.get("kind");
   const kind = isKind(kindParam) ? kindParam : null;
-  const addressId = kind === "address" ? searchParams.get("address") : null;
+  const targetId =
+    kind === "address"
+      ? searchParams.get("address")
+      : kind === "bank"
+        ? searchParams.get("account")
+        : null;
 
   const backTo = getSettingsTabPath(kind ? REQUEST_KIND_TAB[kind] : "requests");
   const backLabel = `Back to ${TAB_LABELS[kind ? REQUEST_KIND_TAB[kind] : "requests"]}`;
   const title = kind
-    ? ((addressId ? TITLES[kind].edit : undefined) ?? TITLES[kind].add)
+    ? ((targetId ? TITLES[kind].edit : undefined) ?? TITLES[kind].add)
     : "Start a change request";
 
   if (!business) return null;
@@ -128,7 +133,7 @@ const CreateBusinessRequest: FC = () => {
     );
   }
 
-  const availability = getCreateAvailability(kind, workspace, addressId);
+  const availability = getCreateAvailability(kind, workspace, targetId);
 
   return (
     <RecordPage narrow>
@@ -137,11 +142,11 @@ const CreateBusinessRequest: FC = () => {
 
       {availability.allowed ? (
         <RequestKindForm
-          key={`${kind}-${addressId ?? "new"}`}
+          key={`${kind}-${targetId ?? "new"}`}
           kind={kind}
           workspace={workspace}
           context={business.context}
-          addressId={addressId}
+          targetId={targetId}
           submitLabel={
             kind === "invite" ? "Send invitation" : "Submit for review"
           }

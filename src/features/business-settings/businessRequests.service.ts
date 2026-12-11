@@ -138,6 +138,7 @@ const seed = (): BusinessWorkspace => {
       currency: "USD",
       verifiedAt: daysAgo(180),
       status: "active",
+      isPrimary: true,
     },
   ];
 
@@ -464,22 +465,43 @@ const buildRequest = (
     }
     case "bank": {
       const v = input.values;
-      const active =
-        workspace.bankAccounts.find((account) => account.status === "active") ??
-        null;
-      assertValid(validateBankRequest(v, active));
-      const last4 = v.accountReference.trim().slice(-4);
+      const active = workspace.bankAccounts.filter(
+        (account) => account.status === "active",
+      );
+      const replacing = input.accountId
+        ? (active.find((account) => account.id === input.accountId) ??
+          fail(
+            "invalid_state",
+            "This bank account is no longer active on your profile.",
+          ))
+        : null;
+      assertValid(
+        validateBankRequest(
+          v,
+          workspace.bankAccounts,
+          replacing,
+          workspace.requests,
+        ),
+      );
       return {
         ...base,
         kind: "bank",
-        title: `Switch payments to ${clean(v.bankName)}`,
+        title: replacing
+          ? `Replace ${replacing.bankName} ···· ${replacing.accountLast4}`
+          : `Add ${clean(v.bankName)} account`,
         data: {
-          previous: active ? structuredClone(active) : null,
+          action: replacing ? "replace" : "add",
+          accountId: replacing?.id ?? null,
+          previous: replacing ? structuredClone(replacing) : null,
           beneficiaryName: clean(v.beneficiaryName),
           bankName: clean(v.bankName),
-          accountLast4: last4,
+          accountLast4: v.accountReference.trim().slice(-4),
           routingReference: v.routingReference.trim().toUpperCase(),
           currency: v.currency,
+          makePrimary:
+            v.makePrimary ||
+            active.length === 0 ||
+            Boolean(replacing?.isPrimary),
           reason: clean(v.reason),
           documents: keepMeta(v.documents),
         },
@@ -556,29 +578,53 @@ const applyApproval = (
         ],
       };
     }
-    case "bank":
+    case "bank": {
+      const { accountId, makePrimary } = request.data;
+      const replaced = workspace.bankAccounts.find(
+        (account) => account.id === accountId && account.status === "active",
+      );
+      const othersHavePrimary = workspace.bankAccounts.some(
+        (account) =>
+          account.status === "active" &&
+          account.isPrimary &&
+          account.id !== replaced?.id,
+      );
+      const primary = makePrimary || !othersHavePrimary;
+      const added: BankAccount = {
+        id: nextId("bank"),
+        bankName: request.data.bankName,
+        beneficiaryName: request.data.beneficiaryName,
+        accountLast4: request.data.accountLast4,
+        routingReference: request.data.routingReference,
+        currency: request.data.currency,
+        verifiedAt: request.verifiedAt ?? at,
+        status: "active",
+        isPrimary: primary,
+      };
       return {
         bankAccounts: [
-          {
-            id: nextId("bank"),
-            bankName: request.data.bankName,
-            beneficiaryName: request.data.beneficiaryName,
-            accountLast4: request.data.accountLast4,
-            routingReference: request.data.routingReference,
-            currency: request.data.currency,
-            verifiedAt: request.verifiedAt ?? at,
-            status: "active",
-          },
-          ...workspace.bankAccounts.map((account) => ({
-            ...account,
-            status: "previous" as const,
-          })),
+          added,
+          ...workspace.bankAccounts.map((account) =>
+            account.id === replaced?.id
+              ? { ...account, status: "previous" as const, isPrimary: false }
+              : primary
+                ? { ...account, isPrimary: false }
+                : account,
+          ),
         ],
       };
+    }
     case "invite":
       return {};
   }
 };
+
+const targetOf = (input: CreateBusinessRequestInput) =>
+  input.kind === "address"
+    ? input.addressId
+    : input.kind === "bank"
+      ? input.accountId
+      : null;
 
 const DEMO_QUESTIONS: Record<BusinessRequest["kind"], string> = {
   profile:
@@ -621,7 +667,7 @@ export const businessRequestsService = {
     const availability = getCreateAvailability(
       input.kind,
       read(),
-      input.kind === "address" ? input.addressId : null,
+      targetOf(input),
     );
     if (!availability.allowed) fail("invalid_state", availability.reason);
     const request = buildRequest(input, current, null);
@@ -644,11 +690,7 @@ export const businessRequestsService = {
     if (input.kind !== previous.kind)
       fail("validation", "A resubmission must be the same kind of request.");
     // A newer request of the same kind may have been started meanwhile.
-    const blocking = getCreateAvailability(
-      input.kind,
-      read(),
-      input.kind === "address" ? input.addressId : null,
-    );
+    const blocking = getCreateAvailability(input.kind, read(), targetOf(input));
     if (!blocking.allowed) fail("invalid_state", blocking.reason);
 
     const request = buildRequest(input, current, previous.id);

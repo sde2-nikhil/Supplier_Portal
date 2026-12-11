@@ -41,6 +41,7 @@ export const BUSINESS_LIMITS = {
   maxInviteMessage: 300,
   maxNote: 300,
   maxAddresses: 10,
+  maxBankAccounts: 5,
   maxMembers: 25,
   maxResends: 3,
   inviteDays: 7,
@@ -76,7 +77,7 @@ export const REQUEST_KIND_OPTIONS: readonly RecordChoiceOption<BusinessRequestKi
     },
     {
       value: "bank",
-      label: "Change payment bank account",
+      label: "Add or replace a bank account",
       description: "Verified by ARB finance before payments move",
       icon: BankIcon,
     },

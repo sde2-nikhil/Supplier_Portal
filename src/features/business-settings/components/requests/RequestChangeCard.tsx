@@ -132,12 +132,30 @@ const RequestChangeCard: FC<{ record: BusinessRequest; delay?: number }> = ({
 
     case "bank": {
       const { previous } = record.data;
+      const newAccount = (
+        <>
+          <p className="font-semibold">
+            {record.data.bankName} ···· {record.data.accountLast4}
+          </p>
+          <p className="mt-1">{record.data.beneficiaryName}</p>
+          <p className="mt-1">
+            {record.data.currency} · {record.data.routingReference}
+          </p>
+        </>
+      );
       return (
-        <RecordSectionCard title="New payment account" delay={delay}>
-          <BeforeAfter
-            beforeLabel="Payments go to now"
-            before={
-              previous ? (
+        <RecordSectionCard
+          title={
+            record.data.action === "add"
+              ? "New payment account"
+              : "Replacement payment account"
+          }
+          delay={delay}
+        >
+          {previous ? (
+            <BeforeAfter
+              beforeLabel="Being replaced"
+              before={
                 <>
                   <p className="font-semibold">
                     {previous.bankName} ···· {previous.accountLast4}
@@ -145,22 +163,14 @@ const RequestChangeCard: FC<{ record: BusinessRequest; delay?: number }> = ({
                   <p className="mt-1">{previous.beneficiaryName}</p>
                   <p className="mt-1">{previous.currency}</p>
                 </>
-              ) : (
-                <p>No account on file yet</p>
-              )
-            }
-            after={
-              <>
-                <p className="font-semibold">
-                  {record.data.bankName} ···· {record.data.accountLast4}
-                </p>
-                <p className="mt-1">{record.data.beneficiaryName}</p>
-                <p className="mt-1">
-                  {record.data.currency} · {record.data.routingReference}
-                </p>
-              </>
-            }
-          />
+              }
+              after={newAccount}
+            />
+          ) : (
+            <div className="rounded-xl border border-primary p-4 text-sm text-foreground shadow-sm">
+              {newAccount}
+            </div>
+          )}
           <RecordFacts
             className="mt-5"
             items={[
@@ -170,6 +180,12 @@ const RequestChangeCard: FC<{ record: BusinessRequest; delay?: number }> = ({
                 value: record.verifiedAt
                   ? formatDate(record.verifiedAt)
                   : "Not yet",
+              },
+              {
+                label: "Primary account",
+                value: record.data.makePrimary
+                  ? "Yes — ARB pays here by default"
+                  : "No — added next to your primary account",
               },
             ]}
           />
@@ -183,7 +199,6 @@ const RequestChangeCard: FC<{ record: BusinessRequest; delay?: number }> = ({
         </RecordSectionCard>
       );
     }
-
     case "invite":
       return (
         <RecordSectionCard title="Invitation" delay={delay}>

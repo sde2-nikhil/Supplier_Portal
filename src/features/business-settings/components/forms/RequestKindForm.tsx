@@ -20,7 +20,7 @@ interface RequestKindFormProps {
   kind: BusinessRequestKind;
   workspace: BusinessWorkspace;
   context: SettingsContext;
-  addressId: string | null;
+  targetId: string | null;
   resubmit?: BusinessRequest;
   submitLabel: string;
   send: (
@@ -36,7 +36,7 @@ const RequestKindForm: FC<RequestKindFormProps> = ({
   kind,
   workspace,
   context,
-  addressId,
+  targetId,
   resubmit,
   submitLabel,
   send,
@@ -70,10 +70,10 @@ const RequestKindForm: FC<RequestKindFormProps> = ({
       );
 
     case "address": {
-      const targetId =
-        resubmit?.kind === "address" ? resubmit.data.addressId : addressId;
+      const addressId =
+        resubmit?.kind === "address" ? resubmit.data.addressId : targetId;
       const editing =
-        workspace.addresses.find((address) => address.id === targetId) ?? null;
+        workspace.addresses.find((address) => address.id === addressId) ?? null;
       const hasRegistered = workspace.addresses.some(
         (address) => address.usage === "registered",
       );
@@ -117,13 +117,26 @@ const RequestKindForm: FC<RequestKindFormProps> = ({
     }
 
     case "bank": {
-      const active =
-        workspace.bankAccounts.find((account) => account.status === "active") ??
-        null;
+      const accountId =
+        resubmit?.kind === "bank" ? resubmit.data.accountId : targetId;
+      const active = workspace.bankAccounts.filter(
+        (account) => account.status === "active",
+      );
+      const replacing =
+        active.find((account) => account.id === accountId) ?? null;
+      const primary = active.find((account) => account.isPrimary) ?? null;
+      const replacedGone =
+        resubmit?.kind === "bank" &&
+        resubmit.data.accountId !== null &&
+        replacing === null;
       return (
         <BankRequestForm
           {...common}
-          active={active}
+          replacedGone={replacedGone}
+          accounts={workspace.bankAccounts}
+          openRequests={workspace.requests}
+          replacing={replacing}
+          primary={primary}
           companyName={context.companyName}
           initialValues={
             resubmit?.kind === "bank"
@@ -137,6 +150,7 @@ const RequestKindForm: FC<RequestKindFormProps> = ({
                   reason: resubmit.data.reason,
                   documents: resubmit.data.documents,
                   acknowledged: false,
+                  makePrimary: resubmit.data.makePrimary,
                 }
               : {
                   beneficiaryName: context.companyName,
@@ -144,13 +158,22 @@ const RequestKindForm: FC<RequestKindFormProps> = ({
                   accountReference: "",
                   confirmAccountReference: "",
                   routingReference: "",
-                  currency: active?.currency ?? context.details.currency,
+                  currency:
+                    replacing?.currency ??
+                    primary?.currency ??
+                    context.details.currency,
                   reason: "",
                   documents: [],
                   acknowledged: false,
+                  makePrimary: false,
                 }
           }
-          onSubmit={(values) => send({ kind: "bank", values }, current)}
+          onSubmit={(values) =>
+            send(
+              { kind: "bank", accountId: replacing?.id ?? null, values },
+              current,
+            )
+          }
         />
       );
     }

@@ -335,7 +335,7 @@ const BusinessSettings: FC = () => {
 
       <RecordFeedback notice={notice} error={null} onReload={retry} />
 
-      {needsReply.length > 0 && (
+      {needsReply.length > 0 && activeTab !== "requests" && (
         <RecordCallout
           tone="danger"
           title={
@@ -352,9 +352,7 @@ const BusinessSettings: FC = () => {
                 ? navigate(getBusinessRequestPath(needsReply[0].id), {
                     viewTransition: true,
                   })
-                : activeTab === "requests"
-                  ? handleFilterChange("needs_action")
-                  : handleTabChange("requests", "needs_action")
+                : handleTabChange("requests", "needs_action")
             }
           >
             {needsReply.length === 1

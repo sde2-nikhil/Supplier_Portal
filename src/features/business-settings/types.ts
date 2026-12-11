@@ -91,6 +91,7 @@ export interface BankAccount {
   currency: CurrencyCode;
   verifiedAt: string;
   status: "active" | "previous";
+  isPrimary: boolean;
 }
 
 export type TeamRole =
@@ -185,12 +186,15 @@ export interface AddressChangeData {
 }
 
 export interface BankChangeData {
+  action: "add" | "replace";
+  accountId: string | null;
   previous: BankAccount | null;
   beneficiaryName: string;
   bankName: string;
   accountLast4: string;
   routingReference: string;
   currency: CurrencyCode;
+  makePrimary: boolean;
   reason: string;
   documents: UploadedFile[];
 }
@@ -256,6 +260,7 @@ export interface BankRequestValues {
   reason: string;
   documents: UploadedFile[];
   acknowledged: boolean;
+  makePrimary: boolean;
 }
 
 export interface InviteRequestValues {
@@ -279,7 +284,7 @@ export interface MemberAccessValues {
 export type CreateBusinessRequestInput =
   | { kind: "profile"; values: ProfileRequestValues }
   | { kind: "address"; addressId: string | null; values: AddressRequestValues }
-  | { kind: "bank"; values: BankRequestValues }
+  | { kind: "bank"; accountId: string | null; values: BankRequestValues }
   | { kind: "invite"; values: InviteRequestValues };
 
 export interface BusinessRequestPermissions {
