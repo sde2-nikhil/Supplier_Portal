@@ -45,6 +45,7 @@ import {
   getReconciliationCreatePath,
   getReconciliationDetailsPath,
 } from "@/utils/routes";
+import { sanitizeId } from "@/utils/sanitize.utils";
 import { useMemo, type FC } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -60,8 +61,8 @@ const AccountStatement: FC = () => {
 
   const [params, setParams] = useSearchParams();
   const defaults = useMemo(() => getDefaultPeriod(), []);
-  const companyId = params.get("company") ?? "";
-  const currency = params.get("currency") ?? "";
+  const companyId = sanitizeId(params.get("company"));
+  const currency = sanitizeId(params.get("currency"));
   const fromDate = readDate(params.get("from"), defaults.from);
   const toDate = readDate(params.get("to"), defaults.to);
 

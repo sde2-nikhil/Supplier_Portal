@@ -1,4 +1,5 @@
 import { cn } from "@/utils/cn";
+import { isSanitizableInput, sanitizeFieldValue } from "@/utils/sanitize.utils";
 import { useId, type ComponentProps, type FC, type ReactNode } from "react";
 
 export interface TextFieldProps extends ComponentProps<"input"> {
@@ -10,8 +11,8 @@ export interface TextFieldProps extends ComponentProps<"input"> {
   endAdornment?: ReactNode;
   containerClassName?: string;
   centerMessage?: boolean;
-  /** Keep a fixed row under the input so the layout doesn't jump when an error appears. */
   reserveMessageSpace?: boolean;
+  sanitize?: boolean;
 }
 
 const TextField: FC<TextFieldProps> = ({
@@ -27,6 +28,9 @@ const TextField: FC<TextFieldProps> = ({
   disabled,
   centerMessage = false,
   reserveMessageSpace = false,
+  sanitize = true,
+  onChange,
+  type,
   ...props
 }) => {
   const generatedId = useId();
@@ -65,6 +69,13 @@ const TextField: FC<TextFieldProps> = ({
             "h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-text",
             className,
           )}
+          type={type}
+          onChange={(event) => {
+            if (sanitize && isSanitizableInput(type)) {
+              sanitizeFieldValue(event.currentTarget);
+            }
+            onChange?.(event);
+          }}
           {...props}
         />
         {endAdornment}

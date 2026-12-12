@@ -8,6 +8,7 @@ import type {
   SendOtpPayload,
   VerifyOtpPayload,
 } from "@/features/auth/types";
+import { sanitizePayload } from "@/utils/sanitize.utils";
 
 export type AuthErrorCode =
   | "invalid_mobile"
@@ -137,7 +138,7 @@ async function post(
     response = await fetch(`${API_URL}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify(sanitizePayload(body)),
       signal: combined,
     });
   } catch (error) {

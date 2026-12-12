@@ -3,6 +3,7 @@ import type { ProfileField as ProfileFieldData } from "@/features/business-setti
 import { isProvided } from "@/features/business-settings/utils";
 import { cn } from "@/utils/cn";
 import { NOT_PROVIDED } from "@/features/business-settings/constants";
+import { sanitizeUrl } from "@/utils/sanitize.utils";
 
 type ProfileFieldProps = ProfileFieldData;
 
@@ -13,6 +14,7 @@ const ProfileField: FC<ProfileFieldProps> = ({
   href,
   wide = false,
 }) => {
+  const safeHref = sanitizeUrl(href);
   const provided = isProvided(value);
 
   return (
@@ -41,9 +43,9 @@ const ProfileField: FC<ProfileFieldProps> = ({
             provided ? "font-medium text-foreground" : "text-muted-text italic",
           )}
         >
-          {provided && href ? (
+          {provided && safeHref ? (
             <a
-              href={href}
+              href={safeHref}
               className="underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
             >
               {value}

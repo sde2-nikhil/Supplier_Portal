@@ -1,6 +1,10 @@
 import { CloseIcon, SearchIcon } from "@/assets/icons/icons";
 import { cn } from "@/utils/cn";
 import {
+  sanitizeFieldValue,
+  sanitizeSearchQuery,
+} from "@/utils/sanitize.utils";
+import {
   useImperativeHandle,
   forwardRef,
   useRef,
@@ -16,6 +20,7 @@ interface SearchFieldProps extends Omit<
   onChange: (value: string) => void;
   onSubmit?: (value: string) => void;
   clearable?: boolean;
+  sanitize?: boolean;
 }
 
 const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
@@ -27,6 +32,7 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
       onSubmit,
       onKeyDown,
       clearable = true,
+      sanitize = true,
       ...inputProps
     },
     forwardedRef,
@@ -49,7 +55,8 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
 
       if (event.key === "Enter" && !event.nativeEvent.isComposing) {
         event.preventDefault();
-        onSubmit?.(inputRef.current?.value ?? value);
+        const raw = inputRef.current?.value ?? value;
+        onSubmit?.(sanitize ? sanitizeSearchQuery(raw) : raw);
         inputRef.current?.blur();
       }
     };
@@ -69,7 +76,13 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
           type="search"
           aria-label={accessibleLabel}
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) =>
+            onChange(
+              sanitize
+                ? sanitizeFieldValue(event.currentTarget)
+                : event.currentTarget.value,
+            )
+          }
           onKeyDown={handleKeyDown}
           className="search-field-input min-w-0 flex-1 bg-transparent text-base outline-none sm:text-sm focus:outline-none focus-visible:outline-none"
         />

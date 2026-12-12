@@ -48,6 +48,7 @@ import {
   getReconciliationCreatePath,
   getReconciliationDetailsPath,
 } from "@/utils/routes";
+import { sanitizeSearchQuery } from "@/utils/sanitize.utils";
 import { useMemo, type FC } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -118,7 +119,7 @@ const Reconciliations: FC = () => {
   );
 
   const [params, setParams] = useSearchParams();
-  const search = params.get("q") ?? "";
+  const search = sanitizeSearchQuery(params.get("q"));
   const statusParam = params.get("status");
   const status: ReconFilter = isReconFilter(statusParam) ? statusParam : "all";
 

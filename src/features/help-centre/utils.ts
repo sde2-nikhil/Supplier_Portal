@@ -20,6 +20,7 @@ import { SUPPORT_LIMITS } from "@/features/support/constants";
 import type { SupportTicketPreset } from "@/types/routes.utils.types";
 import { findNavItem } from "@/utils/navigation.utils";
 import { getHelpArticlePath } from "@/utils/routes";
+import { sanitizeSearchQuery } from "@/utils/sanitize.utils";
 
 /* ------------------------------------------------------------------ */
 /* Lookups                                                            */
@@ -150,7 +151,7 @@ export const normalizeText = (value: string) =>
     .toLocaleLowerCase();
 
 export const cleanQuery = (value: string | null | undefined) =>
-  (value ?? "").replace(/\s+/g, " ").trim().slice(0, HELP_LIMITS.maxQuery);
+  sanitizeSearchQuery(value, HELP_LIMITS.maxQuery);
 
 export const tokenize = (query: string): string[] => {
   const words = normalizeText(cleanQuery(query))

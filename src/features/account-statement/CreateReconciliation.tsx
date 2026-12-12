@@ -20,16 +20,17 @@ import {
   getAccountTransactionPath,
   getReconciliationDetailsPath,
 } from "@/utils/routes";
+import { sanitizeId } from "@/utils/sanitize.utils";
 import { useMemo, useState, type FC } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 const CreateReconciliation: FC = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const txn = params.get("txn");
-  const company = params.get("company");
-  const from = params.get("from");
-  const to = params.get("to");
+  const txn = sanitizeId(params.get("txn")) || null;
+  const company = sanitizeId(params.get("company")) || null;
+  const from = sanitizeId(params.get("from")) || null;
+  const to = sanitizeId(params.get("to")) || null;
   const { state, retry } = useAsyncData(
     accountStatementService.getStatement,
     STATEMENT_ERROR,

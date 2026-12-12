@@ -16,6 +16,7 @@ import {
   getInvoiceDetailsPath,
   getPurchaseOrderDetailsPath,
 } from "@/utils/routes";
+import { sanitizeId } from "@/utils/sanitize.utils";
 import { useState, type FC } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -25,7 +26,7 @@ const ERROR_MESSAGE =
 const CreateInvoice: FC = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const presetPoId = params.get("po") ?? "";
+  const presetPoId = sanitizeId(params.get("po"));
   const { state, retry } = useAsyncData(
     invoicesService.getCreateContext,
     ERROR_MESSAGE,

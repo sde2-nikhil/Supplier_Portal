@@ -54,6 +54,7 @@ import {
   getBusinessRequestCreatePath,
   getBusinessRequestPath,
 } from "@/utils/routes";
+import { toMailtoHref } from "@/utils/sanitize.utils";
 import {
   markTabDirection,
   SUPPORTS_VIEW_TRANSITIONS,
@@ -168,7 +169,7 @@ const BusinessSettings: FC = () => {
           label: "Contact email",
           value: contactEmail,
           icon: MailIcon,
-          href: contactEmail ? `mailto:${contactEmail}` : undefined,
+          href: toMailtoHref(contactEmail),
         },
         {
           label: "Preferred currency",

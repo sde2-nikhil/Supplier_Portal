@@ -3,6 +3,7 @@ import { RATIO } from "@/constants/media";
 import type { AspectRatio, VideoType } from "@/types/media.utils.types";
 import { cn } from "@/utils/cn";
 import { buildEmbedSrc, resolveMedia } from "@/utils/media.utils";
+import { sanitizeUrl, WEB_PROTOCOLS } from "@/utils/sanitize.utils";
 import { useEffect, useMemo, useRef, useState, type FC } from "react";
 
 interface MediaPlayerProps {
@@ -100,12 +101,14 @@ const MediaPlayer: FC<MediaPlayerProps> = ({
   );
 
   if (failed) {
-    const openUrl =
+    const openUrl = sanitizeUrl(
       media.kind === "invalid"
         ? null
         : media.kind === "file"
           ? media.url
-          : media.openUrl;
+          : media.openUrl,
+      { protocols: WEB_PROTOCOLS, allowRelative: false },
+    );
 
     return (
       <div className={frame}>

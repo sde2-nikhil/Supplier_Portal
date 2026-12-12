@@ -1,5 +1,6 @@
 import FieldLabel from "@/components/common/FieldLabel";
 import { cn } from "@/utils/cn";
+import { sanitizeFieldValue } from "@/utils/sanitize.utils";
 import { useId, useState, type ComponentProps, type FC } from "react";
 
 const fieldClassName =
@@ -9,6 +10,7 @@ interface TextAreaFieldProps extends ComponentProps<"textarea"> {
   label: string;
   containerClassName?: string;
   showCount?: boolean;
+  sanitize?: boolean;
 }
 
 const TextAreaField: FC<TextAreaFieldProps> = ({
@@ -17,7 +19,9 @@ const TextAreaField: FC<TextAreaFieldProps> = ({
   className,
   id,
   showCount = false,
+  sanitize = true,
   onInput,
+  onChange,
   ...props
 }) => {
   const generatedId = useId();
@@ -44,10 +48,17 @@ const TextAreaField: FC<TextAreaFieldProps> = ({
             className,
           )}
           onInput={(e) => {
+            if (sanitize)
+              sanitizeFieldValue(e.currentTarget, { multiline: true });
             e.currentTarget.style.height = "auto";
             e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
             setTypedLength(e.currentTarget.value.length);
             onInput?.(e);
+          }}
+          onChange={(e) => {
+            if (sanitize)
+              sanitizeFieldValue(e.currentTarget, { multiline: true });
+            onChange?.(e);
           }}
           {...props}
         />

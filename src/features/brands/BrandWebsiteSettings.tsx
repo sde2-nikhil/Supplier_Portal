@@ -19,6 +19,7 @@ import type {
 import { getProfileFields, validateFields } from "@/features/brands/utils";
 import { useBrandAccess } from "@/hooks/useBrandAccess";
 import { MB } from "@/utils/file.utils";
+import { sanitizePayload, sanitizeWebUrl } from "@/utils/sanitize.utils";
 import { useEffect, useState, type FC } from "react";
 import { Link } from "react-router-dom";
 
@@ -93,9 +94,18 @@ const BrandWebsiteSettings: FC = () => {
     setMessage("");
 
     try {
+      const clean = sanitizePayload(fields);
       const persisted = brandService.saveProfile({
         brandName,
-        ...fields,
+        ...clean,
+        website: sanitizeWebUrl(clean.website) ?? "",
+        socialLinks: {
+          ...clean.socialLinks,
+          linkedin: sanitizeWebUrl(clean.socialLinks.linkedin) ?? "",
+          instagram: sanitizeWebUrl(clean.socialLinks.instagram) ?? "",
+          facebook: sanitizeWebUrl(clean.socialLinks.facebook) ?? "",
+          youtube: sanitizeWebUrl(clean.socialLinks.youtube) ?? "",
+        },
         logoFileName: logoFile?.name ?? logoFileName,
         bannerFileName: bannerFile?.name ?? bannerFileName,
         status: nextStatus,

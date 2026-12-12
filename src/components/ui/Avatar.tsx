@@ -1,5 +1,6 @@
 import { cn } from "@/utils/cn";
 import { getInitials } from "@/utils/format.utils";
+import { sanitizeImageSrc } from "@/utils/sanitize.utils";
 import { useState, type FC } from "react";
 
 const SIZES = {
@@ -18,7 +19,13 @@ interface AvatarProps {
   className?: string;
 }
 
-const Avatar: FC<AvatarProps> = ({ name, src, size = "md", className }) => {
+const Avatar: FC<AvatarProps> = ({
+  name,
+  src: rawSrc,
+  size = "md",
+  className,
+}) => {
+  const src = sanitizeImageSrc(rawSrc);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showImage = Boolean(src) && failedSrc !== src;
 
