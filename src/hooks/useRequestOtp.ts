@@ -1,5 +1,6 @@
 import { ROUTES } from "@/constants/routes";
 import { toast } from "@/context/toast/toast.store";
+import type { ToastAction } from "@/context/toast/toast.types";
 import {
   AuthError,
   authService,
@@ -20,23 +21,18 @@ import {
   useState,
   type SyntheticEvent,
 } from "react";
-import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 const OTP_TOAST_ID = "request-otp";
-const NETWORK_TOAST_ID = "network-status";
 
 export const useRequestOtp = (purpose: AuthPurpose) => {
   const navigate = useNavigate();
-  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const online = useOnlineStatus();
   const { remaining: cooldown, start: startCooldown } = useCountdown();
 
   const [mobile, setMobileState] = useState("");
   const [touched, setTouched] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [errorCode, setErrorCode] = useState<AuthErrorCode | null>(null);
   const [loading, setLoading] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -49,8 +45,7 @@ export const useRequestOtp = (purpose: AuthPurpose) => {
 
   const setMobile = useCallback((digits: string) => {
     setMobileState(digits);
-    setFormError(null);
-    setErrorCode(null);
+    toast.dismiss(OTP_TOAST_ID);
   }, []);
 
   const handleBlur = useCallback(() => {
@@ -60,26 +55,26 @@ export const useRequestOtp = (purpose: AuthPurpose) => {
     });
   }, []);
 
+  const errorAction = (code: AuthErrorCode): ToastAction | undefined => {
+    if (code === "account_exists") {
+      return {
+        label: "Sign in instead",
+        onClick: () => navigate(ROUTES.login),
+      };
+    }
+    if (code === "account_not_found") {
+      return {
+        label: "Create an account",
+        onClick: () => navigate(ROUTES.signup),
+      };
+    }
+    return undefined;
+  };
+
   const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (submittingRef.current) return;
 
-    if (!online) {
-      toast.warning(t("common.toast.offlineTitle"), {
-        id: NETWORK_TOAST_ID,
-        description: t("common.toast.offlineDescription"),
-        duration: Infinity,
-      });
-      return;
-    }
-
-    if (cooldown > 0) {
-      toast.warning("Please wait before requesting another OTP", {
-        id: OTP_TOAST_ID,
-        description: `You can try again in ${cooldown}s.`,
-      });
-      return;
-    }
+    if (submittingRef.current || cooldown > 0 || !online) return;
 
     setTouched(true);
     if (validateMobile(mobile)) {
@@ -89,8 +84,7 @@ export const useRequestOtp = (purpose: AuthPurpose) => {
 
     submittingRef.current = true;
     setLoading(true);
-    setFormError(null);
-    setErrorCode(null);
+    toast.dismiss(OTP_TOAST_ID);
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -121,15 +115,17 @@ export const useRequestOtp = (purpose: AuthPurpose) => {
           id: OTP_TOAST_ID,
           description: `Please wait ${wait}s before trying again.`,
         });
-      } else {
-        toast.error("Couldn't send OTP", {
-          id: OTP_TOAST_ID,
-          description: authError.message,
-        });
+
+        return;
       }
 
-      setErrorCode(authError.code);
-      setFormError(authError.message);
+      const action = errorAction(authError.code);
+      toast.error("Couldn't send OTP", {
+        id: OTP_TOAST_ID,
+        description: authError.message,
+        action,
+        duration: action ? Infinity : undefined,
+      });
     } finally {
       submittingRef.current = false;
       if (abortRef.current === controller) abortRef.current = null;
@@ -141,8 +137,6 @@ export const useRequestOtp = (purpose: AuthPurpose) => {
     mobile,
     setMobile,
     fieldError,
-    formError,
-    errorCode,
     loading,
     online,
     cooldown,
