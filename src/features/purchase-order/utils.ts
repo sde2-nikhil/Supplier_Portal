@@ -53,6 +53,7 @@ import {
   formatDate,
   formatQuantity,
 } from "@/utils/format.utils";
+import { containsCode } from "@/utils/sanitize.utils";
 import { createUploadId } from "@/utils/upload.utils";
 
 /* ------------------------------------------------------------------ */
@@ -730,6 +731,9 @@ export const validateCreatePo = (
 
   if (values.product.trim().length < 3)
     errors.product = "Enter the product (3+ characters).";
+  else if (containsCode(values.product))
+    errors.product =
+      "Use plain text only. Symbols like { } < > aren't allowed.";
   if (quantity === null || quantity < 1 || quantity > PO_LIMITS.maxQuantity)
     errors.quantity = "Enter a whole quantity of 1 or more.";
   if (price === null || price <= 0 || price > PO_LIMITS.maxUnitPrice)

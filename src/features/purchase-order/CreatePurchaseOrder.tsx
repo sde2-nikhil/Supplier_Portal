@@ -112,6 +112,7 @@ const CreatePurchaseOrder: FC = () => {
                 label="Product *"
                 placeholder="e.g. Smart BMS 16S 100A"
                 maxLength={PO_LIMITS.maxProduct}
+                plainText
                 value={values.product}
                 error={errors.product}
                 disabled={form.busy}

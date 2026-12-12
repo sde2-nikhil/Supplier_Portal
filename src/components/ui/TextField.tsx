@@ -1,5 +1,10 @@
 import { cn } from "@/utils/cn";
-import { isSanitizableInput, sanitizeFieldValue } from "@/utils/sanitize.utils";
+import {
+  containsCode,
+  isSanitizableInput,
+  notifyUnsafeInput,
+  sanitizeFieldValue,
+} from "@/utils/sanitize.utils";
 import { useId, type ComponentProps, type FC, type ReactNode } from "react";
 
 export interface TextFieldProps extends ComponentProps<"input"> {
@@ -13,6 +18,7 @@ export interface TextFieldProps extends ComponentProps<"input"> {
   centerMessage?: boolean;
   reserveMessageSpace?: boolean;
   sanitize?: boolean;
+  plainText?: boolean;
 }
 
 const TextField: FC<TextFieldProps> = ({
@@ -29,6 +35,7 @@ const TextField: FC<TextFieldProps> = ({
   centerMessage = false,
   reserveMessageSpace = false,
   sanitize = true,
+  plainText = false,
   onChange,
   type,
   ...props
@@ -71,8 +78,19 @@ const TextField: FC<TextFieldProps> = ({
           )}
           type={type}
           onChange={(event) => {
+            const el = event.currentTarget;
             if (sanitize && isSanitizableInput(type)) {
-              sanitizeFieldValue(event.currentTarget);
+              sanitizeFieldValue(el);
+            }
+            if (plainText && containsCode(el.value)) {
+              notifyUnsafeInput(
+                "Symbols like { } < > aren't allowed here. Please enter plain text.",
+              );
+              if (typeof props.value === "string") {
+                el.value = props.value;
+                return;
+              }
+              el.value = el.value.replace(/[{}<>`\\]|=>|\$\{/g, "");
             }
             onChange?.(event);
           }}

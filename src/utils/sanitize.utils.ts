@@ -1,3 +1,5 @@
+import { toast } from "@/context/toast/toast.store";
+
 const CONTROL_MULTILINE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 const CONTROL_SINGLE_LINE = /[\u0000-\u001F\u007F]/g;
 const INVISIBLE = new RegExp(
@@ -12,6 +14,8 @@ const HTML_TAG = /<\/?[a-z!?][^<>]*>/gi;
 const HAS_TAG = /<\/?[a-z!?][^<>]*>|<!--/i;
 const UNCLOSED_DANGEROUS_TAG =
   /<\/?(script|iframe|frame|object|embed|svg|math|img|image|style|link|meta|base|form|input|video|audio|source|body|html|details|marquee)\b[^>]*$/i;
+const UNCLOSED_TAG_WITH_ATTRS =
+  /<\/?[a-z][a-z0-9-]*\s+[a-z_:@][\w:.-]*\s*=[^<>]*$/i;
 const SCRIPT_PROTOCOL =
   /(?:j\s*a\s*v\s*a|v\s*b|l\s*i\s*v\s*e)\s*s\s*c\s*r\s*i\s*p\s*t\s*:/gi;
 const DATA_HTML =
@@ -58,11 +62,13 @@ export const escapeHtml = (value: string): string =>
     .replaceAll("'", "&#39;")
     .replaceAll("`", "&#96;");
 
-export const containsHtml = (value: string | null | undefined): boolean =>
-  !!value &&
-  HAS_TAG.test(
-    value.replace(ENCODED_ANGLE, (m) => (/lt|60|3c/i.test(m) ? "<" : ">")),
+export const containsHtml = (value: string | null | undefined): boolean => {
+  if (!value) return false;
+  const decoded = value.replace(ENCODED_ANGLE, (m) =>
+    /lt|60|3c/i.test(m) ? "<" : ">",
   );
+  return HAS_TAG.test(decoded) || UNCLOSED_TAG_WITH_ATTRS.test(decoded);
+};
 
 export const containsScript = (value: string | null | undefined): boolean => {
   if (!value) return false;
@@ -74,16 +80,17 @@ export const containsScript = (value: string | null | undefined): boolean => {
 };
 
 export const stripHtml = (value: string): string => {
+  if (!containsHtml(value)) return value;
   const decoded = value.replace(ENCODED_ANGLE, (m) =>
     /lt|60|3c/i.test(m) ? "<" : ">",
   );
-  if (!HAS_TAG.test(decoded)) return value;
   return untilStable(decoded, (v) =>
     v
       .replace(HTML_COMMENT, "")
       .replace(DANGEROUS_BLOCK, "")
-      .replace(HTML_TAG, ""),
-  );
+      .replace(HTML_TAG, "")
+      .replace(UNCLOSED_TAG_WITH_ATTRS, ""),
+  ).trimEnd();
 };
 
 export const stripScriptProtocols = (value: string): string =>
@@ -274,9 +281,28 @@ const TEXT_INPUT_TYPES = new Set(["", "text", "search", "email", "url", "tel"]);
 export const isSanitizableInput = (type: string | undefined): boolean =>
   TEXT_INPUT_TYPES.has((type ?? "").toLowerCase());
 
+const UNSAFE_INPUT_TOAST_ID = "unsafe-input";
+
+export const notifyUnsafeInput = (
+  description = "We removed it from this field. Please enter plain text.",
+) =>
+  toast.warning("HTML and code aren't allowed", {
+    id: UNSAFE_INPUT_TOAST_ID,
+    description,
+  });
+
+const CODE_LIKE = /[{}<>`\\]|=>|\$\{/;
+
+export const containsCode = (value: string | null | undefined): boolean =>
+  !!value && CODE_LIKE.test(value);
+
+export interface SanitizeFieldOptions extends SanitizeInputOptions {
+  notify?: boolean;
+}
+
 export const sanitizeFieldValue = (
   el: TextControl,
-  options?: SanitizeInputOptions,
+  { notify = true, ...options }: SanitizeFieldOptions = {},
 ): string => {
   const raw = el.value;
   const clean = sanitizeInput(raw, options);
@@ -300,5 +326,8 @@ export const sanitizeFieldValue = (
       /* ignore */
     }
   }
+
+  if (notify && containsScript(raw)) notifyUnsafeInput();
+
   return clean;
 };
