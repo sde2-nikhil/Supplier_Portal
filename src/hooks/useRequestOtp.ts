@@ -1,10 +1,11 @@
 import { ROUTES } from "@/constants/routes";
+import { toast } from "@/context/toast/toast.store";
 import {
   AuthError,
   authService,
   type AuthErrorCode,
 } from "@/features/auth/auth.service";
-import { validateMobile } from "@/features/auth/auth.utils";
+import { maskMobile, validateMobile } from "@/features/auth/auth.utils";
 import type {
   AuthPurpose,
   VerifyOtpLocationState,
@@ -19,10 +20,15 @@ import {
   useState,
   type SyntheticEvent,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
+
+const OTP_TOAST_ID = "request-otp";
+const NETWORK_TOAST_ID = "network-status";
 
 export const useRequestOtp = (purpose: AuthPurpose) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const online = useOnlineStatus();
   const { remaining: cooldown, start: startCooldown } = useCountdown();
@@ -56,7 +62,24 @@ export const useRequestOtp = (purpose: AuthPurpose) => {
 
   const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (submittingRef.current || cooldown > 0 || !online) return;
+    if (submittingRef.current) return;
+
+    if (!online) {
+      toast.warning(t("common.toast.offlineTitle"), {
+        id: NETWORK_TOAST_ID,
+        description: t("common.toast.offlineDescription"),
+        duration: Infinity,
+      });
+      return;
+    }
+
+    if (cooldown > 0) {
+      toast.warning("Please wait before requesting another OTP", {
+        id: OTP_TOAST_ID,
+        description: `You can try again in ${cooldown}s.`,
+      });
+      return;
+    }
 
     setTouched(true);
     if (validateMobile(mobile)) {
@@ -79,13 +102,32 @@ export const useRequestOtp = (purpose: AuthPurpose) => {
         purpose,
         redirect: getSafeRedirect(searchParams.get("redirect")),
       };
+
+      toast.success("OTP sent", {
+        id: OTP_TOAST_ID,
+        description: `We sent a 6-digit code to ${maskMobile(mobile)}.`,
+      });
+
       navigate(ROUTES.verifyOtp, { state });
     } catch (error) {
       if (controller.signal.aborted) return;
       const authError =
         error instanceof AuthError ? error : new AuthError("unknown");
-      if (authError.code === "rate_limited")
-        startCooldown(authError.retryAfter ?? 30);
+      if (authError.code === "rate_limited") {
+        const wait = authError.retryAfter ?? 30;
+        startCooldown(wait);
+
+        toast.warning("Too many OTP requests", {
+          id: OTP_TOAST_ID,
+          description: `Please wait ${wait}s before trying again.`,
+        });
+      } else {
+        toast.error("Couldn't send OTP", {
+          id: OTP_TOAST_ID,
+          description: authError.message,
+        });
+      }
+
       setErrorCode(authError.code);
       setFormError(authError.message);
     } finally {

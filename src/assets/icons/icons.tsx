@@ -15,6 +15,27 @@ const base = {
   focusable: false,
 } as const;
 
+export const XCircleIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m15 9-6 6M9 9l6 6" />
+  </svg>
+);
+
+export const InfoIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 16v-4.5M12 8h.01" />
+  </svg>
+);
+
+export const OctagonAlertIcon = (props: IconProps) => (
+  <svg {...base} {...props}>
+    <path d="M8.2 2.5h7.6l5.7 5.7v7.6l-5.7 5.7H8.2l-5.7-5.7V8.2z" />
+    <path d="M12 8v4.5M12 16h.01" />
+  </svg>
+);
+
 export const SunIcon = (props: IconProps) => (
   <svg {...base} {...props}>
     <circle cx="12" cy="12" r="4" />

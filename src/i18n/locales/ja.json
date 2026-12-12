@@ -4,7 +4,15 @@
     "language": "言語",
     "searchLanguage": "言語を検索",
     "noResults": "言語が見つかりません",
-    "languageLoadError": "言語を読み込めませんでした。接続を確認してください。"
+    "languageLoadError": "言語を読み込めませんでした。接続を確認してください。",
+
+    "toast": {
+      "region": "メッセージ",
+      "dismiss": "メッセージを閉じる",
+      "offlineTitle": "オフラインです",
+      "offlineDescription": "インターネット接続が復旧するまで、変更内容が保存されない場合があります。",
+      "onlineTitle": "オンラインに戻りました"
+    }
   },
   "auth": {
     "welcome": "ようこそ",

@@ -4,7 +4,15 @@
     "language": "Language",
     "searchLanguage": "Search language",
     "noResults": "No languages found",
-    "languageLoadError": "Couldn't load language. Check your connection."
+    "languageLoadError": "Couldn't load language. Check your connection.",
+
+    "toast": {
+      "region": "Messages",
+      "dismiss": "Dismiss message",
+      "offlineTitle": "You are offline",
+      "offlineDescription": "Changes may not be saved until your connection is back.",
+      "onlineTitle": "You are back online"
+    }
   },
   "auth": {
     "welcome": "Welcome",
